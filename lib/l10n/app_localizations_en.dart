@@ -818,6 +818,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventoCreado => 'Event created.';
 
   @override
+  String get detalleEvento => 'Event details';
+
+  @override
+  String get inscribirmeEvento => 'Confirm attendance';
+
+  @override
+  String get cancelarInscripcionEvento => 'Cancel attendance';
+
+  @override
+  String get asistenciaConfirmadaEvento => 'Your attendance is confirmed.';
+
+  @override
+  String get asistenciaCanceladaEvento => 'Your attendance was canceled.';
+
+  @override
+  String inscritosEvento(int cantidad) {
+    return '$cantidad people confirmed';
+  }
+
+  @override
+  String get eventoNoDisponible => 'This event is no longer available.';
+
+  @override
+  String get horaFinDespuesInicio =>
+      'The end time must be later than the start time.';
+
+  @override
   String get miembroAgregado => 'Member added.';
 
   @override

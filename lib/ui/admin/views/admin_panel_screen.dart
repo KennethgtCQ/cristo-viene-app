@@ -899,6 +899,16 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     final title = TextEditingController(text: event?.texto('titulo') ?? '');
     final details = TextEditingController(text: event?.texto('texto') ?? '');
     final place = TextEditingController(text: event?.texto('lugar') ?? '');
+    final image = TextEditingController(
+      text: event?.texto('imagenPortada') ?? '',
+    );
+    void liberarControles() {
+      title.dispose();
+      details.dispose();
+      place.dispose();
+      image.dispose();
+    }
+
     DateTime date =
         _dateValue(event?.datos['fecha']) ??
         DateTime.now().add(const Duration(days: 1));
@@ -908,8 +918,32 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
       firstDate: event == null ? DateTime.now() : DateTime(2000),
       lastDate: DateTime.now().add(const Duration(days: 730)),
     );
-    if (selectedDate == null || !context.mounted) return;
+    if (selectedDate == null || !context.mounted) {
+      liberarControles();
+      return;
+    }
     date = selectedDate;
+    final horaInicioExistente = _horaEvento(event?.texto('horaInicio'), 10);
+    final horaFinExistente = _horaEvento(event?.texto('horaFin'), 11);
+    final horaInicio = await showTimePicker(
+      context: context,
+      initialTime: horaInicioExistente,
+    );
+    if (horaInicio == null || !context.mounted) {
+      liberarControles();
+      return;
+    }
+    final horaFin = await showTimePicker(
+      context: context,
+      initialTime: horaFinExistente,
+    );
+    if (horaFin == null || !context.mounted) {
+      liberarControles();
+      return;
+    }
+    final horarioValido =
+        horaFin.hour * 60 + horaFin.minute >
+        horaInicio.hour * 60 + horaInicio.minute;
     final values = await showDialog<List<String>>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -929,7 +963,19 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
               controller: place,
               decoration: InputDecoration(labelText: l10n.lugar),
             ),
-            Text(_formatDate(date)),
+            TextField(
+              controller: image,
+              decoration: InputDecoration(labelText: l10n.imagenPortadaUrl),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '${_formatDate(date)} · ${_formatoHora(horaInicio)} - ${_formatoHora(horaFin)}',
+            ),
+            if (!horarioValido)
+              Text(
+                l10n.horaFinDespuesInicio,
+                style: const TextStyle(color: Colors.red),
+              ),
           ],
         ),
         actions: [
@@ -938,11 +984,16 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
             child: Text(l10n.cancelar),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, [
-              title.text.trim(),
-              details.text.trim(),
-              place.text.trim(),
-            ]),
+            onPressed: horarioValido
+                ? () => Navigator.pop(dialogContext, [
+                    title.text.trim(),
+                    details.text.trim(),
+                    place.text.trim(),
+                    image.text.trim(),
+                    _formatoHora(horaInicio),
+                    _formatoHora(horaFin),
+                  ])
+                : null,
             child: Text(l10n.guardar),
           ),
         ],
@@ -955,9 +1006,9 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
           'texto': values[1],
           'lugar': values[2],
           'fecha': date,
-          'horaInicio': event?.texto('horaInicio') ?? '',
-          'horaFin': event?.texto('horaFin') ?? '',
-          'imagenPortada': event?.texto('imagenPortada') ?? '',
+          'horaInicio': values[4],
+          'horaFin': values[5],
+          'imagenPortada': values[3],
           'activo': true,
           'idMinisterio': event?.datos['idMinisterio'],
           'idCategoria': event?.datos['idCategoria'],
@@ -971,10 +1022,21 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
         }
       }
     }
-    title.dispose();
-    details.dispose();
-    place.dispose();
+    liberarControles();
   }
+
+  static TimeOfDay _horaEvento(String? valor, int horaPredeterminada) {
+    final partes = valor?.split(':') ?? const [];
+    final hora = partes.isNotEmpty ? int.tryParse(partes[0]) : null;
+    final minuto = partes.length > 1 ? int.tryParse(partes[1]) : null;
+    if (hora == null || minuto == null || hora > 23 || minuto > 59) {
+      return TimeOfDay(hour: horaPredeterminada, minute: 0);
+    }
+    return TimeOfDay(hour: hora, minute: minuto);
+  }
+
+  static String _formatoHora(TimeOfDay hora) =>
+      '${hora.hour.toString().padLeft(2, '0')}:${hora.minute.toString().padLeft(2, '0')}';
 
   static String _formatDate(Object? value) {
     final date = _dateValue(value);

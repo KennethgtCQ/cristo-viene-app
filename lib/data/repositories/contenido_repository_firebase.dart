@@ -8,17 +8,40 @@ import '../services/contenido_service.dart';
 
 /// Fuente Firestore para eventos, ministerios, boletín, prédicas y oraciones.
 class ContenidoRepositoryFirebase implements ContenidoRepository {
-  ContenidoRepositoryFirebase({
-    required this._contenido,
-    required this._auth,
-  });
+  ContenidoRepositoryFirebase({required this._contenido, required this._auth});
 
   final ContenidoService _contenido;
   final AuthService _auth;
 
   @override
   Future<List<Evento>> eventos() async =>
-      (await _contenido.eventos()).map(_evento).toList();
+      (await _contenido.eventos()).map(_evento).toList()
+        ..sort((a, b) => a.inicio.compareTo(b.inicio));
+
+  @override
+  Future<Evento?> evento(String id) async {
+    final snapshot = await _contenido.evento(id);
+    if (!snapshot.exists || snapshot.data()?['activo'] != true) return null;
+    return _evento(snapshot);
+  }
+
+  @override
+  Future<String?> estadoAsistenciaEvento(String idEvento) async {
+    final uid = _auth.uidActual;
+    if (uid == null) return null;
+    return _contenido.estadoAsistenciaEvento(idEvento, uid);
+  }
+
+  @override
+  Future<void> cambiarAsistenciaEvento(String idEvento, String estado) async {
+    final uid = _auth.uidActual;
+    if (uid == null) throw StateError('Inicia sesión para inscribirte.');
+    await _contenido.cambiarAsistenciaEvento(
+      idEvento: idEvento,
+      uid: uid,
+      estado: estado,
+    );
+  }
 
   @override
   Future<List<Predica>> predicas() async {
@@ -129,8 +152,8 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
     return (await _contenido.notificaciones(uid)).map(_notificacion).toList();
   }
 
-  Evento _evento(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = doc.data();
+  Evento _evento(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data() ?? const <String, dynamic>{};
     final fecha = _fecha(data['fecha']);
     return Evento(
       id: doc.id,
@@ -140,6 +163,8 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
       fin: _conHora(fecha, data['horaFin']),
       lugar: _texto(data['lugar']),
       imagenUrl: _texto(data['imagenPortada']),
+      contadorAsistentes: _numero(data['contadorAsistentes']),
+      texto: _texto(data['texto']),
     );
   }
 

@@ -9,6 +9,8 @@ class Evento {
     required this.lugar,
     this.imagenUrl = '',
     this.idMinisterio,
+    this.contadorAsistentes = 0,
+    this.texto = '',
   });
 
   final String id;
@@ -18,6 +20,8 @@ class Evento {
   final String lugar;
   final String imagenUrl;
   final String? idMinisterio;
+  final int contadorAsistentes;
+  final String texto;
 
   bool get esProximo => fin.isAfter(DateTime.now());
 }

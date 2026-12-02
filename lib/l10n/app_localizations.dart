@@ -1658,6 +1658,54 @@ abstract class AppLocalizations {
   /// **'El evento se creó.'**
   String get eventoCreado;
 
+  /// No description provided for @detalleEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle del evento'**
+  String get detalleEvento;
+
+  /// No description provided for @inscribirmeEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar asistencia'**
+  String get inscribirmeEvento;
+
+  /// No description provided for @cancelarInscripcionEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar asistencia'**
+  String get cancelarInscripcionEvento;
+
+  /// No description provided for @asistenciaConfirmadaEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu asistencia está confirmada.'**
+  String get asistenciaConfirmadaEvento;
+
+  /// No description provided for @asistenciaCanceladaEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Se canceló tu asistencia.'**
+  String get asistenciaCanceladaEvento;
+
+  /// No description provided for @inscritosEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} personas confirmadas'**
+  String inscritosEvento(int cantidad);
+
+  /// No description provided for @eventoNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Este evento ya no está disponible.'**
+  String get eventoNoDisponible;
+
+  /// No description provided for @horaFinDespuesInicio.
+  ///
+  /// In es, this message translates to:
+  /// **'La hora de cierre debe ser posterior al inicio.'**
+  String get horaFinDespuesInicio;
+
   /// No description provided for @miembroAgregado.
   ///
   /// In es, this message translates to:
