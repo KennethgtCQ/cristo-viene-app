@@ -274,7 +274,11 @@ export const registrarConOtp = onCall(async (request) => {
 
   let usuario;
   try {
-    usuario = await auth.createUser({ email: correo, password: contrasena });
+    usuario = await auth.createUser({
+      email: verificado.destino,
+      emailVerified: true,
+      password: contrasena,
+    });
   } catch (error) {
     if ((error as { code?: string }).code === "auth/email-already-exists") {
       throw new HttpsError("already-exists", "No se pudo completar el registro.");
