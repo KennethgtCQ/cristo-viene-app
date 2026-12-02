@@ -36,10 +36,11 @@ class _FamiliaState extends State<FamiliaScreen> {
       await accion();
       if (mounted) setState(() => carga = cargar(repo));
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('No se pudo actualizar la familia.')),
         );
+      }
     } finally {
       if (mounted) setState(() => ocupado = false);
     }
@@ -76,12 +77,13 @@ class _FamiliaState extends State<FamiliaScreen> {
                     FutureBuilder(
                       future: carga ??= cargar(repo),
                       builder: (ctx, s) {
-                        if (s.hasError)
+                        if (s.hasError) {
                           return TextButton(
                             onPressed: () =>
                                 setState(() => carga = cargar(repo)),
                             child: Text(l10n.reintentar),
                           );
+                        }
                         if (!s.hasData) return const LinearProgressIndicator();
                         final (familias, invitaciones) = s.data!;
                         final id = familias.contains(elegida)

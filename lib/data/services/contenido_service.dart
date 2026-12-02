@@ -13,20 +13,6 @@ class ContenidoService {
               .get())
           .docs;
 
-  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> predicas() async =>
-      (await _firestore.collection('predicas').get()).docs;
-
-  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> capitulos(
-    String idPlaylist,
-  ) async =>
-      (await _firestore
-              .collection('predicas')
-              .doc(idPlaylist)
-              .collection('capitulos')
-              .orderBy('orden')
-              .get())
-          .docs;
-
   Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>>
   ministerios() async =>
       (await _firestore

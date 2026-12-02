@@ -102,6 +102,9 @@
   "buscar": "Buscar",
   "proximos": "Próximos",
   "pasados": "Pasados",
+  "predicaAbrirSoundCloud": "Abre en SoundCloud",
+  "predicaFuenteSoundCloud": "Fuente: SoundCloud",
+  "predicaErrorSoundCloud": "No se pudo abrir SoundCloud.",
   "serie": "Serie",
   "minutos": "{n} min",
   "@minutos": {

@@ -30,6 +30,8 @@ class Predica {
     required this.minutos,
     required this.fecha,
     this.imagenUrl = '',
+    this.autor = '',
+    this.permalink = '',
   });
 
   final String id;
@@ -39,7 +41,8 @@ class Predica {
   final DateTime fecha;
   final String imagenUrl;
 
-  bool get esProxima => fecha.isAfter(DateTime.now());
+  final String autor;
+  final String permalink;
 }
 
 class Ministerio {

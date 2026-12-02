@@ -31,8 +31,9 @@ List<Verso> _versos(List items) {
   for (final i in items) {
     if (i['type'] != 'verse' ||
         i['verse_numbers'].isEmpty ||
-        i['lines'].isEmpty)
+        i['lines'].isEmpty) {
       continue;
+    }
     final n = i['verse_numbers'].first as int;
     final texto = (i['lines'] as List).join(' ');
     final anterior = versos[n];
@@ -94,8 +95,9 @@ class BibliaService {
         bytes = respuesta.bodyBytes;
         if (respuesta.statusCode != 200 ||
             bytes.length != meta['tamanioBytes'] ||
-            sha256.convert(bytes).toString() != clave)
+            sha256.convert(bytes).toString() != clave) {
           throw StateError('Descarga incompleta');
+        }
         await cache.guardar(clave, bytes);
       }
       final ids = {...?prefs.getStringList('versionesDescargadas'), id};

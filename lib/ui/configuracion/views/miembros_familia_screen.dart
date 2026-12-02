@@ -93,10 +93,11 @@ class _MiembrosState extends State<MiembrosFamiliaScreen> {
                   );
                   if (ctx.mounted) Navigator.pop(ctx);
                 } catch (_) {
-                  if (ctx.mounted)
+                  if (ctx.mounted) {
                     ScaffoldMessenger.of(ctx).showSnackBar(
                       SnackBar(content: Text(l10n.errorGuardarGestion)),
                     );
+                  }
                 }
               },
             ),
@@ -152,8 +153,9 @@ class _MiembrosState extends State<MiembrosFamiliaScreen> {
                 future: context.read<FamiliaRepository>().miembros(),
                 builder: (context, snap) {
                   final lista = snap.data ?? [];
-                  if (lista.isEmpty)
+                  if (lista.isEmpty) {
                     return Center(child: Text(l10n.sinContenido));
+                  }
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(
                       AppSizes.paddingPantalla,
@@ -162,7 +164,7 @@ class _MiembrosState extends State<MiembrosFamiliaScreen> {
                       32,
                     ),
                     itemCount: lista.length,
-                    separatorBuilder: (_, __) =>
+                    separatorBuilder: (_, _) =>
                         Divider(color: t.divisor, height: 1),
                     itemBuilder: (_, i) {
                       final m = lista[i];
@@ -288,10 +290,11 @@ class _FichaState extends State<_Ficha> {
                     );
                     if (context.mounted) Navigator.pop(context);
                   } catch (_) {
-                    if (context.mounted)
+                    if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(l.errorGuardarGestion)),
                       );
+                    }
                   } finally {
                     if (mounted) setState(() => ocupado = false);
                   }

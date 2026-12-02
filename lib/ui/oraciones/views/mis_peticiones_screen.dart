@@ -58,7 +58,7 @@ class _MisPeticionesScreenState extends State<MisPeticionesScreen> {
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 0, AppSizes.paddingPantalla, 24),
                     itemCount: lista.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 14),
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (_, i) {
                       final p = lista[i];
                       return AppCard(

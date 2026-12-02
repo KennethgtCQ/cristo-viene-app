@@ -97,3 +97,4 @@ export const auditarRoles = onDocumentWritten("roles/{documentId}", registrarCam
 export { solicitarUnionMinisterio } from "./ministerio";
 export { gestionarFamilia } from "./familia";
 export { prepararSinpe } from "./ofrenda";
+export { catalogoPredicasSoundCloud } from "./soundcloud";

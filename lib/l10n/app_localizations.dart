@@ -620,6 +620,24 @@ abstract class AppLocalizations {
   /// **'Pasados'**
   String get pasados;
 
+  /// No description provided for @predicaAbrirSoundCloud.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre en SoundCloud'**
+  String get predicaAbrirSoundCloud;
+
+  /// No description provided for @predicaFuenteSoundCloud.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuente: SoundCloud'**
+  String get predicaFuenteSoundCloud;
+
+  /// No description provided for @predicaErrorSoundCloud.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir SoundCloud.'**
+  String get predicaErrorSoundCloud;
+
   /// No description provided for @serie.
   ///
   /// In es, this message translates to:

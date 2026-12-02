@@ -44,7 +44,7 @@ class BoletinScreen extends StatelessWidget {
                             scrollDirection: Axis.horizontal,
                             padding: const EdgeInsets.symmetric(horizontal: AppSizes.paddingPantalla),
                             itemCount: destacadas.length,
-                            separatorBuilder: (_, __) => const SizedBox(width: 14),
+                            separatorBuilder: (_, _) => const SizedBox(width: 14),
                             itemBuilder: (_, i) => _Destacada(publicacion: destacadas[i]),
                           ),
                         ),

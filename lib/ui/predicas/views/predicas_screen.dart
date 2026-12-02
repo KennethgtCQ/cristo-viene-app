@@ -1,17 +1,17 @@
-import '../../../core/widgets/app_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_cabecera.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_icon.dart';
-import '../../../core/widgets/app_imagen.dart';
-import '../../../core/widgets/app_tabs.dart';
+import '../../../core/widgets/app_text_field.dart';
 import '../../../data/models/contenido.dart';
 import '../../../data/repositories/contenido_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import 'predica_detalle_screen.dart';
 
 class PredicasScreen extends StatefulWidget {
   const PredicasScreen({super.key});
@@ -21,90 +21,146 @@ class PredicasScreen extends StatefulWidget {
 }
 
 class _PredicasScreenState extends State<PredicasScreen> {
-  String consulta='';
-  late final Future<List<Predica>> datos=context.read<ContenidoRepository>().predicas();
-  int _pestana = 0;
+  String _consulta = '';
+  late Future<List<Predica>> _datos = _cargar();
+
+  Future<List<Predica>> _cargar() async {
+    final predicas = await context.read<ContenidoRepository>().predicas();
+    return predicas.toList()..sort((a, b) => b.fecha.compareTo(a.fecha));
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final t = context.tokens;
-
-
     return SafeArea(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 16, AppSizes.paddingPantalla, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.paddingPantalla,
+              16,
+              AppSizes.paddingPantalla,
+              0,
+            ),
             child: AppCabecera(titulo: l10n.navPredicas),
           ),
-          const SizedBox(height: 20),
-          Padding(padding:const EdgeInsets.symmetric(horizontal:AppSizes.paddingPantalla),child:AppTextField(hint:l10n.buscar,icono:AppIcons.buscar,onChanged:(v)=>setState(()=>consulta=v.trim().toLowerCase()))),
-          const SizedBox(height:16),
-          AppTabs(
-            etiquetas: [l10n.proximos, l10n.pasados],
-            seleccionada: _pestana,
-            onSeleccion: (i) => setState(() => _pestana = i),
-          ),
           const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSizes.paddingPantalla,
+            ),
+            child: AppTextField(
+              hint: l10n.buscar,
+              icono: AppIcons.buscar,
+              onChanged: (valor) =>
+                  setState(() => _consulta = valor.trim().toLowerCase()),
+            ),
+          ),
+          const SizedBox(height: 12),
           Expanded(
             child: FutureBuilder<List<Predica>>(
-              future: datos,
-              builder: (context, snap) {
-                final todas = snap.data ?? const <Predica>[];
-                final lista = todas.where((p) => _pestana == 0 ? p.esProxima : !p.esProxima).where((p)=>('${p.titulo} ${p.serie}').toLowerCase().contains(consulta)).toList();
-                if (lista.isEmpty) return Center(child: Text(l10n.sinContenido));
+              future: _datos,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l10n.errorCargarGestion,
+                          textAlign: TextAlign.center,
+                        ),
+                        TextButton(
+                          onPressed: () => setState(() => _datos = _cargar()),
+                          child: Text(l10n.reintentar),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                final lista = (snapshot.data ?? const <Predica>[])
+                    .where(
+                      (p) => '${p.titulo} ${p.serie} ${p.autor}'
+                          .toLowerCase()
+                          .contains(_consulta),
+                    )
+                    .toList();
+                if (lista.isEmpty) {
+                  return Center(child: Text(l10n.sinContenido));
+                }
+
                 return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 0, AppSizes.paddingPantalla, 24),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSizes.paddingPantalla,
+                    0,
+                    AppSizes.paddingPantalla,
+                    24,
+                  ),
                   itemCount: lista.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 14),
-                  itemBuilder: (_, i) {
-                    final p = lista[i];
-                    return AppCard(
-                      padding: const EdgeInsets.all(10),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 110,
-                            height: 100,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(AppSizes.radio),
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  AppImagen(url: p.imagenUrl),
-                                  Positioned(
-                                    right: 8,
-                                    bottom: 8,
-                                    child: AppIcon(AppIcons.reproducir, size: 30, color: t.acento),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(l10n.serie, style: t.lugar),
-                                const SizedBox(height: 2),
-                                Text(p.titulo, style: t.eventoTitulo),
-                                const SizedBox(height: 8),
-                                Text(l10n.minutos(p.minutos), style: t.hora),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                  separatorBuilder: (_, _) => const SizedBox(height: 14),
+                  itemBuilder: (context, i) =>
+                      _TarjetaPredica(predica: lista[i]),
                 );
               },
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _TarjetaPredica extends StatelessWidget {
+  const _TarjetaPredica({required this.predica});
+  final Predica predica;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final portada = predica.imagenUrl;
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(10),
+        leading: ClipRRect(
+          borderRadius: BorderRadius.circular(AppSizes.radio),
+          child: SizedBox.square(
+            dimension: 56,
+            child: ColoredBox(
+              color: t.campoFondo,
+              child: portada.isEmpty
+                  ? const Icon(Icons.graphic_eq)
+                  : Image.network(
+                      portada,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const Icon(Icons.graphic_eq),
+                    ),
+            ),
+          ),
+        ),
+        title: Text(predica.titulo, style: t.eventoTitulo),
+        subtitle: Text(
+          [
+            predica.serie,
+            predica.autor,
+            l10n.minutos(predica.minutos),
+          ].where((parte) => parte.isNotEmpty).join(' · '),
+          style: t.cardDetalle,
+        ),
+        trailing: predica.permalink.isEmpty
+            ? null
+            : AppIcon(AppIcons.reproducir, size: 28, color: t.acento),
+        onTap: predica.permalink.isEmpty
+            ? null
+            : () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => PredicaDetalleScreen(predica: predica),
+                ),
+              ),
       ),
     );
   }
