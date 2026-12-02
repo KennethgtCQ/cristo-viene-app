@@ -1,12 +1,15 @@
+import '../core/widgets/app_bottom_nav.dart';
+import '../core/constants/app_icons.dart';
+import '../l10n/app_localizations.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../core/widgets/app_shell.dart';
-import '../core/widgets/pantalla_pendiente.dart';
 import '../data/models/documento_legal.dart';
 import '../data/repositories/legal_repository.dart';
-import '../l10n/app_localizations.dart';
 import '../ui/auth/view_models/auth_view_model.dart';
 import '../ui/auth/views/acceso_denegado_screen.dart';
 import '../ui/auth/views/bienvenida_screen.dart';
@@ -32,6 +35,21 @@ import '../ui/ofrendas/views/ofrendas_screen.dart';
 import '../ui/oraciones/views/mis_peticiones_screen.dart';
 import '../ui/oraciones/views/oraciones_screen.dart';
 import '../ui/predicas/views/predicas_screen.dart';
+import '../ui/configuracion/views/apariencia_screen.dart';
+import '../ui/configuracion/views/configuracion_screen.dart';
+import '../ui/configuracion/views/contacto_emergencia_screen.dart';
+import '../ui/configuracion/views/direccion_screen.dart';
+import '../ui/configuracion/views/familia_screen.dart';
+import '../ui/configuracion/views/idioma_screen.dart';
+import '../ui/configuracion/views/miembros_familia_screen.dart';
+import '../ui/configuracion/views/notificaciones_config_screen.dart';
+import '../ui/configuracion/views/seguridad_screen.dart';
+import '../ui/perfil/views/cambiar_fecha_nacimiento_screen.dart';
+import '../ui/perfil/views/cambiar_genero_screen.dart';
+import '../ui/perfil/views/cambiar_nombre_screen.dart';
+import '../ui/perfil/views/cambiar_telefono_screen.dart';
+import '../ui/perfil/views/editar_perfil_screen.dart';
+import '../ui/perfil/views/mas_screen.dart';
 
 /// Rutas sin sesión.
 const _publicas = {
@@ -68,9 +86,12 @@ String? _redireccion(AuthViewModel auth, String ruta) {
   // ---- Sin sesión ----
   if (usuario == null) {
     if (_publicas.contains(ruta)) return null;
-    if (ruta == '/registro/codigo') return auth.hayRegistroPendiente ? null : '/registro';
-    if (ruta == '/recuperar/codigo') return auth.hayRecuperacionPendiente ? null : '/recuperar';
-    if (ruta == '/recuperar/nueva') return auth.recuperacionVerificada ? null : '/recuperar';
+    if (ruta == '/registro/codigo')
+      return auth.hayRegistroPendiente ? null : '/registro';
+    if (ruta == '/recuperar/codigo')
+      return auth.hayRecuperacionPendiente ? null : '/recuperar';
+    if (ruta == '/recuperar/nueva')
+      return auth.recuperacionVerificada ? null : '/recuperar';
     return '/bienvenida';
   }
 
@@ -85,90 +106,226 @@ String? _redireccion(AuthViewModel auth, String ruta) {
     return ruta == '/acceso-denegado' ? null : '/acceso-denegado';
   }
 
+  if (ruta == '/recuperar') return null;
+  if (ruta == '/recuperar/codigo')
+    return auth.hayRecuperacionPendiente ? null : '/recuperar';
+  if (ruta == '/recuperar/nueva')
+    return auth.recuperacionVerificada ? null : '/recuperar';
   if (_soloSinSesion.contains(ruta)) return '/inicio';
   return null;
 }
 
 GoRouter crearRouter(AuthViewModel auth) => GoRouter(
-      initialLocation: '/splash',
-      refreshListenable: auth,
-      redirect: (context, state) => _redireccion(auth, state.matchedLocation),
-      routes: [
-        // ---- Auth ----
-        GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
-        GoRoute(path: '/bienvenida', builder: (_, __) => const BienvenidaScreen()),
-        GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
-        GoRoute(path: '/registro', builder: (_, __) => const RegistroScreen()),
-        GoRoute(
-          path: '/registro/codigo',
-          builder: (_, __) => const OtpScreen(flujo: FlujoOtp.registro),
-        ),
-        GoRoute(path: '/recuperar', builder: (_, __) => const RecuperarContrasenaScreen()),
-        GoRoute(
-          path: '/recuperar/codigo',
-          builder: (_, __) => const OtpScreen(flujo: FlujoOtp.recuperacion),
-        ),
-        GoRoute(path: '/recuperar/nueva', builder: (_, __) => const CambiarContrasenaScreen()),
-        GoRoute(path: '/completar-perfil', builder: (_, __) => const CompletarPerfilScreen()),
-        GoRoute(path: '/acceso-denegado', builder: (_, __) => const AccesoDenegadoScreen()),
+  initialLocation: '/splash',
+  refreshListenable: auth,
+  redirect: (context, state) => _redireccion(auth, state.matchedLocation),
+  routes: [
+    // ---- Auth ----
+    GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
+    GoRoute(path: '/bienvenida', builder: (_, __) => const BienvenidaScreen()),
+    GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
+    GoRoute(path: '/registro', builder: (_, __) => const RegistroScreen()),
+    GoRoute(
+      path: '/registro/codigo',
+      builder: (_, __) => const OtpScreen(flujo: FlujoOtp.registro),
+    ),
+    GoRoute(
+      path: '/recuperar',
+      builder: (_, __) => const RecuperarContrasenaScreen(),
+    ),
+    GoRoute(
+      path: '/recuperar/codigo',
+      builder: (_, __) => const OtpScreen(flujo: FlujoOtp.recuperacion),
+    ),
+    GoRoute(
+      path: '/recuperar/nueva',
+      builder: (_, __) => const CambiarContrasenaScreen(),
+    ),
+    GoRoute(
+      path: '/completar-perfil',
+      builder: (_, __) => const CompletarPerfilScreen(),
+    ),
+    GoRoute(
+      path: '/acceso-denegado',
+      builder: (_, __) => const AccesoDenegadoScreen(),
+    ),
 
-        // ---- Legal ----
-        GoRoute(path: '/legal/terminos', builder: (_, __) => _legal(TipoLegal.terminos)),
-        GoRoute(path: '/legal/privacidad', builder: (_, __) => _legal(TipoLegal.privacidad)),
+    // ---- Legal ----
+    GoRoute(
+      path: '/legal/terminos',
+      builder: (_, __) => _legal(TipoLegal.terminos),
+    ),
+    GoRoute(
+      path: '/legal/privacidad',
+      builder: (_, __) => _legal(TipoLegal.privacidad),
+    ),
 
-        // ---- Panel admin (web; pendiente de construir) ----
-        GoRoute(
-          path: '/admin',
-          builder: (context, _) => Scaffold(
-            body: PantallaPendiente(titulo: AppLocalizations.of(context).adminPanel),
-          ),
-        ),
-
-        // ---- Pestañas principales (con barra inferior en móvil y riel en web) ----
-        StatefulShellRoute.indexedStack(
-          builder: (context, state, shell) => AppShell(navigationShell: shell),
-          branches: [
-            StatefulShellBranch(routes: [
-              GoRoute(path: '/inicio', builder: (_, __) => const InicioScreen()),
-            ]),
-            StatefulShellBranch(routes: [
-              GoRoute(path: '/eventos', builder: (_, __) => const EventosScreen()),
-            ]),
-            StatefulShellBranch(routes: [
-              GoRoute(path: '/predicas', builder: (_, __) => const PredicasScreen()),
-            ]),
-            StatefulShellBranch(routes: [
-              GoRoute(path: '/ministerios', builder: (_, __) => const MinisteriosScreen()),
-            ]),
-            StatefulShellBranch(routes: [
-              GoRoute(path: '/mas', builder: (context, __) => _marcador(context, (l) => l.navMas)),
-            ]),
+    // ---- Pestañas principales (con barra inferior en móvil y riel en web) ----
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => AppShell(navigationShell: shell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/inicio', builder: (_, __) => const InicioScreen()),
           ],
         ),
-
-        // ---- Pantallas de detalle y secundarias (cubren la navegación) ----
-        GoRoute(path: '/ministerios/:id', builder: (_, s) => MinisterioDetalleScreen(id: s.pathParameters['id']!)),
-        GoRoute(path: '/boletin', builder: (_, __) => const BoletinScreen()),
-        GoRoute(path: '/boletin/:id', builder: (_, s) => PublicacionDetalleScreen(id: s.pathParameters['id']!)),
-        GoRoute(path: '/biblia', builder: (_, __) => const BibliaScreen()),
-        GoRoute(path: '/oraciones', builder: (_, __) => const OracionesScreen()),
-        GoRoute(path: '/oraciones/mias', builder: (_, __) => const MisPeticionesScreen()),
-        GoRoute(path: '/ofrendas', builder: (_, __) => const OfrendasScreen()),
-        GoRoute(path: '/notificaciones', builder: (_, __) => const NotificacionesScreen()),
-
-        // Solo existe en debug.
-        if (kDebugMode)
-          GoRoute(
-            path: '/dev/componentes',
-            builder: (_, __) => const GaleriaComponentesScreen(),
-          ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/eventos',
+              builder: (_, __) => const EventosScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/predicas',
+              builder: (_, __) => const PredicasScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/ministerios',
+              builder: (_, __) => const MinisteriosScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/mas', builder: (_, __) => const MasScreen()),
+          ],
+        ),
       ],
-    );
+    ),
+
+    // ---- Pantallas de detalle y secundarias (cubren la navegación) ----
+    GoRoute(
+      path: '/ministerios/:id',
+      builder: (_, s) => MinisterioDetalleScreen(id: s.pathParameters['id']!),
+    ),
+    GoRoute(path: '/boletin', builder: (_, __) => const BoletinScreen()),
+    GoRoute(
+      path: '/boletin/:id',
+      builder: (_, s) => PublicacionDetalleScreen(id: s.pathParameters['id']!),
+    ),
+    GoRoute(path: '/biblia', builder: (_, __) => const BibliaScreen()),
+    GoRoute(path: '/oraciones', builder: (_, __) => const OracionesScreen()),
+    GoRoute(
+      path: '/oraciones/mias',
+      builder: (_, __) => const MisPeticionesScreen(),
+    ),
+    GoRoute(path: '/ofrendas', builder: (_, __) => const OfrendasScreen()),
+    GoRoute(
+      path: '/notificaciones',
+      builder: (_, __) => const NotificacionesScreen(),
+    ),
+
+    GoRoute(
+      path: '/perfil/editar',
+      builder: (_, __) => const EditarPerfilScreen(),
+    ),
+    ShellRoute(
+      builder: (ctx, state, child) => _PerfilConBarra(child: child),
+      routes: [
+        GoRoute(
+          path: '/perfil/nombre',
+          builder: (_, __) => const CambiarNombreScreen(),
+        ),
+        GoRoute(
+          path: '/perfil/telefono',
+          builder: (_, __) => const CambiarTelefonoScreen(),
+        ),
+        GoRoute(
+          path: '/perfil/fecha-nacimiento',
+          builder: (_, __) => const CambiarFechaNacimientoScreen(),
+        ),
+        GoRoute(
+          path: '/perfil/genero',
+          builder: (_, __) => const CambiarGeneroScreen(),
+        ),
+        GoRoute(
+          path: '/configuracion',
+          builder: (_, __) => const ConfiguracionScreen(),
+        ),
+        GoRoute(
+          path: '/configuracion/notificaciones',
+          builder: (_, __) => const NotificacionesConfigScreen(),
+        ),
+        GoRoute(
+          path: '/configuracion/seguridad',
+          builder: (_, __) => const SeguridadScreen(),
+        ),
+        GoRoute(
+          path: '/configuracion/idioma',
+          builder: (_, __) => const IdiomaScreen(),
+        ),
+        GoRoute(
+          path: '/configuracion/apariencia',
+          builder: (_, __) => const AparienciaScreen(),
+        ),
+        GoRoute(
+          path: '/configuracion/familia',
+          builder: (_, __) => const FamiliaScreen(),
+        ),
+        GoRoute(
+          path: '/configuracion/familia/miembros',
+          builder: (_, __) => const MiembrosFamiliaScreen(),
+        ),
+        GoRoute(
+          path: '/configuracion/familia/direccion',
+          builder: (_, __) => const DireccionScreen(),
+        ),
+        GoRoute(
+          path: '/configuracion/familia/contacto',
+          builder: (_, __) => const ContactoEmergenciaScreen(),
+        ),
+      ],
+    ),
+    // Solo existe en debug.
+    if (kDebugMode)
+      GoRoute(
+        path: '/dev/componentes',
+        builder: (_, __) => const GaleriaComponentesScreen(),
+      ),
+  ],
+);
 
 Widget _legal(TipoLegal tipo) => ChangeNotifierProvider(
-      create: (ctx) => LegalViewModel(ctx.read<LegalRepository>())..cargar(tipo),
-      child: LegalScreen(tipo: tipo),
-    );
+  create: (ctx) => LegalViewModel(ctx.read<LegalRepository>())..cargar(tipo),
+  child: LegalScreen(tipo: tipo),
+);
 
-Widget _marcador(BuildContext context, String Function(AppLocalizations) titulo) =>
-    PantallaPendiente(titulo: titulo(AppLocalizations.of(context)));
+class _PerfilConBarra extends StatelessWidget {
+  const _PerfilConBarra({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.sizeOf(context).width >= 900) return child;
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      body: child,
+      bottomNavigationBar: AppBottomNav(
+        indiceActual: 4,
+        onSeleccion: (i) => context.go(
+          const ['/inicio', '/eventos', '/predicas', '/ministerios', '/mas'][i],
+        ),
+        items: [
+          AppBottomNavItem(icono: AppIcons.navInicio, etiqueta: l.navInicio),
+          AppBottomNavItem(icono: AppIcons.navEventos, etiqueta: l.navEventos),
+          AppBottomNavItem(
+            icono: AppIcons.navPredicas,
+            etiqueta: l.navPredicas,
+          ),
+          AppBottomNavItem(
+            icono: AppIcons.navMinisterios,
+            etiqueta: l.navMinisterios,
+          ),
+          AppBottomNavItem(icono: AppIcons.navMas, etiqueta: l.navMas),
+        ],
+      ),
+    );
+  }
+}

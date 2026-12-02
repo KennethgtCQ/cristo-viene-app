@@ -18,12 +18,14 @@ class EventosScreen extends StatefulWidget {
 }
 
 class _EventosScreenState extends State<EventosScreen> {
+  String consulta='';
+  late final Future<List<Evento>> datos=context.read<ContenidoRepository>().eventos();
   int _pestana = 0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final repo = context.read<ContenidoRepository>();
+
 
     return SafeArea(
       child: Column(
@@ -36,7 +38,7 @@ class _EventosScreenState extends State<EventosScreen> {
           const SizedBox(height: 20),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSizes.paddingPantalla),
-            child: AppTextField(hint: l10n.buscar, icono: AppIcons.buscar),
+            child: AppTextField(hint: l10n.buscar, icono: AppIcons.buscar,onChanged:(v)=>setState(()=>consulta=v.trim().toLowerCase())),
           ),
           const SizedBox(height: 16),
           AppTabs(
@@ -47,10 +49,10 @@ class _EventosScreenState extends State<EventosScreen> {
           const SizedBox(height: 16),
           Expanded(
             child: FutureBuilder<List<Evento>>(
-              future: repo.eventos(),
+              future: datos,
               builder: (context, snap) {
                 final todos = snap.data ?? const <Evento>[];
-                final lista = todos.where((e) => _pestana == 0 ? e.esProximo : !e.esProximo).toList();
+                final lista = todos.where((e) => _pestana == 0 ? e.esProximo : !e.esProximo).where((e)=>('${e.titulo} ${e.lugar}').toLowerCase().contains(consulta)).toList();
                 if (lista.isEmpty) {
                   return Center(child: Text(l10n.sinContenido));
                 }

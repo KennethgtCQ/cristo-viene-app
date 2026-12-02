@@ -961,6 +961,1224 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Por ahora no hay contenido.'**
   String get sinContenido;
+
+  /// No description provided for @miPerfil.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi perfil'**
+  String get miPerfil;
+
+  /// No description provided for @misPeticionesOracion.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis peticiones de oración'**
+  String get misPeticionesOracion;
+
+  /// No description provided for @configuracion.
+  ///
+  /// In es, this message translates to:
+  /// **'Configuración'**
+  String get configuracion;
+
+  /// No description provided for @ayuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayuda'**
+  String get ayuda;
+
+  /// No description provided for @informacionApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Información de la aplicación'**
+  String get informacionApp;
+
+  /// No description provided for @otrasOpciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Otras opciones'**
+  String get otrasOpciones;
+
+  /// No description provided for @editarFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar foto'**
+  String get editarFoto;
+
+  /// No description provided for @seleccionarGaleria.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar de la galería'**
+  String get seleccionarGaleria;
+
+  /// No description provided for @tomarFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto'**
+  String get tomarFoto;
+
+  /// No description provided for @cancelar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cancelar;
+
+  /// No description provided for @guardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get guardar;
+
+  /// No description provided for @guardarCambios.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get guardarCambios;
+
+  /// No description provided for @cambiarNombreVisible.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar nombre'**
+  String get cambiarNombreVisible;
+
+  /// No description provided for @cambiarCorreo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar correo electrónico'**
+  String get cambiarCorreo;
+
+  /// No description provided for @cambiarTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar número telefónico'**
+  String get cambiarTelefono;
+
+  /// No description provided for @cambiarFechaNacimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar fecha de nacimiento'**
+  String get cambiarFechaNacimiento;
+
+  /// No description provided for @seleccionarGenero.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar género'**
+  String get seleccionarGenero;
+
+  /// No description provided for @nombreVisible.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre visible'**
+  String get nombreVisible;
+
+  /// No description provided for @correoElectronicoLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get correoElectronicoLabel;
+
+  /// No description provided for @telefonoLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get telefonoLabel;
+
+  /// No description provided for @fechaNacimientoLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de nacimiento'**
+  String get fechaNacimientoLabel;
+
+  /// No description provided for @generoLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Género'**
+  String get generoLabel;
+
+  /// No description provided for @nombreSePuedeCambiar.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre se puede cambiar únicamente 2 veces'**
+  String get nombreSePuedeCambiar;
+
+  /// No description provided for @cerrarSesionTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Seguro que deseas cerrar sesión?'**
+  String get cerrarSesionTitulo;
+
+  /// No description provided for @cerrarSesionDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión se cerrará en este dispositivo. Podrás volver a iniciar sesión cuando lo desees.'**
+  String get cerrarSesionDesc;
+
+  /// No description provided for @aceptar.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar'**
+  String get aceptar;
+
+  /// No description provided for @informacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Información'**
+  String get informacion;
+
+  /// No description provided for @politicasPrivacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Políticas de privacidad'**
+  String get politicasPrivacidad;
+
+  /// No description provided for @terminosCondiciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Términos y condiciones'**
+  String get terminosCondiciones;
+
+  /// No description provided for @cambioGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio guardado correctamente.'**
+  String get cambioGuardado;
+
+  /// No description provided for @sinFotoUrl.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin foto de perfil'**
+  String get sinFotoUrl;
+
+  /// No description provided for @editarPerfil.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar perfil'**
+  String get editarPerfil;
+
+  /// No description provided for @notificaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Notificaciones'**
+  String get notificaciones;
+
+  /// No description provided for @seguridad.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguridad'**
+  String get seguridad;
+
+  /// No description provided for @idioma.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma'**
+  String get idioma;
+
+  /// No description provided for @apariencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Apariencia'**
+  String get apariencia;
+
+  /// No description provided for @informacionFamiliar.
+  ///
+  /// In es, this message translates to:
+  /// **'Información Familiar'**
+  String get informacionFamiliar;
+
+  /// No description provided for @notifGenerales.
+  ///
+  /// In es, this message translates to:
+  /// **'Notificaciones generales'**
+  String get notifGenerales;
+
+  /// No description provided for @notifGeneralesDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorios, anuncios y novedades de la iglesia.'**
+  String get notifGeneralesDesc;
+
+  /// No description provided for @notifEventos.
+  ///
+  /// In es, this message translates to:
+  /// **'Eventos y actividades'**
+  String get notifEventos;
+
+  /// No description provided for @notifEventosDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Reuniones, ministerios y eventos especiales.'**
+  String get notifEventosDesc;
+
+  /// No description provided for @notifNoticias.
+  ///
+  /// In es, this message translates to:
+  /// **'Noticias y contenido'**
+  String get notifNoticias;
+
+  /// No description provided for @notifNoticiasDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículos, versículo del día y publicaciones.'**
+  String get notifNoticiasDesc;
+
+  /// No description provided for @eligeNotificaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige qué notificaciones quieres recibir y cómo quieres recibirlas.'**
+  String get eligeNotificaciones;
+
+  /// No description provided for @administraSeguridad.
+  ///
+  /// In es, this message translates to:
+  /// **'Administra la seguridad de tu cuenta.'**
+  String get administraSeguridad;
+
+  /// No description provided for @cambiarContrasenaLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get cambiarContrasenaLabel;
+
+  /// No description provided for @dosPasosLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Autenticación en dos pasos'**
+  String get dosPasosLabel;
+
+  /// No description provided for @dosPasosDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade una capa extra de seguridad'**
+  String get dosPasosDesc;
+
+  /// No description provided for @sesionesActivas.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesiones activas'**
+  String get sesionesActivas;
+
+  /// No description provided for @sesionesActivasDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa los dispositivos donde iniciaste sesión.'**
+  String get sesionesActivasDesc;
+
+  /// No description provided for @seleccionaIdioma.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona el idioma de la aplicación.'**
+  String get seleccionaIdioma;
+
+  /// No description provided for @espanol.
+  ///
+  /// In es, this message translates to:
+  /// **'Español'**
+  String get espanol;
+
+  /// No description provided for @ingles.
+  ///
+  /// In es, this message translates to:
+  /// **'English'**
+  String get ingles;
+
+  /// No description provided for @personalizaApariencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Personaliza el aspecto de la aplicación.'**
+  String get personalizaApariencia;
+
+  /// No description provided for @tema.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema'**
+  String get tema;
+
+  /// No description provided for @claro.
+  ///
+  /// In es, this message translates to:
+  /// **'Claro'**
+  String get claro;
+
+  /// No description provided for @oscuro.
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuro'**
+  String get oscuro;
+
+  /// No description provided for @sistema.
+  ///
+  /// In es, this message translates to:
+  /// **'Sistema'**
+  String get sistema;
+
+  /// No description provided for @coloresAcento.
+  ///
+  /// In es, this message translates to:
+  /// **'Colores de acento'**
+  String get coloresAcento;
+
+  /// No description provided for @coloresAcentoDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el color principal para elementos activos'**
+  String get coloresAcentoDesc;
+
+  /// No description provided for @tamanoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaño de texto'**
+  String get tamanoTexto;
+
+  /// No description provided for @tamanoTextoDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajusta el tamaño del texto en la app'**
+  String get tamanoTextoDesc;
+
+  /// No description provided for @pequeno.
+  ///
+  /// In es, this message translates to:
+  /// **'Pequeño'**
+  String get pequeno;
+
+  /// No description provided for @normal.
+  ///
+  /// In es, this message translates to:
+  /// **'Normal'**
+  String get normal;
+
+  /// No description provided for @grande.
+  ///
+  /// In es, this message translates to:
+  /// **'Grande'**
+  String get grande;
+
+  /// No description provided for @gestionaFamilia.
+  ///
+  /// In es, this message translates to:
+  /// **'Gestiona la información de tu familia'**
+  String get gestionaFamilia;
+
+  /// No description provided for @miembrosFamilia.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembros de la familia'**
+  String get miembrosFamilia;
+
+  /// No description provided for @miembrosFamiliaDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver, agregar y editar la información de los miembros'**
+  String get miembrosFamiliaDesc;
+
+  /// No description provided for @direccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get direccion;
+
+  /// No description provided for @direccionDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'La dirección de tu hogar'**
+  String get direccionDesc;
+
+  /// No description provided for @contactoEmergencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Contacto de emergencia'**
+  String get contactoEmergencia;
+
+  /// No description provided for @contactoEmergenciaDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Información de contacto en caso de emergencia'**
+  String get contactoEmergenciaDesc;
+
+  /// No description provided for @provincia.
+  ///
+  /// In es, this message translates to:
+  /// **'Provincia'**
+  String get provincia;
+
+  /// No description provided for @canton.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantón'**
+  String get canton;
+
+  /// No description provided for @distrito.
+  ///
+  /// In es, this message translates to:
+  /// **'Distrito'**
+  String get distrito;
+
+  /// No description provided for @nombre2.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get nombre2;
+
+  /// No description provided for @relacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Relación'**
+  String get relacion;
+
+  /// No description provided for @agregarMiembro.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar miembro'**
+  String get agregarMiembro;
+
+  /// No description provided for @padreLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Padre de familia'**
+  String get padreLabel;
+
+  /// No description provided for @hijoLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Hijo/a'**
+  String get hijoLabel;
+
+  /// No description provided for @cartago.
+  ///
+  /// In es, this message translates to:
+  /// **'Cartago'**
+  String get cartago;
+
+  /// No description provided for @paraiso.
+  ///
+  /// In es, this message translates to:
+  /// **'Paraíso'**
+  String get paraiso;
+
+  /// No description provided for @panelLider.
+  ///
+  /// In es, this message translates to:
+  /// **'Panel del líder'**
+  String get panelLider;
+
+  /// No description provided for @tusMinisterios.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus ministerios'**
+  String get tusMinisterios;
+
+  /// No description provided for @sinMinisteriosAsignados.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes ministerios asignados.'**
+  String get sinMinisteriosAsignados;
+
+  /// No description provided for @verPanelMinisterio.
+  ///
+  /// In es, this message translates to:
+  /// **'Gestionar ministerio'**
+  String get verPanelMinisterio;
+
+  /// No description provided for @miembrosActivos.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembros activos'**
+  String get miembrosActivos;
+
+  /// No description provided for @reunionesRegistradas.
+  ///
+  /// In es, this message translates to:
+  /// **'Reuniones'**
+  String get reunionesRegistradas;
+
+  /// No description provided for @solicitudesPendientes.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitudes pendientes'**
+  String get solicitudesPendientes;
+
+  /// No description provided for @aprobar.
+  ///
+  /// In es, this message translates to:
+  /// **'Aprobar'**
+  String get aprobar;
+
+  /// No description provided for @rechazar.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazar'**
+  String get rechazar;
+
+  /// No description provided for @nuevoMiembroMinisterio.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar miembro'**
+  String get nuevoMiembroMinisterio;
+
+  /// No description provided for @tipoMiembro.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de miembro'**
+  String get tipoMiembro;
+
+  /// No description provided for @adulto.
+  ///
+  /// In es, this message translates to:
+  /// **'Adulto'**
+  String get adulto;
+
+  /// No description provided for @menor.
+  ///
+  /// In es, this message translates to:
+  /// **'Menor de edad'**
+  String get menor;
+
+  /// No description provided for @asistenciaMinisterio.
+  ///
+  /// In es, this message translates to:
+  /// **'Asistencia'**
+  String get asistenciaMinisterio;
+
+  /// No description provided for @nuevaReunion.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva reunión'**
+  String get nuevaReunion;
+
+  /// No description provided for @tituloReunion.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la reunión'**
+  String get tituloReunion;
+
+  /// No description provided for @sinReuniones.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay reuniones registradas.'**
+  String get sinReuniones;
+
+  /// No description provided for @presentes.
+  ///
+  /// In es, this message translates to:
+  /// **'Presentes'**
+  String get presentes;
+
+  /// No description provided for @ausentes.
+  ///
+  /// In es, this message translates to:
+  /// **'Ausentes'**
+  String get ausentes;
+
+  /// No description provided for @justificacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo de ausencia (opcional)'**
+  String get justificacion;
+
+  /// No description provided for @guardarAsistencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar asistencia'**
+  String get guardarAsistencia;
+
+  /// No description provided for @asistenciaGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'La asistencia se guardó correctamente.'**
+  String get asistenciaGuardada;
+
+  /// No description provided for @eventosMinisterio.
+  ///
+  /// In es, this message translates to:
+  /// **'Eventos del ministerio'**
+  String get eventosMinisterio;
+
+  /// No description provided for @nuevoEventoMinisterio.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear evento'**
+  String get nuevoEventoMinisterio;
+
+  /// No description provided for @sinEventosMinisterio.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay eventos para este ministerio.'**
+  String get sinEventosMinisterio;
+
+  /// No description provided for @fechaEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha del evento'**
+  String get fechaEvento;
+
+  /// No description provided for @horaInicio.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora de inicio'**
+  String get horaInicio;
+
+  /// No description provided for @horaFin.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora de cierre'**
+  String get horaFin;
+
+  /// No description provided for @cancelarEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar evento'**
+  String get cancelarEvento;
+
+  /// No description provided for @eventoCancelado.
+  ///
+  /// In es, this message translates to:
+  /// **'El evento se canceló.'**
+  String get eventoCancelado;
+
+  /// No description provided for @eventoCreado.
+  ///
+  /// In es, this message translates to:
+  /// **'El evento se creó.'**
+  String get eventoCreado;
+
+  /// No description provided for @miembroAgregado.
+  ///
+  /// In es, this message translates to:
+  /// **'El miembro se agregó.'**
+  String get miembroAgregado;
+
+  /// No description provided for @miembros.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembros'**
+  String get miembros;
+
+  /// No description provided for @titulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Título'**
+  String get titulo;
+
+  /// No description provided for @descripcion.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get descripcion;
+
+  /// No description provided for @lugar.
+  ///
+  /// In es, this message translates to:
+  /// **'Lugar'**
+  String get lugar;
+
+  /// No description provided for @ministerioActivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ministerio activo'**
+  String get ministerioActivo;
+
+  /// No description provided for @ministerioInactivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ministerio inactivo'**
+  String get ministerioInactivo;
+
+  /// No description provided for @solicitudAprobada.
+  ///
+  /// In es, this message translates to:
+  /// **'La solicitud fue aprobada.'**
+  String get solicitudAprobada;
+
+  /// No description provided for @miembroRemovido.
+  ///
+  /// In es, this message translates to:
+  /// **'El miembro fue removido.'**
+  String get miembroRemovido;
+
+  /// No description provided for @errorCargarGestion.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los datos. Revisa tu conexión y permisos.'**
+  String get errorCargarGestion;
+
+  /// No description provided for @errorGuardarGestion.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el cambio. Inténtalo de nuevo.'**
+  String get errorGuardarGestion;
+
+  /// No description provided for @confirmarAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quieres continuar con esta acción?'**
+  String get confirmarAccion;
+
+  /// No description provided for @perfilSinMinisterio.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta de líder todavía no tiene un ministerio asignado.'**
+  String get perfilSinMinisterio;
+
+  /// No description provided for @panelEditor.
+  ///
+  /// In es, this message translates to:
+  /// **'Panel del editor'**
+  String get panelEditor;
+
+  /// No description provided for @misPublicaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis publicaciones'**
+  String get misPublicaciones;
+
+  /// No description provided for @crearPublicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear publicación'**
+  String get crearPublicacion;
+
+  /// No description provided for @todosEstados.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get todosEstados;
+
+  /// No description provided for @estadoBorrador.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador'**
+  String get estadoBorrador;
+
+  /// No description provided for @estadoEnRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'En revisión'**
+  String get estadoEnRevision;
+
+  /// No description provided for @estadoPublicada.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicada'**
+  String get estadoPublicada;
+
+  /// No description provided for @editarBorrador.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar borrador'**
+  String get editarBorrador;
+
+  /// No description provided for @solicitarCambio.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitar cambio'**
+  String get solicitarCambio;
+
+  /// No description provided for @cancelarRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar revisión'**
+  String get cancelarRevision;
+
+  /// No description provided for @enviarRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar a revisión'**
+  String get enviarRevision;
+
+  /// No description provided for @guardarBorrador.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar borrador'**
+  String get guardarBorrador;
+
+  /// No description provided for @sinPublicacionesEditor.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tienes publicaciones.'**
+  String get sinPublicacionesEditor;
+
+  /// No description provided for @motivoRechazo.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo del rechazo'**
+  String get motivoRechazo;
+
+  /// No description provided for @imagenPortadaUrl.
+  ///
+  /// In es, this message translates to:
+  /// **'URL de imagen de portada (opcional)'**
+  String get imagenPortadaUrl;
+
+  /// No description provided for @categoriaBoletin.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get categoriaBoletin;
+
+  /// No description provided for @categoriaGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'General'**
+  String get categoriaGeneral;
+
+  /// No description provided for @cambioEnRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'La solicitud de cambio se envió a revisión.'**
+  String get cambioEnRevision;
+
+  /// No description provided for @publicacionGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'El borrador se guardó.'**
+  String get publicacionGuardada;
+
+  /// No description provided for @publicacionEnviada.
+  ///
+  /// In es, this message translates to:
+  /// **'La publicación se envió a revisión.'**
+  String get publicacionEnviada;
+
+  /// No description provided for @revisionCancelada.
+  ///
+  /// In es, this message translates to:
+  /// **'La revisión se canceló y volvió a borrador.'**
+  String get revisionCancelada;
+
+  /// No description provided for @errorEditor.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo completar la operación. Revisa tu conexión y permisos.'**
+  String get errorEditor;
+
+  /// No description provided for @lecturaEditor.
+  ///
+  /// In es, this message translates to:
+  /// **'Las publicaciones en revisión no se pueden editar. Puedes cancelar la revisión para volver a borrador.'**
+  String get lecturaEditor;
+
+  /// No description provided for @detallesPublicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Contenido de la publicación'**
+  String get detallesPublicacion;
+
+  /// No description provided for @elegirPortada.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar portada'**
+  String get elegirPortada;
+
+  /// No description provided for @imagenDemasiadoGrande.
+  ///
+  /// In es, this message translates to:
+  /// **'La imagen no se pudo reducir al límite de 500 KB.'**
+  String get imagenDemasiadoGrande;
+
+  /// No description provided for @errorProcesarImagen.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo procesar la imagen seleccionada.'**
+  String get errorProcesarImagen;
+
+  /// No description provided for @adminResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen'**
+  String get adminResumen;
+
+  /// No description provided for @adminUsuarios.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuarios'**
+  String get adminUsuarios;
+
+  /// No description provided for @adminMinisterios.
+  ///
+  /// In es, this message translates to:
+  /// **'Ministerios'**
+  String get adminMinisterios;
+
+  /// No description provided for @adminBoletin.
+  ///
+  /// In es, this message translates to:
+  /// **'Boletín'**
+  String get adminBoletin;
+
+  /// No description provided for @adminEventos.
+  ///
+  /// In es, this message translates to:
+  /// **'Eventos'**
+  String get adminEventos;
+
+  /// No description provided for @adminFinanzas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ofrendas y cuentas'**
+  String get adminFinanzas;
+
+  /// No description provided for @adminCategorias.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías'**
+  String get adminCategorias;
+
+  /// No description provided for @adminAuditoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Auditoría'**
+  String get adminAuditoria;
+
+  /// No description provided for @adminLegal.
+  ///
+  /// In es, this message translates to:
+  /// **'Legal'**
+  String get adminLegal;
+
+  /// No description provided for @rolUsuario.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuario'**
+  String get rolUsuario;
+
+  /// No description provided for @rolLider.
+  ///
+  /// In es, this message translates to:
+  /// **'Líder'**
+  String get rolLider;
+
+  /// No description provided for @rolEditor.
+  ///
+  /// In es, this message translates to:
+  /// **'Editor'**
+  String get rolEditor;
+
+  /// No description provided for @rolAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Administrador'**
+  String get rolAdmin;
+
+  /// No description provided for @activo.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get activo;
+
+  /// No description provided for @desactivado.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivado'**
+  String get desactivado;
+
+  /// No description provided for @crearMinisterio.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear ministerio'**
+  String get crearMinisterio;
+
+  /// No description provided for @editarMinisterio.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar ministerio'**
+  String get editarMinisterio;
+
+  /// No description provided for @asignarLider.
+  ///
+  /// In es, this message translates to:
+  /// **'Asignar líder'**
+  String get asignarLider;
+
+  /// No description provided for @sinLider.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin líder asignado'**
+  String get sinLider;
+
+  /// No description provided for @desactivar.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivar'**
+  String get desactivar;
+
+  /// No description provided for @desactivarMinisterio.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivar ministerio'**
+  String get desactivarMinisterio;
+
+  /// No description provided for @crearEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear evento'**
+  String get crearEvento;
+
+  /// No description provided for @editarEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar evento'**
+  String get editarEvento;
+
+  /// No description provided for @iniciativas.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciativas'**
+  String get iniciativas;
+
+  /// No description provided for @bancos.
+  ///
+  /// In es, this message translates to:
+  /// **'Bancos SINPE'**
+  String get bancos;
+
+  /// No description provided for @ofrendas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ofrendas recibidas'**
+  String get ofrendas;
+
+  /// No description provided for @crearIniciativa.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear iniciativa'**
+  String get crearIniciativa;
+
+  /// No description provided for @editarIniciativa.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar iniciativa'**
+  String get editarIniciativa;
+
+  /// No description provided for @crearBanco.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar banco'**
+  String get crearBanco;
+
+  /// No description provided for @editarBanco.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar banco'**
+  String get editarBanco;
+
+  /// No description provided for @crearCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar categoría'**
+  String get crearCategoria;
+
+  /// No description provided for @editarCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar categoría'**
+  String get editarCategoria;
+
+  /// No description provided for @numeroCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de cuenta'**
+  String get numeroCuenta;
+
+  /// No description provided for @nombreCorto.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre corto'**
+  String get nombreCorto;
+
+  /// No description provided for @numeroSinpe.
+  ///
+  /// In es, this message translates to:
+  /// **'Número SINPE'**
+  String get numeroSinpe;
+
+  /// No description provided for @iban.
+  ///
+  /// In es, this message translates to:
+  /// **'IBAN'**
+  String get iban;
+
+  /// No description provided for @moneda.
+  ///
+  /// In es, this message translates to:
+  /// **'Moneda (CRC/USD)'**
+  String get moneda;
+
+  /// No description provided for @tipoCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de categoría'**
+  String get tipoCategoria;
+
+  /// No description provided for @boletinEnRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicaciones por revisar'**
+  String get boletinEnRevision;
+
+  /// No description provided for @publicacionesPublicadas.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicaciones publicadas'**
+  String get publicacionesPublicadas;
+
+  /// No description provided for @aprobarPublicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Aprobar y publicar'**
+  String get aprobarPublicacion;
+
+  /// No description provided for @rechazarPublicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazar'**
+  String get rechazarPublicacion;
+
+  /// No description provided for @archivarPublicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivar publicación'**
+  String get archivarPublicacion;
+
+  /// No description provided for @totalUsuarios.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuarios cargados (máx. 100)'**
+  String get totalUsuarios;
+
+  /// No description provided for @eventosActivos.
+  ///
+  /// In es, this message translates to:
+  /// **'Eventos activos'**
+  String get eventosActivos;
+
+  /// No description provided for @sinDatosAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay registros para mostrar.'**
+  String get sinDatosAdmin;
+
+  /// No description provided for @confirmarDesactivar.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quieres desactivar este registro?'**
+  String get confirmarDesactivar;
+
+  /// No description provided for @sinLogsAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay registros de auditoría.'**
+  String get sinLogsAdmin;
+
+  /// No description provided for @legalHostingPendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Los textos legales se sirven desde Firebase Hosting. El editor y despliegue de esas versiones se conectarán cuando quede configurado Hosting.'**
+  String get legalHostingPendiente;
+
+  /// No description provided for @crearUsuarioEnAuth.
+  ///
+  /// In es, this message translates to:
+  /// **'Las cuentas de usuario se crean con el flujo verificado de registro. Para crear cuentas manualmente, usa Firebase Authentication.'**
+  String get crearUsuarioEnAuth;
 }
 
 class _AppLocalizationsDelegate

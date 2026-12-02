@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_icons.dart';
@@ -20,13 +21,15 @@ class PredicasScreen extends StatefulWidget {
 }
 
 class _PredicasScreenState extends State<PredicasScreen> {
+  String consulta='';
+  late final Future<List<Predica>> datos=context.read<ContenidoRepository>().predicas();
   int _pestana = 0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = context.tokens;
-    final repo = context.read<ContenidoRepository>();
+
 
     return SafeArea(
       child: Column(
@@ -37,6 +40,8 @@ class _PredicasScreenState extends State<PredicasScreen> {
             child: AppCabecera(titulo: l10n.navPredicas),
           ),
           const SizedBox(height: 20),
+          Padding(padding:const EdgeInsets.symmetric(horizontal:AppSizes.paddingPantalla),child:AppTextField(hint:l10n.buscar,icono:AppIcons.buscar,onChanged:(v)=>setState(()=>consulta=v.trim().toLowerCase()))),
+          const SizedBox(height:16),
           AppTabs(
             etiquetas: [l10n.proximos, l10n.pasados],
             seleccionada: _pestana,
@@ -45,10 +50,10 @@ class _PredicasScreenState extends State<PredicasScreen> {
           const SizedBox(height: 16),
           Expanded(
             child: FutureBuilder<List<Predica>>(
-              future: repo.predicas(),
+              future: datos,
               builder: (context, snap) {
                 final todas = snap.data ?? const <Predica>[];
-                final lista = todas.where((p) => _pestana == 0 ? p.esProxima : !p.esProxima).toList();
+                final lista = todas.where((p) => _pestana == 0 ? p.esProxima : !p.esProxima).where((p)=>('${p.titulo} ${p.serie}').toLowerCase().contains(consulta)).toList();
                 if (lista.isEmpty) return Center(child: Text(l10n.sinContenido));
                 return ListView.separated(
                   padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 0, AppSizes.paddingPantalla, 24),
