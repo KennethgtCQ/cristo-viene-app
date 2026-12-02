@@ -7,19 +7,29 @@ import 'config/routes.dart';
 import 'core/theme/app_theme.dart';
 import 'data/models/preferencias_locales.dart';
 import 'l10n/app_localizations.dart';
+import 'ui/auth/view_models/auth_view_model.dart';
 import 'ui/perfil/view_models/preferencias_view_model.dart';
 
-class CristoVieneApp extends StatefulWidget {
+class CristoVieneApp extends StatelessWidget {
   const CristoVieneApp({super.key, required this.dependencias});
 
   final List<SingleChildWidget> dependencias;
 
   @override
-  State<CristoVieneApp> createState() => _CristoVieneAppState();
+  Widget build(BuildContext context) =>
+      MultiProvider(providers: dependencias, child: const _AppRaiz());
 }
 
-class _CristoVieneAppState extends State<CristoVieneApp> {
-  final GoRouter _router = crearRouter();
+/// Vive debajo de los providers porque el router necesita el AuthViewModel.
+class _AppRaiz extends StatefulWidget {
+  const _AppRaiz();
+
+  @override
+  State<_AppRaiz> createState() => _AppRaizState();
+}
+
+class _AppRaizState extends State<_AppRaiz> {
+  late final GoRouter _router = crearRouter(context.read<AuthViewModel>());
 
   @override
   void dispose() {
@@ -29,9 +39,7 @@ class _CristoVieneAppState extends State<CristoVieneApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: widget.dependencias,
-      child: Consumer<PreferenciasViewModel>(
+    return Consumer<PreferenciasViewModel>(
         builder: (context, vm, _) {
           final p = vm.preferencias;
           final acento = p.colorAcento == null ? null : Color(p.colorAcento!);
@@ -66,7 +74,6 @@ class _CristoVieneAppState extends State<CristoVieneApp> {
             ),
           );
         },
-      ),
     );
   }
 }

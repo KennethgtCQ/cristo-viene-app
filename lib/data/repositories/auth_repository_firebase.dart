@@ -1,0 +1,205 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_functions/cloud_functions.dart';
+
+import '../../core/errors/error_auth.dart';
+import '../models/datos_perfil.dart';
+import '../models/usuario.dart';
+import '../services/auth_service.dart';
+import '../services/otp_service.dart';
+import '../services/usuario_service.dart';
+import 'auth_repository.dart';
+
+/// Implementación Firebase del contrato de autenticación y perfil.
+class AuthRepositoryFirebase implements AuthRepository {
+  AuthRepositoryFirebase({
+    required AuthService auth,
+    required OtpService otp,
+    required UsuarioService usuarios,
+  }) : _auth = auth,
+       _otp = otp,
+       _usuarios = usuarios;
+
+  final AuthService _auth;
+  final OtpService _otp;
+  final UsuarioService _usuarios;
+
+  @override
+  Stream<Usuario?> get estadoUsuario => _auth.estadoAuth
+      .asyncMap((user) async {
+        if (user == null) return null;
+        final perfil = await _usuarios.obtener(user.uid);
+        if (perfil == null) {
+          throw StateError(
+            'La cuenta no tiene un perfil asociado en Firestore.',
+          );
+        }
+        return perfil;
+      })
+      .handleError((Object error) {
+        throw _mapearError(error);
+      });
+
+  @override
+  Future<Usuario> login(String correo, String contrasena) async {
+    try {
+      final credencial = await _auth.ingresar(correo, contrasena);
+      final usuario = credencial.user;
+      if (usuario == null)
+        throw const AuthException(ErrorAuth.credencialesInvalidas);
+      final perfil = await _usuarios.obtener(usuario.uid);
+      if (perfil == null) {
+        await _auth.cerrarSesion();
+        throw const AuthException(ErrorAuth.registroFallido);
+      }
+      if (!perfil.activo) {
+        await _auth.cerrarSesion();
+        throw const AuthException(ErrorAuth.noDisponible);
+      }
+      return perfil;
+    } catch (error) {
+      throw _mapearError(error);
+    }
+  }
+
+  @override
+  Future<Usuario> loginConProveedor(ProveedorAuth proveedor) async =>
+      throw const AuthException(ErrorAuth.noDisponible);
+
+  @override
+  Future<void> logout() => _auth.cerrarSesion();
+
+  @override
+  Future<String> solicitarOtp(String tipo, String correo) async {
+    try {
+      final respuesta = await _otp.solicitar(tipo, correo);
+      final id = respuesta['idOtp'];
+      if (id is! String || id.isEmpty) {
+        throw const AuthException(ErrorAuth.desconocido);
+      }
+      return id;
+    } catch (error) {
+      throw _mapearError(error);
+    }
+  }
+
+  @override
+  Future<void> verificarOtp(String idOtp, String codigo) async {
+    try {
+      await _otp.verificar(idOtp, codigo);
+    } catch (error) {
+      throw _mapearError(error);
+    }
+  }
+
+  @override
+  Future<Usuario> registrarConOtp({
+    required String idOtp,
+    required String codigo,
+    required String correo,
+    required String contrasena,
+  }) async {
+    try {
+      await _otp.registrar(
+        idOtp: idOtp,
+        codigo: codigo,
+        correo: correo,
+        contrasena: contrasena,
+      );
+      final credencial = await _auth.ingresar(correo, contrasena);
+      final uid = credencial.user?.uid;
+      if (uid == null) throw const AuthException(ErrorAuth.registroFallido);
+      final perfil = await _usuarios.obtener(uid);
+      if (perfil == null) throw const AuthException(ErrorAuth.registroFallido);
+      return perfil;
+    } catch (error) {
+      throw _mapearError(error);
+    }
+  }
+
+  @override
+  Future<void> cambiarContrasenaConOtp({
+    required String idOtp,
+    required String codigo,
+    required String correo,
+    required String nuevaContrasena,
+  }) async {
+    try {
+      await _otp.cambiarContrasena(
+        idOtp: idOtp,
+        codigo: codigo,
+        correo: correo,
+        nuevaContrasena: nuevaContrasena,
+      );
+    } catch (error) {
+      throw _mapearError(error);
+    }
+  }
+
+  @override
+  Future<Usuario> completarPerfil(DatosPerfil datos) => _actualizar({
+    'nombre': datos.nombre.trim(),
+    'primerApellido': datos.primerApellido.trim(),
+    'segundoApellido': datos.segundoApellido.trim(),
+    'genero': datos.genero.id,
+    'fechaNacimiento': datos.fechaNacimiento,
+  });
+
+  @override
+  Future<Usuario> actualizarNombre(String nombre) =>
+      _actualizar({'nombre': nombre.trim()});
+
+  @override
+  Future<Usuario> actualizarTelefono(String telefono) =>
+      _actualizar({'telefono': telefono.trim()});
+
+  @override
+  Future<Usuario> actualizarGenero(String genero) =>
+      _actualizar({'genero': genero});
+
+  @override
+  Future<Usuario> actualizarFechaNacimiento(DateTime fecha) =>
+      _actualizar({'fechaNacimiento': fecha});
+
+  Future<Usuario> _actualizar(Map<String, dynamic> cambios) async {
+    final uid = _auth.uidActual;
+    if (uid == null) throw const AuthException(ErrorAuth.credencialesInvalidas);
+    try {
+      return await _usuarios.actualizar(uid, cambios);
+    } catch (error) {
+      throw _mapearError(error);
+    }
+  }
+
+  AuthException _mapearError(Object error) {
+    if (error is AuthException) return error;
+    if (error is FirebaseAuthException) {
+      return switch (error.code) {
+        'invalid-credential' || 'wrong-password' || 'user-not-found' =>
+          const AuthException(ErrorAuth.credencialesInvalidas),
+        'network-request-failed' => const AuthException(ErrorAuth.sinConexion),
+        'too-many-requests' => const AuthException(
+          ErrorAuth.demasiadosIntentos,
+        ),
+        'email-already-in-use' => const AuthException(
+          ErrorAuth.registroFallido,
+        ),
+        _ => const AuthException(ErrorAuth.desconocido),
+      };
+    }
+    if (error is FirebaseFunctionsException) {
+      return switch (error.code) {
+        'invalid-argument' ||
+        'unauthenticated' => const AuthException(ErrorAuth.codigoInvalido),
+        'deadline-exceeded' => const AuthException(ErrorAuth.codigoExpirado),
+        'resource-exhausted' => const AuthException(
+          ErrorAuth.demasiadosIntentos,
+        ),
+        'unavailable' => const AuthException(ErrorAuth.sinConexion),
+        'already-exists' ||
+        'failed-precondition' => const AuthException(ErrorAuth.registroFallido),
+        _ => const AuthException(ErrorAuth.desconocido),
+      };
+    }
+    return const AuthException(ErrorAuth.desconocido);
+  }
+}

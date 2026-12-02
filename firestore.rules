@@ -1,0 +1,382 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    function propietario(uid) {
+      return autenticado() && request.auth.uid == uid;
+    }
+
+    function rolActual() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.idRol;
+    }
+
+    function administrador() {
+      return autenticado() && rolActual() == 'admin';
+    }
+
+    function editor() {
+      return autenticado() && rolActual() == 'editor';
+    }
+
+    function liderMinisterio(idMinisterio) {
+      return autenticado()
+        && rolActual() == 'lider'
+        && get(/databases/$(database)/documents/ministerios/$(idMinisterio)).data.idLider
+          == request.auth.uid;
+    }
+
+    function miembroFamilia(idFamilia) {
+      let indice = /databases/$(database)/documents/usuarios/$(request.auth.uid)/familias/$(idFamilia);
+      return autenticado() && exists(indice) && get(indice).data.estado == 'activo';
+    }
+
+    function administradorFamilia(idFamilia) {
+      let indice = /databases/$(database)/documents/usuarios/$(request.auth.uid)/familias/$(idFamilia);
+      return miembroFamilia(idFamilia) && get(indice).data.rol == 'admin';
+    }
+
+    match /usuarios/{uid} {
+      // Las cuentas y perfiles iniciales los crea la Cloud Function de registro.
+      allow read: if propietario(uid) || administrador();
+      allow create: if false;
+      allow update: if (propietario(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'nombre', 'primerApellido', 'segundoApellido', 'telefono', 'fotoUrl',
+            'genero', 'fechaNacimiento', 'fechaActualizacion'
+          ])) || administrador();
+      allow delete: if administrador();
+
+      match /preferencias/{docId} {
+        allow read, create, update: if propietario(uid);
+        allow delete: if false;
+      }
+      match /sesiones/{idSesion} {
+        allow read: if propietario(uid);
+        allow write: if false;
+      }
+      match /resumen/{docId} {
+        allow read: if propietario(uid);
+        allow write: if false;
+      }
+      match /notificaciones/{idNotificacion} {
+        allow read: if propietario(uid);
+        allow update: if propietario(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leida']);
+        allow create, delete: if false;
+      }
+      match /invitaciones/{idInvitacion} {
+        allow read: if propietario(uid);
+        allow write: if false;
+      }
+      match /familias/{idFamilia} {
+        allow read: if propietario(uid);
+        allow write: if false;
+      }
+      match /legal/{docId} {
+        allow read: if propietario(uid) || administrador();
+        allow create, update: if propietario(uid);
+        allow delete: if false;
+      }
+      match /biblia/{docId} {
+        allow read, write: if propietario(uid);
+        match /{subcollection=**} {
+          allow read, write: if propietario(uid);
+        }
+      }
+    }
+
+    match /roles/{idRol} {
+      allow read: if autenticado();
+      allow write: if administrador();
+    }
+    match /errores/{idError} {
+      allow read: if administrador();
+      allow create: if autenticado();
+      allow update, delete: if false;
+    }
+    match /logs/{idLog} {
+      allow read: if administrador();
+      allow write: if false;
+    }
+    match /categorias/{idCategoria} {
+      allow read: if true;
+      allow write: if administrador();
+    }
+
+    match /ministerios/{idMinisterio} {
+      allow read: if resource.data.publico == true
+        || administrador()
+        || liderMinisterio(idMinisterio);
+      allow create, update, delete: if administrador();
+      match /miembros/{idMiembro} {
+        allow get: if propietario(idMiembro);
+        allow read: if administrador() || liderMinisterio(idMinisterio);
+        allow create: if administrador() || (
+          liderMinisterio(idMinisterio)
+          && request.resource.data.keys().hasOnly([
+            'idUsuario', 'nombre', 'primerApellido', 'tipo', 'fotoUrl', 'rol',
+            'estado', 'idMiembroFamilia', 'fechaIngreso', 'fechaSolicitud',
+            'aprobadoPor'
+          ])
+          && request.resource.data.nombre is string
+          && request.resource.data.nombre.size() > 0
+          && request.resource.data.primerApellido is string
+          && request.resource.data.primerApellido.size() > 0
+          && request.resource.data.tipo in ['adulto', 'menor']
+          && request.resource.data.rol == 'miembro'
+          && request.resource.data.idUsuario == null
+          && request.resource.data.estado == 'activo'
+          && request.resource.data.aprobadoPor == request.auth.uid
+        );
+        allow update: if administrador() || (
+          liderMinisterio(idMinisterio)
+          && resource.data.rol != 'lider'
+          && resource.data.estado in ['pendiente', 'activo', 'removido']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'estado', 'aprobadoPor', 'fechaIngreso'
+          ])
+          && request.resource.data.estado in ['activo', 'removido']
+          && (request.resource.data.estado == 'removido'
+            || request.resource.data.aprobadoPor == request.auth.uid)
+        );
+        allow delete: if administrador();
+      }
+      match /asistencia/{idReunion} {
+        allow read: if administrador() || liderMinisterio(idMinisterio);
+        allow create: if administrador() || (
+          liderMinisterio(idMinisterio)
+          && request.resource.data.keys().hasOnly([
+            'fecha', 'titulo', 'idLider', 'totalPresentes', 'totalAusentes',
+            'notas', 'fechaCreacion'
+          ])
+          && request.resource.data.fecha is timestamp
+          && request.resource.data.titulo is string
+          && request.resource.data.idLider == request.auth.uid
+          && request.resource.data.totalPresentes is int
+          && request.resource.data.totalAusentes is int
+          && request.resource.data.totalPresentes >= 0
+          && request.resource.data.totalAusentes >= 0
+        );
+        allow update: if administrador() || (
+          liderMinisterio(idMinisterio)
+          && resource.data.idLider == request.auth.uid
+          && request.resource.data.idLider == request.auth.uid
+          && request.resource.data.keys().hasOnly([
+            'fecha', 'titulo', 'idLider', 'totalPresentes', 'totalAusentes',
+            'notas', 'fechaCreacion'
+          ])
+          && request.resource.data.fecha is timestamp
+          && request.resource.data.titulo is string
+          && request.resource.data.totalPresentes is int
+          && request.resource.data.totalAusentes is int
+          && request.resource.data.totalPresentes >= 0
+          && request.resource.data.totalAusentes >= 0
+        );
+        allow delete: if administrador();
+        match /registros/{idMiembro} {
+          allow read: if administrador() || liderMinisterio(idMinisterio);
+          allow create, update: if administrador() || (
+            liderMinisterio(idMinisterio)
+            && exists(/databases/$(database)/documents/ministerios/$(idMinisterio)/miembros/$(idMiembro))
+            && get(/databases/$(database)/documents/ministerios/$(idMinisterio)/miembros/$(idMiembro)).data.estado == 'activo'
+            && request.resource.data.keys().hasOnly([
+              'nombre', 'presente', 'justificacion', 'fechaRegistro'
+            ])
+            && request.resource.data.nombre is string
+            && request.resource.data.presente is bool
+          );
+          allow delete: if administrador();
+        }
+      }
+    }
+
+    match /boletin/{idBoletin} {
+      allow read: if resource.data.estado == 'publicada'
+        || administrador()
+        || (autenticado() && resource.data.idAutor == request.auth.uid);
+      allow create: if autenticado() && (editor() || administrador())
+        && request.resource.data.idAutor == request.auth.uid
+        && request.resource.data.titulo is string
+        && request.resource.data.titulo.size() > 0
+        && request.resource.data.texto is string
+        && request.resource.data.idCategoria is string
+        && request.resource.data.imagenPortada is string
+        && ((request.resource.data.estado == 'borrador'
+              && request.resource.data.esSolicitudCambio == false
+              && request.resource.data.idBoletinOriginal == null)
+          || (request.resource.data.estado == 'enRevision'
+              && request.resource.data.esSolicitudCambio == true
+              && request.resource.data.idBoletinOriginal is string));
+      allow update: if administrador()
+        || (autenticado() && editor()
+          && resource.data.idAutor == request.auth.uid
+          && request.resource.data.idAutor == resource.data.idAutor
+          && (
+            (resource.data.estado == 'borrador'
+              && request.resource.data.estado in ['borrador', 'enRevision']
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                'titulo', 'texto', 'idCategoria', 'imagenPortada', 'estado',
+                'esSolicitudCambio', 'idBoletinOriginal', 'fechaEnvioRevision',
+                'fechaActualizacion', 'motivoRechazo'
+              ]))
+            || (resource.data.estado == 'enRevision'
+              && request.resource.data.estado == 'borrador'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                'estado', 'fechaActualizacion'
+              ]))
+          ));
+      allow delete: if administrador();
+      match /comentarios/{idComentario} {
+        allow read: if true;
+        allow create: if autenticado() && request.resource.data.idAutor == request.auth.uid;
+        allow update, delete: if administrador()
+          || (autenticado() && resource.data.idAutor == request.auth.uid);
+      }
+      match /likes/{uid} {
+        allow read: if true;
+        allow create, delete: if propietario(uid);
+      }
+    }
+
+    match /peticionesOracion/{idOracion} {
+      allow read: if resource.data.visibilidad == 'publica'
+        || (autenticado() && resource.data.idAutor == request.auth.uid)
+        || administrador();
+      allow create: if autenticado()
+        && request.resource.data.keys().hasOnly([
+          'idAutor', 'autorNombre', 'autorFotoUrl', 'titulo', 'texto', 'idTipo',
+          'esAnonima', 'visibilidad', 'contadorComentarios', 'contadorOraciones',
+          'fechaCreacion', 'fechaActualizacion'
+        ])
+        && request.resource.data.idAutor == request.auth.uid
+        && request.resource.data.esAnonima is bool
+        && (request.resource.data.esAnonima
+          ? request.resource.data.autorNombre == ''
+            && request.resource.data.autorFotoUrl == ''
+          : request.resource.data.autorNombre == get(
+              /databases/$(database)/documents/usuarios/$(request.auth.uid)
+            ).data.nombre + ' ' + get(
+              /databases/$(database)/documents/usuarios/$(request.auth.uid)
+            ).data.primerApellido
+            && request.resource.data.autorFotoUrl == get(
+              /databases/$(database)/documents/usuarios/$(request.auth.uid)
+            ).data.fotoUrl)
+        && request.resource.data.idTipo in ['oracion', 'agradecimiento']
+        && request.resource.data.visibilidad in ['publica', 'privada']
+        && request.resource.data.contadorComentarios == 0
+        && request.resource.data.contadorOraciones == 0;
+      allow update: if administrador()
+        || (autenticado() && resource.data.idAutor == request.auth.uid
+          && request.resource.data.idAutor == resource.data.idAutor
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'titulo', 'texto', 'fechaActualizacion'
+          ]));
+      allow delete: if administrador()
+        || (autenticado() && resource.data.idAutor == request.auth.uid);
+      match /comentarios/{idComentario} {
+        allow read: if true;
+        allow create: if autenticado() && request.resource.data.idAutor == request.auth.uid;
+        allow update, delete: if administrador()
+          || (autenticado() && resource.data.idAutor == request.auth.uid);
+      }
+      match /oraciones/{uid} {
+        allow read: if true;
+        allow create, delete: if propietario(uid);
+      }
+    }
+
+    match /eventos/{idEvento} {
+      allow read: if true;
+      allow create: if administrador()
+        || (autenticado() && request.resource.data.idMinisterio is string
+          && liderMinisterio(request.resource.data.idMinisterio)
+          && request.resource.data.idAutor == request.auth.uid
+          && request.resource.data.titulo is string
+          && request.resource.data.titulo.size() > 0
+          && request.resource.data.fecha is timestamp
+          && request.resource.data.activo == true
+          && request.resource.data.contadorAsistentes == 0);
+      allow update: if administrador()
+        || (autenticado() && resource.data.idMinisterio != null
+          && liderMinisterio(resource.data.idMinisterio)
+          && request.resource.data.idMinisterio == resource.data.idMinisterio
+          && request.resource.data.idAutor == resource.data.idAutor
+          && request.resource.data.contadorAsistentes == resource.data.contadorAsistentes
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'titulo', 'texto', 'lugar', 'fecha', 'horaInicio', 'horaFin',
+            'imagenPortada', 'activo', 'fechaActualizacion'
+          ]));
+      allow delete: if administrador();
+      match /asistentes/{uid} {
+        allow read: if autenticado();
+        allow create, update, delete: if propietario(uid);
+      }
+    }
+
+    match /predicas/{idPlaylist} {
+      allow read: if true;
+      allow write: if false;
+      match /capitulos/{idTrack} {
+        allow read: if true;
+        allow write: if false;
+      }
+    }
+    match /familias/{idFamilia} {
+      allow read: if miembroFamilia(idFamilia) || administrador();
+      allow create: if false;
+      allow update: if administradorFamilia(idFamilia) || administrador();
+      allow delete: if administrador();
+      match /miembros/{idMiembro} {
+        allow read: if miembroFamilia(idFamilia) || administrador();
+        allow write: if false;
+      }
+      match /invitaciones/{idInvitacion} {
+        allow read: if miembroFamilia(idFamilia) || administrador();
+        allow write: if false;
+      }
+    }
+    match /contadores/{docId} {
+      allow read: if autenticado();
+      allow write: if false;
+      match /items/{itemId} {
+        allow read: if autenticado();
+        allow write: if false;
+      }
+    }
+    match /otps/{idOtp} {
+      allow read, write: if false;
+    }
+    match /otpRateLimits/{idDestino} {
+      allow read, write: if false;
+    }
+    match /mail/{idCorreo} {
+      allow read, write: if false;
+    }
+    match /iniciativas/{idIniciativa} {
+      allow read: if true;
+      allow write: if administrador();
+    }
+    match /bancosSinpe/{idBanco} {
+      allow read: if true;
+      allow write: if administrador();
+    }
+    match /ofrendas/{idOfrenda} {
+      allow read: if administrador()
+        || (autenticado() && resource.data.idUsuario == request.auth.uid);
+      allow create: if false; // prepararSinpe registra la intención y el acumulado.
+      allow update, delete: if false;
+    }
+    match /versionesBiblia/{idVersion} {
+      allow read: if true;
+      allow write: if administrador();
+    }
+    match /configuracion/{docId} {
+      allow read: if true;
+      allow write: if administrador();
+    }
+  }
+}

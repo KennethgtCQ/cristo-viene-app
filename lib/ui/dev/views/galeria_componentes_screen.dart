@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_icons.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_tabs.dart';
-import '../../../../core/widgets/app_text_field.dart';
-import '../../../../data/models/preferencias_locales.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_icons.dart';
+import '../../../core/constants/app_sizes.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/app_tabs.dart';
+import '../../../core/widgets/app_text_field.dart';
+import '../../../data/models/preferencias_locales.dart';
 import '../../perfil/view_models/preferencias_view_model.dart';
 
 /// Pantalla SOLO DEBUG para comparar componentes contra Figma.

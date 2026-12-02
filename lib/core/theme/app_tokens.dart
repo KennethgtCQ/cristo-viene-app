@@ -174,6 +174,18 @@ class AppTokens extends ThemeExtension<AppTokens> {
   TextStyle get hora => _estilo(10, FontWeight.w300, _grisA1A1A1);
   TextStyle get lugar => _estilo(10, FontWeight.w400, _gris787878);
 
+    // ---- Auth y legal ----
+  TextStyle get subtituloTenue => _estilo(16, FontWeight.w300, secundario);
+  TextStyle get enlaceChico => _estilo(12, FontWeight.w400, acento);
+  TextStyle get divisorTexto => _estilo(11, FontWeight.w300, _gris787878);
+  TextStyle get otpDigito => _estilo(24, FontWeight.w400, principal);
+  TextStyle get otpPlaceholder => _estilo(24, FontWeight.w400, _gris787878);
+  TextStyle get legalTitulo => _estilo(20, FontWeight.w400, principal);
+  TextStyle get legalFecha => _estilo(12, FontWeight.w300, _gris787878);
+  TextStyle get legalSeccion => _estilo(12, FontWeight.w400, principal);
+  TextStyle get legalCuerpo => _estilo(11, FontWeight.w300, secundario);
+  TextStyle get errorTexto => _estilo(12, FontWeight.w400, const Color(0xFFD64545));
+  
   @override
   AppTokens copyWith({Color? acento}) {
     if (acento == null) return this;

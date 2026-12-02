@@ -7,4 +7,5 @@ abstract final class AppSizes {
   static const alturaBarraNav = 57.0;
   static const iconoNav = 30.0;
   static const paddingPantalla = 24.0;
+  static const paddingAuth = 37.0;
 }

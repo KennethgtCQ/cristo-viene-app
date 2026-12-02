@@ -16,6 +16,7 @@ class AppTextField extends StatelessWidget {
     this.autofillHints,
     this.validator,
     this.onChanged,
+    this.onSubmitted,
     this.suffix,
   });
 
@@ -28,6 +29,7 @@ class AppTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final String? Function(String?)? validator;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
   final Widget? suffix;
 
   @override
@@ -41,6 +43,7 @@ class AppTextField extends StatelessWidget {
       autofillHints: autofillHints,
       validator: validator,
       onChanged: onChanged,
+      onFieldSubmitted: onSubmitted,
       style: t.campo,
       cursorColor: t.acento,
       decoration: InputDecoration(

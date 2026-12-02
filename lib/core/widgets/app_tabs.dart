@@ -24,7 +24,7 @@ class AppTabs extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSizes.paddingPantalla),
         itemCount: etiquetas.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 16),
+        separatorBuilder: (_, _) => const SizedBox(width: 16),
         itemBuilder: (_, i) {
           final activa = i == seleccionada;
           return Material(
