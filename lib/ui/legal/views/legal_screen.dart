@@ -42,6 +42,8 @@ class LegalScreen extends StatelessWidget {
           ),
         ),
       );
+     } else if(documento==null && !vm.cargando){
+      cuerpo=Center(child:Text(esTerminos?'Términos pendientes de publicación.':'Política de privacidad pendiente de publicación.'));
     } else if (documento == null) {
       cuerpo = const Center(child: CircularProgressIndicator());
     } else {

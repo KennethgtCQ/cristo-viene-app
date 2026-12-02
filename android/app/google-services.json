@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "683950291021",
+    "project_id": "cv-app-67cf4",
+    "storage_bucket": "cv-app-67cf4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:683950291021:android:aac74749c11413361e8404",
+        "android_client_info": {
+          "package_name": "com.cristoviene.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "683950291021-nkjid06qvcmpv5e38gmpeh1m0jijecrh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBOcMc2sFow8zmqK55Rsn_UQTbfMaU1egg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "683950291021-nkjid06qvcmpv5e38gmpeh1m0jijecrh.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

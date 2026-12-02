@@ -52,6 +52,12 @@ class AuthViewModel extends ChangeNotifier {
   bool get hayRecuperacionPendiente => _idOtpRecuperacion != null;
   bool get recuperacionVerificada => _codigoRecuperacion != null;
 
+  void reflejarFotoGuardada(String uid, String url) {
+    if (_usuario?.idUsuario != uid) return;
+    _usuario = _usuario?.copyWith(fotoUrl: url);
+    notifyListeners();
+  }
+
   void limpiarError() {
     if (_error == null) return;
     _error = null;
@@ -191,6 +197,24 @@ class AuthViewModel extends ChangeNotifier {
   // ---- Perfil inicial ----
   Future<bool> completarPerfil(DatosPerfil datos) => _ejecutar(() async {
         _usuario = await _repository.completarPerfil(datos);
+      });
+
+
+  // ---- Actualizar perfil ----
+  Future<bool> actualizarNombre(String nombre) => _ejecutar(() async {
+        _usuario = await _repository.actualizarNombre(nombre);
+      });
+
+  Future<bool> actualizarTelefono(String telefono) => _ejecutar(() async {
+        _usuario = await _repository.actualizarTelefono(telefono);
+      });
+
+  Future<bool> actualizarGenero(String genero) => _ejecutar(() async {
+        _usuario = await _repository.actualizarGenero(genero);
+      });
+
+  Future<bool> actualizarFechaNacimiento(DateTime fecha) => _ejecutar(() async {
+        _usuario = await _repository.actualizarFechaNacimiento(fecha);
       });
 
   void _limpiarFlujos() {

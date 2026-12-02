@@ -1,0 +1,141 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "eventos",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "idMinisterio", "order": "ASCENDING" },
+        { "fieldPath": "fecha", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "boletin",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "idAutor", "order": "ASCENDING" },
+        { "fieldPath": "fechaActualizacion", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "boletin",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "estado", "order": "ASCENDING" },
+        { "fieldPath": "fechaPublicacion", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "boletin",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "idAutor", "order": "ASCENDING" },
+        { "fieldPath": "estado", "order": "ASCENDING" },
+        { "fieldPath": "fechaActualizacion", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "boletin",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "estado", "order": "ASCENDING" },
+        { "fieldPath": "fechaEnvioRevision", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "peticionesOracion",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "visibilidad", "order": "ASCENDING" },
+        { "fieldPath": "fechaActualizacion", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "peticionesOracion",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "visibilidad", "order": "ASCENDING" },
+        { "fieldPath": "idTipo", "order": "ASCENDING" },
+        { "fieldPath": "fechaActualizacion", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "peticionesOracion",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "idAutor", "order": "ASCENDING" },
+        { "fieldPath": "fechaCreacion", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "ofrendas",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "idUsuario", "order": "ASCENDING" },
+        { "fieldPath": "fecha", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "ofrendas",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "idIniciativa", "order": "ASCENDING" },
+        { "fieldPath": "fecha", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "otps",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "destino", "order": "ASCENDING" },
+        { "fieldPath": "usado", "order": "ASCENDING" },
+        { "fieldPath": "expiraEn", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "otps",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "destino", "order": "ASCENDING" },
+        { "fieldPath": "tipo", "order": "ASCENDING" },
+        { "fieldPath": "usado", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "otps",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "idUsuario", "order": "ASCENDING" },
+        { "fieldPath": "tipo", "order": "ASCENDING" },
+        { "fieldPath": "fechaCreacion", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "logs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "coleccion", "order": "ASCENDING" },
+        { "fieldPath": "fecha", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "logs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "idDocumento", "order": "ASCENDING" },
+        { "fieldPath": "fecha", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "logs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "idUsuario", "order": "ASCENDING" },
+        { "fieldPath": "fecha", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": [
+    { "collectionGroup": "otps", "fieldPath": "expiraEn", "ttl": true, "indexes": [{ "order": "ASCENDING", "queryScope": "COLLECTION" }, { "order": "DESCENDING", "queryScope": "COLLECTION" }, { "arrayConfig": "CONTAINS", "queryScope": "COLLECTION" }] },
+    { "collectionGroup": "otpRateLimits", "fieldPath": "expiraEn", "ttl": true, "indexes": [{ "order": "ASCENDING", "queryScope": "COLLECTION" }, { "order": "DESCENDING", "queryScope": "COLLECTION" }, { "arrayConfig": "CONTAINS", "queryScope": "COLLECTION" }] }
+  ]
+}

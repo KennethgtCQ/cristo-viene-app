@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import '../../core/errors/error_auth.dart';
 import '../models/datos_perfil.dart';
 import '../models/usuario.dart';
@@ -49,7 +50,8 @@ class AuthRepositoryMock implements AuthRepository {
     _controller.add(usuario);
   }
 
-  Future<void> _latencia() => Future<void>.delayed(const Duration(milliseconds: 400));
+  Future<void> _latencia() =>
+      Future<void>.delayed(const Duration(milliseconds: 400));
 
   @override
   Future<Usuario> login(String correo, String contrasena) async {
@@ -91,7 +93,8 @@ class AuthRepositoryMock implements AuthRepository {
       throw const AuthException(ErrorAuth.demasiadosIntentos);
     }
     otp.intentos++;
-    if (codigo != _codigoDev) throw const AuthException(ErrorAuth.codigoInvalido);
+    if (codigo != _codigoDev)
+      throw const AuthException(ErrorAuth.codigoInvalido);
     return otp;
   }
 
@@ -138,12 +141,16 @@ class AuthRepositoryMock implements AuthRepository {
   }) async {
     await _latencia();
     final otp = _comprobar(idOtp, codigo);
-    if (otp.tipo != 'recuperacion' || otp.correo != correo.trim().toLowerCase()) {
+    if (otp.tipo != 'recuperacion' ||
+        otp.correo != correo.trim().toLowerCase()) {
       throw const AuthException(ErrorAuth.codigoInvalido);
     }
     final cuenta = _cuentas[otp.correo];
     if (cuenta != null) {
-      _cuentas[otp.correo] = (contrasena: nuevaContrasena, usuario: cuenta.usuario);
+      _cuentas[otp.correo] = (
+        contrasena: nuevaContrasena,
+        usuario: cuenta.usuario,
+      );
     }
     _otps.remove(idOtp); // un solo uso
   }
@@ -166,6 +173,51 @@ class AuthRepositoryMock implements AuthRepository {
     );
     _emitir(nuevo);
     return nuevo;
+  }
+
+  @override
+  Future<Usuario> actualizarNombre(String nombre) async {
+    await _latencia();
+    final actual = _actual;
+    if (actual == null) throw const AuthException(ErrorAuth.desconocido);
+    return _actualizarUsuario(actual.copyWith(nombre: nombre));
+  }
+
+  Future<Usuario> _actualizarUsuario(Usuario nuevo) async {
+    final actual = _actual;
+    if (actual == null) throw const AuthException(ErrorAuth.desconocido);
+    final contrasena = _cuentas[actual.correoElectronico]?.contrasena;
+    if (contrasena == null) throw const AuthException(ErrorAuth.desconocido);
+    _cuentas[actual.correoElectronico] = (
+      contrasena: contrasena,
+      usuario: nuevo,
+    );
+    _emitir(nuevo);
+    return nuevo;
+  }
+
+  @override
+  Future<Usuario> actualizarTelefono(String telefono) async {
+    await _latencia();
+    final actual = _actual;
+    if (actual == null) throw const AuthException(ErrorAuth.desconocido);
+    return _actualizarUsuario(actual.copyWith(telefono: telefono));
+  }
+
+  @override
+  Future<Usuario> actualizarGenero(String genero) async {
+    await _latencia();
+    final actual = _actual;
+    if (actual == null) throw const AuthException(ErrorAuth.desconocido);
+    return _actualizarUsuario(actual.copyWith(genero: Genero.fromId(genero)));
+  }
+
+  @override
+  Future<Usuario> actualizarFechaNacimiento(DateTime fecha) async {
+    await _latencia();
+    final actual = _actual;
+    if (actual == null) throw const AuthException(ErrorAuth.desconocido);
+    return _actualizarUsuario(actual.copyWith(fechaNacimiento: fecha));
   }
 }
 

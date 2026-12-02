@@ -1,0 +1,68 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    function rolActual() {
+      return firestore.get(
+        /databases/(default)/documents/usuarios/$(request.auth.uid)
+      ).data.idRol;
+    }
+
+    function administrador() {
+      return autenticado() && rolActual() == 'admin';
+    }
+
+    function editor() {
+      return autenticado() && rolActual() == 'editor';
+    }
+
+    function imagenValida(maxBytes) {
+      return request.resource != null
+        && request.resource.size <= maxBytes
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    match /usuarios/{uid}/perfil/{archivo} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && imagenValida(200 * 1024);
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /boletin/{uid}/{archivo} {
+      allow read: if true;
+      allow create, update: if imagenValida(500 * 1024)
+        && (administrador() || (editor() && request.auth.uid == uid));
+      allow delete: if administrador();
+    }
+
+    match /ministerios/{idMinisterio}/{archivo} {
+      allow read: if true;
+      allow create, update: if administrador() && imagenValida(500 * 1024);
+      allow delete: if administrador();
+    }
+
+    match /eventos/{idEvento}/{archivo} {
+      allow read: if true;
+      allow create, update: if administrador() && imagenValida(500 * 1024);
+      allow delete: if administrador();
+    }
+
+    match /peticionesOracion/{uid}/{archivo} {
+      allow read: if true;
+      allow create, update: if autenticado()
+        && request.auth.uid == uid
+        && imagenValida(300 * 1024);
+      allow delete: if autenticado() && request.auth.uid == uid;
+    }
+
+    match /{todo=**} {
+      allow read, write: if false;
+    }
+  }
+}
