@@ -9,7 +9,9 @@ import 'package:provider/provider.dart';
 
 import '../core/widgets/app_shell.dart';
 import '../data/models/documento_legal.dart';
+import '../data/models/ministerio_gestion.dart';
 import '../data/repositories/legal_repository.dart';
+import '../data/repositories/ministerio_gestion_repository.dart';
 import '../ui/auth/view_models/auth_view_model.dart';
 import '../ui/auth/views/acceso_denegado_screen.dart';
 import '../ui/auth/views/bienvenida_screen.dart';
@@ -30,6 +32,9 @@ import '../ui/legal/view_models/legal_view_model.dart';
 import '../ui/legal/views/legal_screen.dart';
 import '../ui/ministerios/views/ministerio_detalle_screen.dart';
 import '../ui/ministerios/views/ministerios_screen.dart';
+import '../ui/ministerios/views/panel_lider_screen.dart';
+import '../ui/ministerios/views/gestion_ministerio_screen.dart';
+import '../ui/ministerios/view_models/ministerio_gestion_view_model.dart';
 import '../ui/notificaciones/views/notificaciones_screen.dart';
 import '../ui/ofrendas/views/ofrendas_screen.dart';
 import '../ui/oraciones/views/mis_peticiones_screen.dart';
@@ -112,6 +117,9 @@ String? _redireccion(AuthViewModel auth, String ruta) {
   if (ruta == '/recuperar/nueva')
     return auth.recuperacionVerificada ? null : '/recuperar';
   if (_soloSinSesion.contains(ruta)) return '/inicio';
+  if (ruta.startsWith('/lider') && !(usuario.esLider || usuario.esAdmin)) {
+    return '/acceso-denegado';
+  }
   return null;
 }
 
@@ -150,6 +158,23 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
       builder: (_, __) => const AccesoDenegadoScreen(),
     ),
 
+    // ---- Gestión de ministerios (líder) ----
+    GoRoute(path: '/lider', builder: (_, __) => const PanelLiderScreen()),
+    GoRoute(
+      path: '/lider/ministerios/:id',
+      builder: (context, state) {
+        final ministerio = state.extra;
+        return ChangeNotifierProvider(
+          create: (context) => MinisterioGestionViewModel(
+            context.read<MinisterioGestionRepository>(),
+          ),
+          child: GestionMinisterioScreen(
+            id: state.pathParameters['id']!,
+            nombre: ministerio is MinisterioGestion ? ministerio.nombre : '',
+          ),
+        );
+      },
+    ),
     // ---- Legal ----
     GoRoute(
       path: '/legal/terminos',

@@ -158,6 +158,12 @@ class MasScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               children: [
+                if (usuario?.esLider == true)
+                  ItemMenuMas(
+                    icono: AppIcons.grupo,
+                    etiqueta: l10n.panelLider,
+                    onTap: () => context.push('/lider'),
+                  ),
                 ItemMenuMas(
                   icono: AppIcons.grupo,
                   etiqueta: l10n.miPerfil,
