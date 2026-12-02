@@ -274,6 +274,21 @@
   "cancelarEvento": "Cancel event",
   "eventoCancelado": "The event was canceled.",
   "eventoCreado": "Event created.",
+  "detalleEvento": "Event details",
+  "inscribirmeEvento": "Confirm attendance",
+  "cancelarInscripcionEvento": "Cancel attendance",
+  "asistenciaConfirmadaEvento": "Your attendance is confirmed.",
+  "asistenciaCanceladaEvento": "Your attendance was canceled.",
+  "inscritosEvento": "{cantidad} people confirmed",
+  "@inscritosEvento": {
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "eventoNoDisponible": "This event is no longer available.",
+  "horaFinDespuesInicio": "The end time must be later than the start time.",
   "miembroAgregado": "Member added.",
   "miembros": "Members",
   "titulo": "Title",

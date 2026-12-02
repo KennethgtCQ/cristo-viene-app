@@ -29,6 +29,7 @@ import '../ui/boletin/views/boletin_screen.dart';
 import '../ui/boletin/views/publicacion_detalle_screen.dart';
 import '../ui/dev/views/galeria_componentes_screen.dart';
 import '../ui/eventos/views/eventos_screen.dart';
+import '../ui/eventos/views/evento_detalle_screen.dart';
 import '../ui/inicio/views/inicio_screen.dart';
 import '../ui/legal/view_models/legal_view_model.dart';
 import '../ui/legal/views/legal_screen.dart';
@@ -238,6 +239,14 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
             GoRoute(
               path: '/eventos',
               builder: (_, _) => const EventosScreen(),
+              routes: [
+                GoRoute(
+                  path: ':idEvento',
+                  builder: (_, state) => EventoDetalleScreen(
+                    idEvento: state.pathParameters['idEvento']!,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

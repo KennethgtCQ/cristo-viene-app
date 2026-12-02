@@ -312,7 +312,29 @@ service cloud.firestore {
     }
 
     match /eventos/{idEvento} {
-      allow read: if true;
+      function liderDelEvento() {
+        let idMinisterio = resource.data.get('idMinisterio', null);
+        return idMinisterio is string && liderMinisterio(idMinisterio);
+      }
+      function puedeActualizarContador() {
+        let asistente = /databases/$(database)/documents/eventos/$(idEvento)/asistentes/$(request.auth.uid);
+        let valorContador = resource.data.get('contadorAsistentes', 0);
+        let contadorActual = valorContador is int ? valorContador : 0;
+        let antesConfirmado = exists(asistente)
+          && get(asistente).data.estado == 'confirmado';
+        let despuesConfirmado = existsAfter(asistente)
+          && getAfter(asistente).data.estado == 'confirmado';
+        return autenticado()
+          && resource.data.activo == true
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['contadorAsistentes'])
+          && request.resource.data.contadorAsistentes is int
+          && ((despuesConfirmado && !antesConfirmado
+              && request.resource.data.contadorAsistentes == contadorActual + 1)
+            || (antesConfirmado && !despuesConfirmado
+              && request.resource.data.contadorAsistentes == contadorActual - 1));
+      }
+      allow read: if resource.data.get('activo', false) == true || administrador() || liderDelEvento();
       allow create: if administrador()
         || (autenticado() && request.resource.data.idMinisterio is string
           && liderMinisterio(request.resource.data.idMinisterio)
@@ -322,9 +344,9 @@ service cloud.firestore {
           && request.resource.data.fecha is timestamp
           && request.resource.data.activo == true
           && request.resource.data.contadorAsistentes == 0);
-      allow update: if administrador()
-        || (autenticado() && resource.data.idMinisterio != null
-          && liderMinisterio(resource.data.idMinisterio)
+      allow update: if administrador() || puedeActualizarContador()
+        || (autenticado() && resource.data.get('idMinisterio', null) is string
+          && liderMinisterio(resource.data.get('idMinisterio', null))
           && request.resource.data.idMinisterio == resource.data.idMinisterio
           && request.resource.data.idAutor == resource.data.idAutor
           && request.resource.data.contadorAsistentes == resource.data.contadorAsistentes
@@ -334,8 +356,34 @@ service cloud.firestore {
           ]));
       allow delete: if administrador();
       match /asistentes/{uid} {
-        allow read: if autenticado();
-        allow create, update, delete: if propietario(uid);
+        function estadoValido(estado) {
+          return estado in ['confirmado', 'cancelado', 'interesado'];
+        }
+        function deltaConfirmados(antes, despues) {
+          return (despues == 'confirmado' ? 1 : 0)
+            - (antes == 'confirmado' ? 1 : 0);
+        }
+        function contadorActualizado(antes) {
+          let evento = /databases/$(database)/documents/eventos/$(idEvento);
+          let delta = deltaConfirmados(antes, request.resource.data.estado);
+          let valorContador = get(evento).data.get('contadorAsistentes', 0);
+          let contadorActual = valorContador is int ? valorContador : 0;
+          return getAfter(evento).data.contadorAsistentes
+            == contadorActual + delta;
+        }
+        allow read: if propietario(uid) || administrador();
+        allow create: if propietario(uid)
+          && get(/databases/$(database)/documents/eventos/$(idEvento)).data.activo == true
+          && request.resource.data.keys().hasOnly(['estado', 'fechaCreacion'])
+          && estadoValido(request.resource.data.estado)
+          && request.resource.data.fechaCreacion == request.time
+          && contadorActualizado(null);
+        allow update: if propietario(uid)
+          && get(/databases/$(database)/documents/eventos/$(idEvento)).data.activo == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
+          && estadoValido(request.resource.data.estado)
+          && contadorActualizado(resource.data.estado);
+        allow delete: if false;
       }
     }
 

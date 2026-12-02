@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/widgets/app_cabecera.dart';
@@ -18,27 +20,50 @@ class EventosScreen extends StatefulWidget {
 }
 
 class _EventosScreenState extends State<EventosScreen> {
-  String consulta='';
-  late final Future<List<Evento>> datos=context.read<ContenidoRepository>().eventos();
+  String consulta = '';
+  late Future<List<Evento>> datos;
   int _pestana = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    datos = context.read<ContenidoRepository>().eventos();
+  }
+
+  Future<void> _recargar() async {
+    final carga = context.read<ContenidoRepository>().eventos();
+    setState(() => datos = carga);
+    await carga;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-
 
     return SafeArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 16, AppSizes.paddingPantalla, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.paddingPantalla,
+              16,
+              AppSizes.paddingPantalla,
+              0,
+            ),
             child: AppCabecera(titulo: l10n.navEventos),
           ),
           const SizedBox(height: 20),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.paddingPantalla),
-            child: AppTextField(hint: l10n.buscar, icono: AppIcons.buscar,onChanged:(v)=>setState(()=>consulta=v.trim().toLowerCase())),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSizes.paddingPantalla,
+            ),
+            child: AppTextField(
+              hint: l10n.buscar,
+              icono: AppIcons.buscar,
+              onChanged: (v) =>
+                  setState(() => consulta = v.trim().toLowerCase()),
+            ),
           ),
           const SizedBox(height: 16),
           AppTabs(
@@ -51,16 +76,63 @@ class _EventosScreenState extends State<EventosScreen> {
             child: FutureBuilder<List<Evento>>(
               future: datos,
               builder: (context, snap) {
-                final todos = snap.data ?? const <Evento>[];
-                final lista = todos.where((e) => _pestana == 0 ? e.esProximo : !e.esProximo).where((e)=>('${e.titulo} ${e.lugar}').toLowerCase().contains(consulta)).toList();
-                if (lista.isEmpty) {
-                  return Center(child: Text(l10n.sinContenido));
+                if (snap.hasError) {
+                  return Center(
+                    child: TextButton(
+                      onPressed: _recargar,
+                      child: Text(l10n.errorCargarGestion),
+                    ),
+                  );
                 }
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 0, AppSizes.paddingPantalla, 24),
-                  itemCount: lista.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 14),
-                  itemBuilder: (_, i) => TarjetaEvento(evento: lista[i]),
+                if (snap.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final todos = snap.data ?? const <Evento>[];
+                final lista =
+                    todos
+                        .where(
+                          (e) => _pestana == 0 ? e.esProximo : !e.esProximo,
+                        )
+                        .where(
+                          (e) => ('${e.titulo} ${e.lugar} ${e.texto}')
+                              .toLowerCase()
+                              .contains(consulta),
+                        )
+                        .toList()
+                      ..sort(
+                        (a, b) => _pestana == 0
+                            ? a.inicio.compareTo(b.inicio)
+                            : b.inicio.compareTo(a.inicio),
+                      );
+                if (lista.isEmpty) {
+                  return RefreshIndicator(
+                    onRefresh: _recargar,
+                    child: ListView(
+                      children: [
+                        SizedBox(
+                          height: 240,
+                          child: Center(child: Text(l10n.sinContenido)),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                return RefreshIndicator(
+                  onRefresh: _recargar,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSizes.paddingPantalla,
+                      0,
+                      AppSizes.paddingPantalla,
+                      24,
+                    ),
+                    itemCount: lista.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
+                    itemBuilder: (_, i) => TarjetaEvento(
+                      evento: lista[i],
+                      onTap: () => context.push('/eventos/${lista[i].id}'),
+                    ),
+                  ),
                 );
               },
             ),

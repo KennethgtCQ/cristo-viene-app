@@ -2,6 +2,9 @@ import '../models/contenido.dart';
 
 abstract class ContenidoRepository {
   Future<List<Evento>> eventos();
+  Future<Evento?> evento(String id);
+  Future<String?> estadoAsistenciaEvento(String idEvento);
+  Future<void> cambiarAsistenciaEvento(String idEvento, String estado);
   Future<List<Predica>> predicas();
   Future<List<Ministerio>> ministerios();
   Future<Ministerio?> ministerio(String id);

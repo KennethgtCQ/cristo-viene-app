@@ -67,6 +67,7 @@ class ContenidoRepositoryMock implements ContenidoRepository {
   late final List<Peticion> _peticiones;
   late final List<Peticion> _misPeticiones;
   late final List<Notificacion> _notificaciones;
+  final Map<String, String> _asistenciasEvento = {};
 
   static const _cuerpo =
       'Durante estos años hemos visto cómo Dios ha obrado en cada familia que pasa por nuestras puertas.\n\n'
@@ -84,6 +85,41 @@ class ContenidoRepositoryMock implements ContenidoRepository {
 
   @override
   Future<List<Evento>> eventos() async => _eventos;
+
+  @override
+  Future<Evento?> evento(String id) async {
+    for (final evento in _eventos) {
+      if (evento.id == id) return evento;
+    }
+    return null;
+  }
+
+  @override
+  Future<String?> estadoAsistenciaEvento(String idEvento) async =>
+      _asistenciasEvento[idEvento];
+
+  @override
+  Future<void> cambiarAsistenciaEvento(String idEvento, String estado) async {
+    final indice = _eventos.indexWhere((evento) => evento.id == idEvento);
+    if (indice < 0) throw StateError('Evento no encontrado.');
+    final anterior = _asistenciasEvento[idEvento];
+    if (anterior == estado) return;
+    final cambio = (estado == 'confirmado' ? 1 : 0)
+        - (anterior == 'confirmado' ? 1 : 0);
+    final evento = _eventos[indice];
+    _eventos[indice] = Evento(
+      id: evento.id,
+      idMinisterio: evento.idMinisterio,
+      titulo: evento.titulo,
+      inicio: evento.inicio,
+      fin: evento.fin,
+      lugar: evento.lugar,
+      imagenUrl: evento.imagenUrl,
+      texto: evento.texto,
+      contadorAsistentes: evento.contadorAsistentes + cambio,
+    );
+    _asistenciasEvento[idEvento] = estado;
+  }
 
   @override
   Future<List<Predica>> predicas() async => _predicas;

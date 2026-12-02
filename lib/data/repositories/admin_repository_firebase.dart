@@ -166,10 +166,23 @@ class AdminRepositoryFirebase implements AdminRepository {
   Future<void> guardarEvento({
     String? id,
     required Map<String, dynamic> datos,
-  }) => _guardar('eventos', id, {
-    ...datos,
-    'idAutor': datos['idAutor'] ?? _service.uid,
-  });
+  }) async {
+    final ref = id == null
+        ? _db.collection('eventos').doc()
+        : _db.collection('eventos').doc(id);
+    final value = <String, dynamic>{
+      ...datos,
+      'fechaActualizacion': FieldValue.serverTimestamp(),
+    };
+    if (id == null) {
+      value['idAutor'] = _service.uid;
+      value['fechaCreacion'] = FieldValue.serverTimestamp();
+      await ref.set(value);
+    } else {
+      value.remove('idAutor');
+      await ref.set(value, SetOptions(merge: true));
+    }
+  }
 
   @override
   Future<void> cancelarEvento(String id) async {

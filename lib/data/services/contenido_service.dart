@@ -6,12 +6,65 @@ class ContenidoService {
 
   final FirebaseFirestore _firestore;
 
+  Future<DocumentSnapshot<Map<String, dynamic>>> evento(String id) =>
+      _firestore.collection('eventos').doc(id).get();
+
   Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> eventos() async =>
       (await _firestore
               .collection('eventos')
               .where('activo', isEqualTo: true)
               .get())
           .docs;
+
+  Future<String?> estadoAsistenciaEvento(String idEvento, String uid) async {
+    final registro = await _firestore
+        .collection('eventos')
+        .doc(idEvento)
+        .collection('asistentes')
+        .doc(uid)
+        .get();
+    return registro.data()?['estado'] as String?;
+  }
+
+  Future<void> cambiarAsistenciaEvento({
+    required String idEvento,
+    required String uid,
+    required String estado,
+  }) async {
+    if (!const {'confirmado', 'cancelado', 'interesado'}.contains(estado)) {
+      throw ArgumentError.value(estado, 'estado');
+    }
+    final evento = _firestore.collection('eventos').doc(idEvento);
+    final asistente = evento.collection('asistentes').doc(uid);
+    await _firestore.runTransaction((tx) async {
+      final snapshotEvento = await tx.get(evento);
+      final snapshotAsistente = await tx.get(asistente);
+      final datosEvento = snapshotEvento.data();
+      final datosAsistente = snapshotAsistente.data();
+      if (!snapshotEvento.exists || datosEvento?['activo'] != true) {
+        throw StateError('Este evento ya no está disponible.');
+      }
+      final anterior = datosAsistente?['estado'];
+      final antesConfirmado = anterior == 'confirmado';
+      final ahoraConfirmado = estado == 'confirmado';
+      final valorContador = datosEvento?['contadorAsistentes'];
+      final contador = valorContador is num ? valorContador.toInt() : 0;
+      if (contador < (antesConfirmado ? 1 : 0)) {
+        throw StateError('El contador del evento no es válido.');
+      }
+      if (anterior == estado) return;
+      tx.set(asistente, {
+        'estado': estado,
+        if (!snapshotAsistente.exists)
+          'fechaCreacion': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      if (antesConfirmado != ahoraConfirmado) {
+        tx.update(evento, {
+          'contadorAsistentes': contador + (ahoraConfirmado ? 1 : -1),
+        });
+      }
+    });
+  }
 
   Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>>
   ministerios() async =>

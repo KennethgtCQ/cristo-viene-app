@@ -282,6 +282,21 @@
   "cancelarEvento": "Cancelar evento",
   "eventoCancelado": "El evento se canceló.",
   "eventoCreado": "El evento se creó.",
+  "detalleEvento": "Detalle del evento",
+  "inscribirmeEvento": "Confirmar asistencia",
+  "cancelarInscripcionEvento": "Cancelar asistencia",
+  "asistenciaConfirmadaEvento": "Tu asistencia está confirmada.",
+  "asistenciaCanceladaEvento": "Se canceló tu asistencia.",
+  "inscritosEvento": "{cantidad} personas confirmadas",
+  "@inscritosEvento": {
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "eventoNoDisponible": "Este evento ya no está disponible.",
+  "horaFinDespuesInicio": "La hora de cierre debe ser posterior al inicio.",
   "miembroAgregado": "El miembro se agregó.",
   "miembros": "Miembros",
   "titulo": "Título",
