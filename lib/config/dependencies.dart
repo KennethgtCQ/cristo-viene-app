@@ -19,6 +19,8 @@ import '../data/repositories/familia_repository_mock.dart';
 import '../data/repositories/familia_repository_firebase.dart';
 import '../data/repositories/ministerio_gestion_repository.dart';
 import '../data/repositories/ministerio_gestion_repository_firebase.dart';
+import '../data/repositories/editor_repository.dart';
+import '../data/repositories/editor_repository_firebase.dart';
 import '../data/repositories/preferencias_repository.dart';
 import '../data/services/preferencias_service.dart';
 import '../data/services/auth_service.dart';
@@ -26,6 +28,7 @@ import '../data/services/otp_service.dart';
 import '../data/services/usuario_service.dart';
 import '../data/services/contenido_service.dart';
 import '../data/services/ministerio_gestion_service.dart';
+import '../data/services/editor_service.dart';
 import '../ui/auth/view_models/auth_view_model.dart';
 import '../ui/perfil/view_models/preferencias_view_model.dart';
 
@@ -96,6 +99,20 @@ List<SingleChildWidget> dependencias(
       return MinisterioGestionRepositoryFirebase(
         db,
         MinisterioGestionService(db, FirebaseAuth.instance),
+      );
+    },
+  ),
+  Provider<EditorRepository>(
+    create: (_) {
+      if (Firebase.apps.isEmpty) {
+        throw StateError(
+          'Firebase debe estar configurado para usar el panel del editor.',
+        );
+      }
+      final db = FirebaseFirestore.instance;
+      return EditorRepositoryFirebase(
+        db,
+        EditorService(db, FirebaseAuth.instance),
       );
     },
   ),

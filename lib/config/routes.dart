@@ -10,8 +10,10 @@ import 'package:provider/provider.dart';
 import '../core/widgets/app_shell.dart';
 import '../data/models/documento_legal.dart';
 import '../data/models/ministerio_gestion.dart';
+import '../data/models/editor_publicacion.dart';
 import '../data/repositories/legal_repository.dart';
 import '../data/repositories/ministerio_gestion_repository.dart';
+import '../data/repositories/editor_repository.dart';
 import '../ui/auth/view_models/auth_view_model.dart';
 import '../ui/auth/views/acceso_denegado_screen.dart';
 import '../ui/auth/views/bienvenida_screen.dart';
@@ -35,6 +37,9 @@ import '../ui/ministerios/views/ministerios_screen.dart';
 import '../ui/ministerios/views/panel_lider_screen.dart';
 import '../ui/ministerios/views/gestion_ministerio_screen.dart';
 import '../ui/ministerios/view_models/ministerio_gestion_view_model.dart';
+import '../ui/boletin/view_models/editor_view_model.dart';
+import '../ui/boletin/views/editor_publicaciones_screen.dart';
+import '../ui/boletin/views/editor_publicacion_form_screen.dart';
 import '../ui/notificaciones/views/notificaciones_screen.dart';
 import '../ui/ofrendas/views/ofrendas_screen.dart';
 import '../ui/oraciones/views/mis_peticiones_screen.dart';
@@ -120,6 +125,9 @@ String? _redireccion(AuthViewModel auth, String ruta) {
   if (ruta.startsWith('/lider') && !(usuario.esLider || usuario.esAdmin)) {
     return '/acceso-denegado';
   }
+  if (ruta.startsWith('/editor') && !(usuario.esEditor || usuario.esAdmin)) {
+    return '/acceso-denegado';
+  }
   return null;
 }
 
@@ -175,6 +183,25 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
         );
       },
     ),
+    GoRoute(
+      path: '/editor',
+      builder: (_, __) => const EditorPublicacionesScreen(),
+    ),
+    GoRoute(
+      path: '/editor/formulario',
+      builder: (context, state) {
+        final args = state.extra;
+        if (args is! EditorFormularioArgs) {
+          return const AccesoDenegadoScreen();
+        }
+        return ChangeNotifierProvider(
+          create: (context) =>
+              EditorViewModel(context.read<EditorRepository>()),
+          child: EditorPublicacionFormScreen(args: args),
+        );
+      },
+    ),
+
     // ---- Legal ----
     GoRoute(
       path: '/legal/terminos',
