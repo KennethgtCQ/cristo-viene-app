@@ -43,23 +43,51 @@ class ContenidoService {
       (await _firestore
               .collection('peticionesOracion')
               .where('visibilidad', isEqualTo: 'publica')
+              .where(
+                Filter.or(
+                  Filter('esAnonima', isEqualTo: false),
+                  Filter('idAutor', isNull: true),
+                ),
+              )
               .orderBy('fechaActualizacion', descending: true)
               .limit(50)
               .get())
           .docs;
 
-  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> misPeticiones(
+  Future<List<DocumentSnapshot<Map<String, dynamic>>>> misPeticiones(
     String uid,
-  ) async =>
-      (await _firestore
-              .collection('peticionesOracion')
-              .where('idAutor', isEqualTo: uid)
-              .orderBy('fechaCreacion', descending: true)
-              .get())
-          .docs;
+  ) async {
+    final peticiones = _firestore.collection('peticionesOracion');
+    final propias = await peticiones.where('idAutor', isEqualTo: uid).get();
+    final autorias = await _firestore
+        .collection('autoriasPeticiones')
+        .where('uid', isEqualTo: uid)
+        .get();
+    final anonimas = await Future.wait(
+      autorias.docs.map((a) => peticiones.doc(a.id).get()),
+    );
+    final todas = [
+      ...propias.docs.cast<DocumentSnapshot<Map<String, dynamic>>>(),
+      ...anonimas.where((doc) => doc.exists),
+    ];
+    return todas..sort(
+      (a, b) => (b.get('fechaCreacion') as Timestamp).compareTo(
+        a.get('fechaCreacion') as Timestamp,
+      ),
+    );
+  }
 
   Future<void> crearPeticion(Map<String, dynamic> datos) async {
-    await _firestore.collection('peticionesOracion').add(datos);
+    final peticion = _firestore.collection('peticionesOracion').doc();
+    final lote = _firestore.batch();
+    if (datos['esAnonima'] == true) {
+      lote.set(_firestore.collection('autoriasPeticiones').doc(peticion.id), {
+        'uid': datos['idAutor'],
+      });
+      datos = {...datos, 'idAutor': null};
+    }
+    lote.set(peticion, datos);
+    await lote.commit();
   }
 
   Future<Map<String, dynamic>?> obtenerPerfil(String uid) async =>

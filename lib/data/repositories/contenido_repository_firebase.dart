@@ -183,8 +183,8 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
     );
   }
 
-  Peticion _peticion(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = doc.data();
+  Peticion _peticion(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data()!;
     final anonima = data['esAnonima'] == true;
     return Peticion(
       id: doc.id,

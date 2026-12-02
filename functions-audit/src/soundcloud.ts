@@ -1,3 +1,4 @@
+import {getFirestore} from "firebase-admin/firestore";
 import {defineSecret, defineString} from "firebase-functions/params";
 import {logger} from "firebase-functions";
 import {HttpsError, onCall} from "firebase-functions/v2/https";
@@ -152,6 +153,8 @@ export const catalogoPredicasSoundCloud = onCall({
   secrets: [clientSecret],
 }, async ({auth}) => {
   if (!auth) throw new HttpsError("unauthenticated", "Inicia sesión para consultar las prédicas.");
+  const perfil = await getFirestore().collection("usuarios").doc(auth.uid).get();
+  if (perfil.get("activo") !== true) throw new HttpsError("permission-denied", "Perfil inactivo.");
   pendingCatalog ??= catalog().finally(() => { pendingCatalog = undefined; });
   try {
     return {predicas: await pendingCatalog};
