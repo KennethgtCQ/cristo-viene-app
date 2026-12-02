@@ -53,15 +53,42 @@ class BibliaService {
   List<Libro>? _libros;
   late SharedPreferences prefs;
   Datos catalogo = {};
-  Future<void> iniciar() async {
+  late final Future<void> _inicio = _iniciar();
+  Future<void> iniciar() => _inicio;
+  late Datos _incluidas;
+  final _cargas = <String, Future<List<Libro>>>{};
+
+  void _migrarEnlaces(Datos versiones) {
+    for (final id in versiones.keys) {
+      final meta = versiones[id];
+      final incluida = _incluidas[id];
+      if (incluida != null &&
+          meta['checksum'] == incluida['checksum'] &&
+          Uri.tryParse(meta['urlDescarga']?.toString() ?? '')?.host
+                  .startsWith('cv-app-67cf4--biblia-') ==
+              true) {
+        meta['urlDescarga'] = incluida['urlDescarga'];
+      }
+    }
+  }
+
+  Future<void> _iniciar() async {
     prefs = await SharedPreferences.getInstance();
-    catalogo = jsonDecode(
-      prefs.getString('catalogoBiblia') ??
-          await rootBundle.loadString('assets/data/versiones_biblia.json'),
+    _incluidas = jsonDecode(
+      await rootBundle.loadString('assets/data/versiones_biblia.json'),
     );
+    final guardado = prefs.getString('catalogoBiblia');
+    catalogo = guardado == null ? _incluidas : jsonDecode(guardado);
+    _migrarEnlaces(catalogo);
   }
 
   Future<void> actualizarCatalogo() async {
+    final ahora = DateTime.now().millisecondsSinceEpoch;
+    final ultima = prefs.getInt('ultimaConsultaCatalogoBiblia') ?? 0;
+    if (ahora >= ultima &&
+        ahora - ultima < const Duration(days: 1).inMilliseconds) {
+      return;
+    }
     final docs = await FirebaseFirestore.instance
         .collection('versionesBiblia')
         .get()
@@ -69,13 +96,36 @@ class BibliaService {
     if (docs.docs.isNotEmpty) {
       catalogo = {
         for (final d in docs.docs)
-          if (d.data()['activo'] == true) d.id: d.data(),
+          if (d.data()['activo'] == true)
+            d.id: {
+              for (final campo in [
+                'nombre',
+                'abreviatura',
+                'idioma',
+                'urlDescarga',
+                'tamanioBytes',
+                'checksum',
+                'esPredeterminada',
+                'activo',
+                'orden',
+              ])
+                campo: d.data()[campo],
+            },
       };
+      _migrarEnlaces(catalogo);
       await prefs.setString('catalogoBiblia', jsonEncode(catalogo));
     }
+    await prefs.setInt('ultimaConsultaCatalogoBiblia', ahora);
   }
 
-  Future<List<Libro>> abrir(String id) async {
+  Future<List<Libro>> abrir(String id) => _cargas.putIfAbsent(
+    id,
+    () => _abrir(id).whenComplete(() {
+      _cargas.remove(id);
+    }),
+  );
+
+  Future<List<Libro>> _abrir(String id) async {
     if (_version == id && _libros != null) return _libros!;
     final meta = catalogo[id];
     Uint8List bytes;
