@@ -170,6 +170,12 @@ class MasScreen extends StatelessWidget {
                     etiqueta: l10n.panelEditor,
                     onTap: () => context.push('/editor'),
                   ),
+                if (usuario?.esAdmin == true)
+                  ItemMenuMas(
+                    icono: AppIcons.buscar,
+                    etiqueta: l10n.adminPanel,
+                    onTap: () => context.push('/admin'),
+                  ),
                 ItemMenuMas(
                   icono: AppIcons.grupo,
                   etiqueta: l10n.miPerfil,

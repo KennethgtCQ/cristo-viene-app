@@ -40,6 +40,7 @@ import '../ui/ministerios/view_models/ministerio_gestion_view_model.dart';
 import '../ui/boletin/view_models/editor_view_model.dart';
 import '../ui/boletin/views/editor_publicaciones_screen.dart';
 import '../ui/boletin/views/editor_publicacion_form_screen.dart';
+import '../ui/admin/views/admin_panel_screen.dart';
 import '../ui/notificaciones/views/notificaciones_screen.dart';
 import '../ui/ofrendas/views/ofrendas_screen.dart';
 import '../ui/oraciones/views/mis_peticiones_screen.dart';
@@ -128,6 +129,9 @@ String? _redireccion(AuthViewModel auth, String ruta) {
   if (ruta.startsWith('/editor') && !(usuario.esEditor || usuario.esAdmin)) {
     return '/acceso-denegado';
   }
+  if (ruta.startsWith('/admin') && !usuario.esAdmin) {
+    return '/acceso-denegado';
+  }
   return null;
 }
 
@@ -211,6 +215,9 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
       path: '/legal/privacidad',
       builder: (_, __) => _legal(TipoLegal.privacidad),
     ),
+
+    // ---- Panel admin ----
+    GoRoute(path: '/admin', builder: (_, __) => const AdminPanelScreen()),
 
     // ---- Pestañas principales (con barra inferior en móvil y riel en web) ----
     StatefulShellRoute.indexedStack(
