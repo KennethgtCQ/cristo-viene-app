@@ -1,4 +1,30 @@
 {
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "**/.*"
+    ],
+    "headers": [
+      {
+        "source": "/biblia/**",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          }
+        ]
+      }
+    ],
+    "predeploy": [
+      "node tool/prepare_hosting.cjs"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
   "functions": [
     {
       "source": "functions",

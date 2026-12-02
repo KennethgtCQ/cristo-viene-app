@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/placeholders.dart';
@@ -10,6 +11,7 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_imagen.dart';
 import '../../../data/models/contenido.dart';
+import '../../../data/services/biblia/biblia_service.dart';
 import '../../../data/repositories/contenido_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/view_models/auth_view_model.dart';
@@ -27,20 +29,31 @@ class InicioScreen extends StatelessWidget {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 16, AppSizes.paddingPantalla, 32),
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.paddingPantalla,
+          16,
+          AppSizes.paddingPantalla,
+          32,
+        ),
         children: [
-          AppCabecera(titulo: l10n.holaNombre(nombre), subtitulo: l10n.esUnGustoTenerteAqui),
+          AppCabecera(
+            titulo: l10n.holaNombre(nombre),
+            subtitulo: l10n.esUnGustoTenerteAqui,
+          ),
           const SizedBox(height: 24),
           const _Hero(),
           const SizedBox(height: 20),
           const _AccesosRapidos(),
+          const _VersiculoDiario(),
           const SizedBox(height: 28),
           Text(l10n.proximoEvento, style: t.subtitulo),
           const SizedBox(height: 12),
           FutureBuilder<List<Evento>>(
             future: repo.eventos(),
             builder: (context, snap) {
-              final proximos = (snap.data ?? const <Evento>[]).where((e) => e.esProximo).toList();
+              final proximos = (snap.data ?? const <Evento>[])
+                  .where((e) => e.esProximo)
+                  .toList();
               if (proximos.isEmpty) return _Vacio(texto: l10n.sinContenido);
               return TarjetaEvento(evento: proximos.first);
             },
@@ -51,7 +64,9 @@ class InicioScreen extends StatelessWidget {
           FutureBuilder<List<Publicacion>>(
             future: repo.publicaciones(),
             builder: (context, snap) {
-              final noticias = (snap.data ?? const <Publicacion>[]).take(2).toList();
+              final noticias = (snap.data ?? const <Publicacion>[])
+                  .take(2)
+                  .toList();
               if (noticias.isEmpty) return _Vacio(texto: l10n.sinContenido);
               return Row(
                 children: [
@@ -70,7 +85,12 @@ class InicioScreen extends StatelessWidget {
                             ),
                             Padding(
                               padding: const EdgeInsets.all(10),
-                              child: Text(noticias[i].titulo, style: t.cardTitulo, maxLines: 2, overflow: TextOverflow.ellipsis),
+                              child: Text(
+                                noticias[i].titulo,
+                                style: t.cardTitulo,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ],
                         ),
@@ -117,9 +137,15 @@ class _Hero extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.unaIglesiaUnaFamilia, style: t.titulo.copyWith(color: Colors.white)),
+                  Text(
+                    l10n.unaIglesiaUnaFamilia,
+                    style: t.titulo.copyWith(color: Colors.white),
+                  ),
                   const SizedBox(height: 6),
-                  Text(l10n.heroDescripcion, style: t.subtitulo.copyWith(color: Colors.white)),
+                  Text(
+                    l10n.heroDescripcion,
+                    style: t.subtitulo.copyWith(color: Colors.white),
+                  ),
                 ],
               ),
             ),
@@ -146,7 +172,13 @@ class _AccesosRapidos extends StatelessWidget {
       children: [
         for (var i = 0; i < accesos.length; i++) ...[
           if (i > 0) const SizedBox(width: 10),
-          Expanded(child: _Acceso(icono: accesos[i].$1, etiqueta: accesos[i].$2, ruta: accesos[i].$3)),
+          Expanded(
+            child: _Acceso(
+              icono: accesos[i].$1,
+              etiqueta: accesos[i].$2,
+              ruta: accesos[i].$3,
+            ),
+          ),
         ],
       ],
     );
@@ -154,7 +186,11 @@ class _AccesosRapidos extends StatelessWidget {
 }
 
 class _Acceso extends StatelessWidget {
-  const _Acceso({required this.icono, required this.etiqueta, required this.ruta});
+  const _Acceso({
+    required this.icono,
+    required this.etiqueta,
+    required this.ruta,
+  });
 
   final String icono;
   final String etiqueta;
@@ -187,7 +223,50 @@ class _Vacio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Text(texto, style: context.tokens.descripcion),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 16),
+    child: Text(texto, style: context.tokens.descripcion),
+  );
+}
+
+class _VersiculoDiario extends StatefulWidget {
+  const _VersiculoDiario();
+  @override
+  State<_VersiculoDiario> createState() => _VersiculoDiarioState();
+}
+
+class _VersiculoDiarioState extends State<_VersiculoDiario> {
+  late Future<String> cita = cargar();
+  @override
+  void initState() {
+    super.initState();
+    BibliaService.instancia.versionActiva.addListener(actualizar);
+  }
+
+  void actualizar() => setState(() => cita = cargar());
+  @override
+  void dispose() {
+    BibliaService.instancia.versionActiva.removeListener(actualizar);
+    super.dispose();
+  }
+
+  Future<String> cargar() async {
+    final servicio = BibliaService.instancia;
+    await servicio.iniciar();
+    final id = servicio.prefs.getString('versionBibliaActiva') ?? 'NBLA';
+    final libros = await servicio.abrir(id);
+    final dia = servicio.diario(libros);
+    return '${dia.verso.texto}\n${libros[dia.libro].nombre} ${dia.cap + 1}:${dia.verso.etiqueta} ($id)';
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String>(
+    future: cita,
+    builder: (ctx, s) => s.hasData
+        ? ListTile(
+            title: const Text('Versículo del día'),
+            subtitle: Text(s.data!),
+            onTap: () => context.push('/biblia'),
+          )
+        : const SizedBox.shrink(),
+  );
 }
