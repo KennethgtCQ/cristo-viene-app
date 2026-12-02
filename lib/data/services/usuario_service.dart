@@ -26,8 +26,9 @@ class UsuarioService {
     });
     final snapshot = await documento.get();
     final datos = snapshot.data();
-    if (datos == null)
+    if (datos == null) {
       throw StateError('No se encontró el perfil del usuario.');
+    }
     return Usuario.fromJson(snapshot.id, datos);
   }
 }

@@ -46,6 +46,24 @@
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "visibilidad", "order": "ASCENDING" },
+        { "fieldPath": "idAutor", "order": "ASCENDING" },
+        { "fieldPath": "fechaActualizacion", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "peticionesOracion",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "visibilidad", "order": "ASCENDING" },
+        { "fieldPath": "esAnonima", "order": "ASCENDING" },
+        { "fieldPath": "fechaActualizacion", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "peticionesOracion",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "visibilidad", "order": "ASCENDING" },
         { "fieldPath": "fechaActualizacion", "order": "DESCENDING" }
       ]
     },

@@ -109,11 +109,12 @@ class _OfrendasScreenState extends State<OfrendasScreen> {
                   if (await launchUrl(
                         Uri(
                           scheme: 'sms',
-                          query: 'body=' + Uri.encodeComponent(sms),
+                          query: 'body=${Uri.encodeComponent(sms)}',
                         ),
                       ) &&
-                      ctx.mounted)
+                      ctx.mounted) {
                     Navigator.pop(ctx);
+                  }
                 } catch (_) {}
               },
               child: const Text('Abrir SMS'),
@@ -123,7 +124,7 @@ class _OfrendasScreenState extends State<OfrendasScreen> {
       );
       operacion = null;
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
@@ -131,6 +132,7 @@ class _OfrendasScreenState extends State<OfrendasScreen> {
             ),
           ),
         );
+      }
     } finally {
       if (mounted) setState(() => preparando = false);
     }

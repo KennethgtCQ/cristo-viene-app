@@ -37,11 +37,13 @@ class _SeguridadScreenState extends State<SeguridadScreen> {
           child: FutureBuilder(
             future: consulta,
             builder: (ctx, s) {
-              if (s.hasError)
+              if (s.hasError) {
                 return Text(AppLocalizations.of(ctx).errorCargarGestion);
+              }
               if (!s.hasData) return const LinearProgressIndicator();
-              if (s.data!.docs.isEmpty)
+              if (s.data!.docs.isEmpty) {
                 return const Text('Todavía no hay sesiones registradas.');
+              }
               return ListView(
                 shrinkWrap: true,
                 children: [

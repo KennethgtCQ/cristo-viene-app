@@ -67,7 +67,7 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 0, AppSizes.paddingPantalla, 24),
                     itemCount: lista.length,
-                    separatorBuilder: (_, __) => Divider(color: t.divisor, height: 24),
+                    separatorBuilder: (_, _) => Divider(color: t.divisor, height: 24),
                     itemBuilder: (_, i) {
                       final n = lista[i];
                       return Row(

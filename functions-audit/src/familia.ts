@@ -29,6 +29,7 @@ export const gestionarFamilia=onCall(async ({auth,data})=>{
       const acepta=data.aceptar===true;
       const respuesta={estado:acepta?"aceptada":"rechazada",respondidoEn:ahora};
       const p=await tx.get(user);
+      if(p.get("activo")!==true)throw new HttpsError("permission-denied","Perfil inactivo.");
       tx.update(inv,respuesta);tx.update(espejo,respuesta);
       if(acepta){
         tx.set(user.collection("familias").doc(id),{idFamilia:id,estado:"activo",rol:"miembro"});
@@ -46,6 +47,7 @@ export const gestionarFamilia=onCall(async ({auth,data})=>{
     const destino=db.collection("usuarios").doc(otro.uid);
     await db.runTransaction(async tx=>{
       const [s,actual]=await tx.getAll(indice,destino.collection("familias").doc(id));requiereAdmin(s);
+      if((await tx.get(user)).get("activo")!==true)throw new HttpsError("permission-denied","Perfil inactivo.");
       if(actual.get("estado")==="activo")throw new HttpsError("already-exists","Ya pertenece a la familia.");
       const v={idFamilia:id,idInvitado:otro.uid,correoInvitado:correo,idInvitador:uid,relacionPropuesta:texto("relacion"),rolPropuesto:"miembro",estado:"pendiente",fechaCreacion:ahora,expiraEn:Timestamp.fromMillis(Date.now()+7*86400000)};
       tx.set(fam.collection("invitaciones").doc(otro.uid),v);tx.set(destino.collection("invitaciones").doc(id),v);
@@ -55,6 +57,7 @@ export const gestionarFamilia=onCall(async ({auth,data})=>{
   const ref=fam.collection("miembros").doc(miembroId);
   await db.runTransaction(async tx=>{
     const [s,m]=await tx.getAll(indice,ref);requiereAdmin(s);
+      if((await tx.get(user)).get("activo")!==true)throw new HttpsError("permission-denied","Perfil inactivo.");
     const v={nombre:texto("nombre"),relacion:texto("relacion"),telefono:texto("telefono"),correoElectronico:texto("correo")};
     if(data.accion==="editar"&&m.exists)tx.update(ref,v);
     else if(data.accion==="menor"&&!m.exists)tx.create(ref,{...v,idUsuario:null,tipo:"menor",idUsuarioTutor:uid,rol:"miembro",estado:"activo",fechaCreacion:ahora});

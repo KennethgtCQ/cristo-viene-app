@@ -286,6 +286,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pasados => 'Pasados';
 
   @override
+  String get predicaAbrirSoundCloud => 'Abre en SoundCloud';
+
+  @override
+  String get predicaFuenteSoundCloud => 'Fuente: SoundCloud';
+
+  @override
+  String get predicaErrorSoundCloud => 'No se pudo abrir SoundCloud.';
+
+  @override
   String get serie => 'Serie';
 
   @override

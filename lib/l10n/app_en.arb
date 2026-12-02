@@ -94,6 +94,9 @@
   "buscar": "Search",
   "proximos": "Upcoming",
   "pasados": "Past",
+  "predicaAbrirSoundCloud": "Open in SoundCloud",
+  "predicaFuenteSoundCloud": "Source: SoundCloud",
+  "predicaErrorSoundCloud": "Could not open SoundCloud.",
   "serie": "Series",
   "minutos": "{n} min",
   "@minutos": {

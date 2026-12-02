@@ -38,7 +38,7 @@ class FilaToggle extends StatelessWidget {
           ),
           Switch(
             value: valor,
-            activeColor: t.acento,
+            activeThumbColor: t.acento,
             onChanged: onChanged,
           ),
         ],

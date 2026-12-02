@@ -62,11 +62,12 @@ class _BibliaState extends State<BibliaScreen> {
       await servicio.actualizarCatalogo();
       if (mounted) setState(() {});
     } catch (_) {
-      if (mounted && libros.isEmpty)
+      if (mounted && libros.isEmpty) {
         setState(() {
           error = 'No se pudo abrir la Biblia.';
           ocupado = false;
         });
+      }
     }
   }
 
@@ -197,13 +198,15 @@ class _BibliaState extends State<BibliaScreen> {
       builder: (ctx) => StreamBuilder(
         stream: servicio.marcas(tipo).snapshots(),
         builder: (ctx, s) {
-          if (s.hasError)
+          if (s.hasError) {
             return const Center(
               child: Text('No se pudieron cargar los registros.'),
             );
-          if (!s.hasData)
+          }
+          if (!s.hasData) {
             return const Center(child: CircularProgressIndicator());
-          if (s.data!.docs.isEmpty)
+          }
+          if (s.data!.docs.isEmpty) {
             return Center(
               child: Text(
                 tipo == 'notas'
@@ -211,6 +214,7 @@ class _BibliaState extends State<BibliaScreen> {
                     : 'Aún no tienes resaltados.',
               ),
             );
+          }
           return ListView(
             children: [
               for (final doc in s.data!.docs)
@@ -224,12 +228,13 @@ class _BibliaState extends State<BibliaScreen> {
                   onTap: () async {
                     Navigator.pop(ctx);
                     await cambiar(doc['idVersion']);
-                    if (mounted && version == doc['idVersion'])
+                    if (mounted && version == doc['idVersion']) {
                       ir(
                         doc['libro'] - 1,
                         doc['capitulo'] - 1,
                         doc['versiculo'],
                       );
+                    }
                   },
                 ),
             ],
@@ -277,8 +282,9 @@ class _BibliaState extends State<BibliaScreen> {
         if (mounted) aviso('Progreso guardado.');
       }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         aviso('No se pudo actualizar el plan. Comprueba tu conexión.');
+      }
     }
   }
 

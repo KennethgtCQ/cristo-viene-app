@@ -3,7 +3,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function autenticado() {
-      return request.auth != null;
+      return request.auth != null
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.activo == true;
     }
 
     function propietario(uid) {
@@ -242,22 +243,43 @@ service cloud.firestore {
       }
     }
 
+    match /autoriasPeticiones/{id} {
+      allow read: if propietario(resource.data.uid);
+      allow create: if propietario(request.resource.data.uid)
+        && request.resource.data.keys().hasOnly(['uid'])
+        && !exists(/databases/$(database)/documents/peticionesOracion/$(id))
+        && getAfter(/databases/$(database)/documents/peticionesOracion/$(id)).data.esAnonima == true;
+      allow delete: if (propietario(resource.data.uid) || administrador())
+        && !existsAfter(/databases/$(database)/documents/peticionesOracion/$(id));
+    }
+
     match /peticionesOracion/{idOracion} {
-      allow read: if resource.data.visibilidad == 'publica'
-        || (autenticado() && resource.data.idAutor == request.auth.uid)
-        || administrador();
+      function esAutor(p) {
+        return autenticado() && (p.idAutor == request.auth.uid
+          || (p.idAutor == null && get(/databases/$(database)/documents/autoriasPeticiones/$(idOracion)).data.uid == request.auth.uid));
+      }
+      function visible(p) {
+        return (p.visibilidad == 'publica' && (p.esAnonima == false || p.idAutor == null))
+          || esAutor(p) || administrador();
+      }
+      function padreVisible() {
+        return visible(get(/databases/$(database)/documents/peticionesOracion/$(idOracion)).data);
+      }
+      allow read: if visible(resource.data);
       allow create: if autenticado()
         && request.resource.data.keys().hasOnly([
           'idAutor', 'autorNombre', 'autorFotoUrl', 'titulo', 'texto', 'idTipo',
           'esAnonima', 'visibilidad', 'contadorComentarios', 'contadorOraciones',
           'fechaCreacion', 'fechaActualizacion'
         ])
-        && request.resource.data.idAutor == request.auth.uid
         && request.resource.data.esAnonima is bool
         && (request.resource.data.esAnonima
-          ? request.resource.data.autorNombre == ''
+          ? request.resource.data.idAutor == null
+            && getAfter(/databases/$(database)/documents/autoriasPeticiones/$(idOracion)).data.uid == request.auth.uid
+            && request.resource.data.autorNombre == ''
             && request.resource.data.autorFotoUrl == ''
-          : request.resource.data.autorNombre == get(
+          : request.resource.data.idAutor == request.auth.uid
+            && request.resource.data.autorNombre == get(
               /databases/$(database)/documents/usuarios/$(request.auth.uid)
             ).data.nombre + ' ' + get(
               /databases/$(database)/documents/usuarios/$(request.auth.uid)
@@ -270,22 +292,22 @@ service cloud.firestore {
         && request.resource.data.contadorComentarios == 0
         && request.resource.data.contadorOraciones == 0;
       allow update: if administrador()
-        || (autenticado() && resource.data.idAutor == request.auth.uid
+        || (esAutor(resource.data)
           && request.resource.data.idAutor == resource.data.idAutor
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'titulo', 'texto', 'fechaActualizacion'
           ]));
-      allow delete: if administrador()
-        || (autenticado() && resource.data.idAutor == request.auth.uid);
+      allow delete: if (administrador() || esAutor(resource.data))
+        && !existsAfter(/databases/$(database)/documents/autoriasPeticiones/$(idOracion));
       match /comentarios/{idComentario} {
-        allow read: if true;
-        allow create: if autenticado() && request.resource.data.idAutor == request.auth.uid;
+        allow read: if padreVisible();
+        allow create: if autenticado() && padreVisible() && request.resource.data.idAutor == request.auth.uid;
         allow update, delete: if administrador()
-          || (autenticado() && resource.data.idAutor == request.auth.uid);
+          || (autenticado() && padreVisible() && resource.data.idAutor == request.auth.uid);
       }
       match /oraciones/{uid} {
-        allow read: if true;
-        allow create, delete: if propietario(uid);
+        allow read: if padreVisible();
+        allow create, delete: if propietario(uid) && padreVisible();
       }
     }
 

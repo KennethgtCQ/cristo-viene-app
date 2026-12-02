@@ -34,12 +34,13 @@ class _ContactoEmergenciaScreenState extends State<ContactoEmergenciaScreen> {
           if (mounted) setState(() => _contacto = c);
         })
         .catchError((Object error) {
-          if (mounted)
+          if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(AppLocalizations.of(context).errorCargarGestion),
               ),
             );
+          }
         });
   }
 
@@ -51,9 +52,10 @@ class _ContactoEmergenciaScreenState extends State<ContactoEmergenciaScreen> {
         _contacto!,
       );
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.errorGuardarGestion)));
+      }
       return;
     }
     if (mounted) {
@@ -106,7 +108,7 @@ class _ContactoEmergenciaScreenState extends State<ContactoEmergenciaScreen> {
                                 l10n.nombre2,
                                 c.nombre,
                               );
-                              if (mounted && valor != null)
+                              if (mounted && valor != null) {
                                 setState(
                                   () => _contacto = ContactoEmergencia(
                                     nombre: valor,
@@ -114,6 +116,7 @@ class _ContactoEmergenciaScreenState extends State<ContactoEmergenciaScreen> {
                                     relacion: c.relacion,
                                   ),
                                 );
+                              }
                             },
                           ),
                           FilaPerfil(
@@ -126,7 +129,7 @@ class _ContactoEmergenciaScreenState extends State<ContactoEmergenciaScreen> {
                                 l10n.telefonoLabel,
                                 c.telefono,
                               );
-                              if (mounted && valor != null)
+                              if (mounted && valor != null) {
                                 setState(
                                   () => _contacto = ContactoEmergencia(
                                     nombre: c.nombre,
@@ -134,6 +137,7 @@ class _ContactoEmergenciaScreenState extends State<ContactoEmergenciaScreen> {
                                     relacion: c.relacion,
                                   ),
                                 );
+                              }
                             },
                           ),
                           FilaPerfil(
@@ -146,7 +150,7 @@ class _ContactoEmergenciaScreenState extends State<ContactoEmergenciaScreen> {
                                 l10n.relacion,
                                 c.relacion,
                               );
-                              if (mounted && valor != null)
+                              if (mounted && valor != null) {
                                 setState(
                                   () => _contacto = ContactoEmergencia(
                                     nombre: c.nombre,
@@ -154,6 +158,7 @@ class _ContactoEmergenciaScreenState extends State<ContactoEmergenciaScreen> {
                                     relacion: valor,
                                   ),
                                 );
+                              }
                             },
                           ),
                         ],

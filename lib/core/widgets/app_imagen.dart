@@ -16,8 +16,8 @@ class AppImagen extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: url,
       fit: fit,
-      placeholder: (_, __) => relleno,
-      errorWidget: (_, __, ___) => relleno,
+      placeholder: (_, _) => relleno,
+      errorWidget: (_, _, _) => relleno,
     );
   }
 }

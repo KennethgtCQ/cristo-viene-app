@@ -97,12 +97,15 @@ String? _redireccion(AuthViewModel auth, String ruta) {
   // ---- Sin sesión ----
   if (usuario == null) {
     if (_publicas.contains(ruta)) return null;
-    if (ruta == '/registro/codigo')
+    if (ruta == '/registro/codigo') {
       return auth.hayRegistroPendiente ? null : '/registro';
-    if (ruta == '/recuperar/codigo')
+    }
+    if (ruta == '/recuperar/codigo') {
       return auth.hayRecuperacionPendiente ? null : '/recuperar';
-    if (ruta == '/recuperar/nueva')
+    }
+    if (ruta == '/recuperar/nueva') {
       return auth.recuperacionVerificada ? null : '/recuperar';
+    }
     return '/bienvenida';
   }
 
@@ -118,10 +121,12 @@ String? _redireccion(AuthViewModel auth, String ruta) {
   }
 
   if (ruta == '/recuperar') return null;
-  if (ruta == '/recuperar/codigo')
+  if (ruta == '/recuperar/codigo') {
     return auth.hayRecuperacionPendiente ? null : '/recuperar';
-  if (ruta == '/recuperar/nueva')
+  }
+  if (ruta == '/recuperar/nueva') {
     return auth.recuperacionVerificada ? null : '/recuperar';
+  }
   if (_soloSinSesion.contains(ruta)) return '/inicio';
   if (ruta.startsWith('/lider') && !(usuario.esLider || usuario.esAdmin)) {
     return '/acceso-denegado';
@@ -141,37 +146,37 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
   redirect: (context, state) => _redireccion(auth, state.matchedLocation),
   routes: [
     // ---- Auth ----
-    GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
-    GoRoute(path: '/bienvenida', builder: (_, __) => const BienvenidaScreen()),
-    GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
-    GoRoute(path: '/registro', builder: (_, __) => const RegistroScreen()),
+    GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+    GoRoute(path: '/bienvenida', builder: (_, _) => const BienvenidaScreen()),
+    GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+    GoRoute(path: '/registro', builder: (_, _) => const RegistroScreen()),
     GoRoute(
       path: '/registro/codigo',
-      builder: (_, __) => const OtpScreen(flujo: FlujoOtp.registro),
+      builder: (_, _) => const OtpScreen(flujo: FlujoOtp.registro),
     ),
     GoRoute(
       path: '/recuperar',
-      builder: (_, __) => const RecuperarContrasenaScreen(),
+      builder: (_, _) => const RecuperarContrasenaScreen(),
     ),
     GoRoute(
       path: '/recuperar/codigo',
-      builder: (_, __) => const OtpScreen(flujo: FlujoOtp.recuperacion),
+      builder: (_, _) => const OtpScreen(flujo: FlujoOtp.recuperacion),
     ),
     GoRoute(
       path: '/recuperar/nueva',
-      builder: (_, __) => const CambiarContrasenaScreen(),
+      builder: (_, _) => const CambiarContrasenaScreen(),
     ),
     GoRoute(
       path: '/completar-perfil',
-      builder: (_, __) => const CompletarPerfilScreen(),
+      builder: (_, _) => const CompletarPerfilScreen(),
     ),
     GoRoute(
       path: '/acceso-denegado',
-      builder: (_, __) => const AccesoDenegadoScreen(),
+      builder: (_, _) => const AccesoDenegadoScreen(),
     ),
 
     // ---- Gestión de ministerios (líder) ----
-    GoRoute(path: '/lider', builder: (_, __) => const PanelLiderScreen()),
+    GoRoute(path: '/lider', builder: (_, _) => const PanelLiderScreen()),
     GoRoute(
       path: '/lider/ministerios/:id',
       builder: (context, state) {
@@ -189,7 +194,7 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
     ),
     GoRoute(
       path: '/editor',
-      builder: (_, __) => const EditorPublicacionesScreen(),
+      builder: (_, _) => const EditorPublicacionesScreen(),
     ),
     GoRoute(
       path: '/editor/formulario',
@@ -209,15 +214,15 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
     // ---- Legal ----
     GoRoute(
       path: '/legal/terminos',
-      builder: (_, __) => _legal(TipoLegal.terminos),
+      builder: (_, _) => _legal(TipoLegal.terminos),
     ),
     GoRoute(
       path: '/legal/privacidad',
-      builder: (_, __) => _legal(TipoLegal.privacidad),
+      builder: (_, _) => _legal(TipoLegal.privacidad),
     ),
 
     // ---- Panel admin ----
-    GoRoute(path: '/admin', builder: (_, __) => const AdminPanelScreen()),
+    GoRoute(path: '/admin', builder: (_, _) => const AdminPanelScreen()),
 
     // ---- Pestañas principales (con barra inferior en móvil y riel en web) ----
     StatefulShellRoute.indexedStack(
@@ -225,14 +230,14 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
       branches: [
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/inicio', builder: (_, __) => const InicioScreen()),
+            GoRoute(path: '/inicio', builder: (_, _) => const InicioScreen()),
           ],
         ),
         StatefulShellBranch(
           routes: [
             GoRoute(
               path: '/eventos',
-              builder: (_, __) => const EventosScreen(),
+              builder: (_, _) => const EventosScreen(),
             ),
           ],
         ),
@@ -240,7 +245,7 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
           routes: [
             GoRoute(
               path: '/predicas',
-              builder: (_, __) => const PredicasScreen(),
+              builder: (_, _) => const PredicasScreen(),
             ),
           ],
         ),
@@ -248,13 +253,13 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
           routes: [
             GoRoute(
               path: '/ministerios',
-              builder: (_, __) => const MinisteriosScreen(),
+              builder: (_, _) => const MinisteriosScreen(),
             ),
           ],
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/mas', builder: (_, __) => const MasScreen()),
+            GoRoute(path: '/mas', builder: (_, _) => const MasScreen()),
           ],
         ),
       ],
@@ -265,81 +270,81 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
       path: '/ministerios/:id',
       builder: (_, s) => MinisterioDetalleScreen(id: s.pathParameters['id']!),
     ),
-    GoRoute(path: '/boletin', builder: (_, __) => const BoletinScreen()),
+    GoRoute(path: '/boletin', builder: (_, _) => const BoletinScreen()),
     GoRoute(
       path: '/boletin/:id',
       builder: (_, s) => PublicacionDetalleScreen(id: s.pathParameters['id']!),
     ),
-    GoRoute(path: '/biblia', builder: (_, __) => const BibliaScreen()),
-    GoRoute(path: '/oraciones', builder: (_, __) => const OracionesScreen()),
+    GoRoute(path: '/biblia', builder: (_, _) => const BibliaScreen()),
+    GoRoute(path: '/oraciones', builder: (_, _) => const OracionesScreen()),
     GoRoute(
       path: '/oraciones/mias',
-      builder: (_, __) => const MisPeticionesScreen(),
+      builder: (_, _) => const MisPeticionesScreen(),
     ),
-    GoRoute(path: '/ofrendas', builder: (_, __) => const OfrendasScreen()),
+    GoRoute(path: '/ofrendas', builder: (_, _) => const OfrendasScreen()),
     GoRoute(
       path: '/notificaciones',
-      builder: (_, __) => const NotificacionesScreen(),
+      builder: (_, _) => const NotificacionesScreen(),
     ),
 
     GoRoute(
       path: '/perfil/editar',
-      builder: (_, __) => const EditarPerfilScreen(),
+      builder: (_, _) => const EditarPerfilScreen(),
     ),
     ShellRoute(
       builder: (ctx, state, child) => _PerfilConBarra(child: child),
       routes: [
         GoRoute(
           path: '/perfil/nombre',
-          builder: (_, __) => const CambiarNombreScreen(),
+          builder: (_, _) => const CambiarNombreScreen(),
         ),
         GoRoute(
           path: '/perfil/telefono',
-          builder: (_, __) => const CambiarTelefonoScreen(),
+          builder: (_, _) => const CambiarTelefonoScreen(),
         ),
         GoRoute(
           path: '/perfil/fecha-nacimiento',
-          builder: (_, __) => const CambiarFechaNacimientoScreen(),
+          builder: (_, _) => const CambiarFechaNacimientoScreen(),
         ),
         GoRoute(
           path: '/perfil/genero',
-          builder: (_, __) => const CambiarGeneroScreen(),
+          builder: (_, _) => const CambiarGeneroScreen(),
         ),
         GoRoute(
           path: '/configuracion',
-          builder: (_, __) => const ConfiguracionScreen(),
+          builder: (_, _) => const ConfiguracionScreen(),
         ),
         GoRoute(
           path: '/configuracion/notificaciones',
-          builder: (_, __) => const NotificacionesConfigScreen(),
+          builder: (_, _) => const NotificacionesConfigScreen(),
         ),
         GoRoute(
           path: '/configuracion/seguridad',
-          builder: (_, __) => const SeguridadScreen(),
+          builder: (_, _) => const SeguridadScreen(),
         ),
         GoRoute(
           path: '/configuracion/idioma',
-          builder: (_, __) => const IdiomaScreen(),
+          builder: (_, _) => const IdiomaScreen(),
         ),
         GoRoute(
           path: '/configuracion/apariencia',
-          builder: (_, __) => const AparienciaScreen(),
+          builder: (_, _) => const AparienciaScreen(),
         ),
         GoRoute(
           path: '/configuracion/familia',
-          builder: (_, __) => const FamiliaScreen(),
+          builder: (_, _) => const FamiliaScreen(),
         ),
         GoRoute(
           path: '/configuracion/familia/miembros',
-          builder: (_, __) => const MiembrosFamiliaScreen(),
+          builder: (_, _) => const MiembrosFamiliaScreen(),
         ),
         GoRoute(
           path: '/configuracion/familia/direccion',
-          builder: (_, __) => const DireccionScreen(),
+          builder: (_, _) => const DireccionScreen(),
         ),
         GoRoute(
           path: '/configuracion/familia/contacto',
-          builder: (_, __) => const ContactoEmergenciaScreen(),
+          builder: (_, _) => const ContactoEmergenciaScreen(),
         ),
       ],
     ),
@@ -347,7 +352,7 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
     if (kDebugMode)
       GoRoute(
         path: '/dev/componentes',
-        builder: (_, __) => const GaleriaComponentesScreen(),
+        builder: (_, _) => const GaleriaComponentesScreen(),
       ),
   ],
 );

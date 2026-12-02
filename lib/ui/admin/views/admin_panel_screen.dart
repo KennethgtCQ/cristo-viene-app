@@ -427,18 +427,19 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
             : PopupMenuButton<String>(
                 tooltip: l10n.editarPerfil,
                 onSelected: (value) {
-                  if (value == 'toggle')
+                  if (value == 'toggle') {
                     vm.actualizarUsuario(
                       user.id,
                       role,
                       !user.booleano('activo', true),
                     );
-                  else
+                  } else {
                     vm.actualizarUsuario(
                       user.id,
                       value,
                       user.booleano('activo', true),
                     );
+                  }
                 },
                 itemBuilder: (_) => [
                   for (final item in const [

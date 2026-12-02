@@ -33,12 +33,13 @@ class _DireccionScreenState extends State<DireccionScreen> {
           if (mounted) setState(() => _dir = d);
         })
         .catchError((Object error) {
-          if (mounted)
+          if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(AppLocalizations.of(context).errorCargarGestion),
               ),
             );
+          }
         });
   }
 
@@ -48,9 +49,10 @@ class _DireccionScreenState extends State<DireccionScreen> {
     try {
       await context.read<FamiliaRepository>().guardarDireccion(_dir!);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.errorGuardarGestion)));
+      }
       return;
     }
     if (mounted) {
@@ -103,7 +105,7 @@ class _DireccionScreenState extends State<DireccionScreen> {
                                 l10n.provincia,
                                 d.provincia,
                               );
-                              if (mounted && valor != null)
+                              if (mounted && valor != null) {
                                 setState(
                                   () => _dir = DireccionHogar(
                                     provincia: valor,
@@ -111,6 +113,7 @@ class _DireccionScreenState extends State<DireccionScreen> {
                                     distrito: d.distrito,
                                   ),
                                 );
+                              }
                             },
                           ),
                           FilaPerfil(
@@ -123,7 +126,7 @@ class _DireccionScreenState extends State<DireccionScreen> {
                                 l10n.canton,
                                 d.canton,
                               );
-                              if (mounted && valor != null)
+                              if (mounted && valor != null) {
                                 setState(
                                   () => _dir = DireccionHogar(
                                     provincia: d.provincia,
@@ -131,6 +134,7 @@ class _DireccionScreenState extends State<DireccionScreen> {
                                     distrito: d.distrito,
                                   ),
                                 );
+                              }
                             },
                           ),
                           FilaPerfil(
@@ -143,7 +147,7 @@ class _DireccionScreenState extends State<DireccionScreen> {
                                 l10n.distrito,
                                 d.distrito,
                               );
-                              if (mounted && valor != null)
+                              if (mounted && valor != null) {
                                 setState(
                                   () => _dir = DireccionHogar(
                                     provincia: d.provincia,
@@ -151,6 +155,7 @@ class _DireccionScreenState extends State<DireccionScreen> {
                                     distrito: valor,
                                   ),
                                 );
+                              }
                             },
                           ),
                         ],

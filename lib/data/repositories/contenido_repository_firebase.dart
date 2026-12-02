@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 
 import '../models/contenido.dart';
 import '../repositories/contenido_repository.dart';
@@ -8,10 +9,9 @@ import '../services/contenido_service.dart';
 /// Fuente Firestore para eventos, ministerios, boletín, prédicas y oraciones.
 class ContenidoRepositoryFirebase implements ContenidoRepository {
   ContenidoRepositoryFirebase({
-    required ContenidoService contenido,
-    required AuthService auth,
-  }) : _contenido = contenido,
-       _auth = auth;
+    required this._contenido,
+    required this._auth,
+  });
 
   final ContenidoService _contenido;
   final AuthService _auth;
@@ -22,31 +22,26 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
 
   @override
   Future<List<Predica>> predicas() async {
-    final playlists = await _contenido.predicas();
-    final resultado = <Predica>[];
-    for (final playlist in playlists) {
-      final datosPlaylist = playlist.data();
-      for (final capitulo in await _contenido.capitulos(playlist.id)) {
-        final datos = capitulo.data();
-        resultado.add(
-          Predica(
-            id: capitulo.id,
-            serie: _texto(
-              datosPlaylist['serie'] ?? datosPlaylist['tituloPlaylist'],
-            ),
-            titulo: _texto(datos['titulo']),
-            minutos: (_numero(datos['duracionMs']) / 60000).round(),
-            fecha: _fecha(
-              datosPlaylist['fecha'] ?? datosPlaylist['ultimaSincronizacion'],
-            ),
-            imagenUrl: _texto(
-              datos['portadaUrl'] ?? datosPlaylist['portadaPlaylistUrl'],
-            ),
-          ),
-        );
-      }
-    }
-    return resultado;
+    final resultado = await FirebaseFunctions.instance
+        .httpsCallable(
+          'catalogoPredicasSoundCloud',
+          options: HttpsCallableOptions(timeout: const Duration(seconds: 125)),
+        )
+        .call<Map<String, dynamic>>();
+    final predicas = resultado.data['predicas'] as List;
+    return predicas.map((item) {
+      final datos = item as Map;
+      return Predica(
+        id: _texto(datos['id']),
+        serie: _texto(datos['serie']),
+        titulo: _texto(datos['titulo']),
+        minutos: _numero(datos['minutos']).toInt(),
+        fecha: DateTime.tryParse(_texto(datos['fecha'])) ?? DateTime(1970),
+        imagenUrl: _texto(datos['imagenUrl']),
+        autor: _texto(datos['autor']),
+        permalink: _texto(datos['permalink']),
+      );
+    }).toList();
   }
 
   @override
@@ -80,8 +75,9 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
   Future<Publicacion?> publicacion(String id) async {
     final doc = await _contenido.publicacion(id);
     final datos = doc.data();
-    if (!doc.exists || datos == null || datos['estado'] != 'publicada')
+    if (!doc.exists || datos == null || datos['estado'] != 'publicada') {
       return null;
+    }
     return _publicacion(doc);
   }
 
@@ -102,8 +98,9 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
     required bool anonima,
   }) async {
     final uid = _auth.uidActual;
-    if (uid == null)
+    if (uid == null) {
       throw StateError('Inicia sesión para enviar una petición.');
+    }
     final perfil =
         await _contenido.obtenerPerfil(uid) ?? const <String, dynamic>{};
     await _contenido.crearPeticion({
@@ -186,8 +183,8 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
     );
   }
 
-  Peticion _peticion(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = doc.data();
+  Peticion _peticion(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data()!;
     final anonima = data['esAnonima'] == true;
     return Peticion(
       id: doc.id,

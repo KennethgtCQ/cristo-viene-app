@@ -27,12 +27,13 @@ class EditarPerfilScreen extends StatelessWidget {
       final url = await FotoPerfilService.elegir(origen);
       if (context.mounted && url != null) vm.reflejarFotoGuardada(uid, url);
     } catch (_) {
-      if (context.mounted)
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context).errorProcesarImagen),
           ),
         );
+      }
     }
   }
 

@@ -93,8 +93,9 @@ class AuthRepositoryMock implements AuthRepository {
       throw const AuthException(ErrorAuth.demasiadosIntentos);
     }
     otp.intentos++;
-    if (codigo != _codigoDev)
+    if (codigo != _codigoDev) {
       throw const AuthException(ErrorAuth.codigoInvalido);
+    }
     return otp;
   }
 

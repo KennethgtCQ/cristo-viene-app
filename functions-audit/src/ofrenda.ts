@@ -14,7 +14,8 @@ export const prepararSinpe = onCall(async ({auth, data}) => {
   const banco = db.collection("bancosSinpe").doc(idBanco);
   const ofrenda = db.collection("ofrendas").doc(auth.uid + "_" + operacion);
   return db.runTransaction(async tx => {
-    const [i, b, anterior] = await tx.getAll(iniciativa, banco, ofrenda);
+    const [i, b, anterior, perfil] = await tx.getAll(iniciativa, banco, ofrenda, db.collection("usuarios").doc(auth.uid));
+    if (perfil.get("activo") !== true) throw new HttpsError("permission-denied", "Perfil inactivo.");
     const numero = String(b.get("numeroSinpe") ?? "").replace(/[ -]/g, "");
     if (i.get("activo") !== true || b.get("activo") !== true || !/^\d{8}$/.test(numero)) {
       throw new HttpsError("failed-precondition", "El banco o la iniciativa no están disponibles.");

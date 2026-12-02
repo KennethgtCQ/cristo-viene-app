@@ -12,12 +12,10 @@ import 'auth_repository.dart';
 /// Implementación Firebase del contrato de autenticación y perfil.
 class AuthRepositoryFirebase implements AuthRepository {
   AuthRepositoryFirebase({
-    required AuthService auth,
-    required OtpService otp,
-    required UsuarioService usuarios,
-  }) : _auth = auth,
-       _otp = otp,
-       _usuarios = usuarios;
+    required this._auth,
+    required this._otp,
+    required this._usuarios,
+  });
 
   final AuthService _auth;
   final OtpService _otp;
@@ -44,8 +42,9 @@ class AuthRepositoryFirebase implements AuthRepository {
     try {
       final credencial = await _auth.ingresar(correo, contrasena);
       final usuario = credencial.user;
-      if (usuario == null)
+      if (usuario == null) {
         throw const AuthException(ErrorAuth.credencialesInvalidas);
+      }
       final perfil = await _usuarios.obtener(usuario.uid);
       if (perfil == null) {
         await _auth.cerrarSesion();
