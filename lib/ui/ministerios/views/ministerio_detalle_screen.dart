@@ -1,3 +1,4 @@
+import '../../../data/services/solicitud_ministerio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -71,11 +72,7 @@ class MinisterioDetalleScreen extends StatelessWidget {
                           const SizedBox(height: 12),
                         ],
                       const SizedBox(height: 16),
-                      AppButton(
-                        texto: l10n.unirme,
-                        onPressed: () => ScaffoldMessenger.of(context)
-                            .showSnackBar(SnackBar(content: Text(l10n.proximamente))),
-                      ),
+                      _Unirme(id:id),
                     ],
                   ),
                 ),
@@ -108,4 +105,22 @@ class _Dato extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Unirme extends StatefulWidget{
+ const _Unirme({required this.id});final String id;
+ @override State<_Unirme> createState()=>_UnirmeState();
+}
+class _UnirmeState extends State<_Unirme>{
+ late final estado=SolicitudMinisterio.estado(widget.id);
+ bool enviando=false;
+ @override Widget build(BuildContext context)=>StreamBuilder<String?>(stream:estado,builder:(context,s){
+ final l=AppLocalizations.of(context);
+ final texto=switch(s.data){'activo'=>'Ya eres miembro','pendiente'=>'Solicitud pendiente',_=>l.unirme};
+ return AppButton(texto:s.hasError?l.errorCargarGestion:texto,cargando:enviando||s.connectionState==ConnectionState.waiting,onPressed:s.hasError||s.data=='activo'||s.data=='pendiente'?null:()async{
+ setState(()=>enviando=true);
+ try{await SolicitudMinisterio.enviar(widget.id);}catch(_){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(l.errorGuardarGestion)));}
+ finally{if(mounted)setState(()=>enviando=false);}
+ });
+ });
 }

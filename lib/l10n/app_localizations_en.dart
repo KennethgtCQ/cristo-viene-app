@@ -439,7 +439,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cuentaNumero => 'Account';
 
   @override
-  String get cuentaCliente => 'Client account';
+  String get cuentaCliente => 'Customer account';
 
   @override
   String get cuentaIban => 'IBAN account';
@@ -464,4 +464,625 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sinContenido => 'There is no content yet.';
+
+  @override
+  String get miPerfil => 'My profile';
+
+  @override
+  String get misPeticionesOracion => 'My prayer requests';
+
+  @override
+  String get configuracion => 'Settings';
+
+  @override
+  String get ayuda => 'Help';
+
+  @override
+  String get informacionApp => 'App information';
+
+  @override
+  String get otrasOpciones => 'Other options';
+
+  @override
+  String get editarFoto => 'Edit photo';
+
+  @override
+  String get seleccionarGaleria => 'Select from gallery';
+
+  @override
+  String get tomarFoto => 'Take photo';
+
+  @override
+  String get cancelar => 'Cancel';
+
+  @override
+  String get guardar => 'Save';
+
+  @override
+  String get guardarCambios => 'Save changes';
+
+  @override
+  String get cambiarNombreVisible => 'Change name';
+
+  @override
+  String get cambiarCorreo => 'Change email';
+
+  @override
+  String get cambiarTelefono => 'Change phone number';
+
+  @override
+  String get cambiarFechaNacimiento => 'Change date of birth';
+
+  @override
+  String get seleccionarGenero => 'Select gender';
+
+  @override
+  String get nombreVisible => 'Display name';
+
+  @override
+  String get correoElectronicoLabel => 'Email';
+
+  @override
+  String get telefonoLabel => 'Phone';
+
+  @override
+  String get fechaNacimientoLabel => 'Date of birth';
+
+  @override
+  String get generoLabel => 'Gender';
+
+  @override
+  String get nombreSePuedeCambiar => 'The name can only be changed 2 times';
+
+  @override
+  String get cerrarSesionTitulo => 'Are you sure you want to sign out?';
+
+  @override
+  String get cerrarSesionDesc =>
+      'Your session will be closed on this device. You can sign in again whenever you want.';
+
+  @override
+  String get aceptar => 'Accept';
+
+  @override
+  String get informacion => 'Information';
+
+  @override
+  String get politicasPrivacidad => 'Privacy policy';
+
+  @override
+  String get terminosCondiciones => 'Terms and conditions';
+
+  @override
+  String get cambioGuardado => 'Change saved successfully.';
+
+  @override
+  String get sinFotoUrl => 'No profile photo';
+
+  @override
+  String get editarPerfil => 'Edit profile';
+
+  @override
+  String get notificaciones => 'Notifications';
+
+  @override
+  String get seguridad => 'Security';
+
+  @override
+  String get idioma => 'Language';
+
+  @override
+  String get apariencia => 'Appearance';
+
+  @override
+  String get informacionFamiliar => 'Family Information';
+
+  @override
+  String get notifGenerales => 'General notifications';
+
+  @override
+  String get notifGeneralesDesc => 'Reminders, announcements and church news.';
+
+  @override
+  String get notifEventos => 'Events and activities';
+
+  @override
+  String get notifEventosDesc => 'Meetings, ministries and special events.';
+
+  @override
+  String get notifNoticias => 'News and content';
+
+  @override
+  String get notifNoticiasDesc => 'Articles, verse of the day and posts.';
+
+  @override
+  String get eligeNotificaciones =>
+      'Choose which notifications you want to receive and how.';
+
+  @override
+  String get administraSeguridad => 'Manage your account security.';
+
+  @override
+  String get cambiarContrasenaLabel => 'Password';
+
+  @override
+  String get dosPasosLabel => 'Two-step authentication';
+
+  @override
+  String get dosPasosDesc => 'Add an extra layer of security';
+
+  @override
+  String get sesionesActivas => 'Active sessions';
+
+  @override
+  String get sesionesActivasDesc => 'Review the devices where you signed in.';
+
+  @override
+  String get seleccionaIdioma => 'Select the app language.';
+
+  @override
+  String get espanol => 'Spanish';
+
+  @override
+  String get ingles => 'English';
+
+  @override
+  String get personalizaApariencia => 'Customize the app appearance.';
+
+  @override
+  String get tema => 'Theme';
+
+  @override
+  String get claro => 'Light';
+
+  @override
+  String get oscuro => 'Dark';
+
+  @override
+  String get sistema => 'System';
+
+  @override
+  String get coloresAcento => 'Accent colors';
+
+  @override
+  String get coloresAcentoDesc => 'Choose the main color for active elements';
+
+  @override
+  String get tamanoTexto => 'Text size';
+
+  @override
+  String get tamanoTextoDesc => 'Adjust the text size in the app';
+
+  @override
+  String get pequeno => 'Small';
+
+  @override
+  String get normal => 'Normal';
+
+  @override
+  String get grande => 'Large';
+
+  @override
+  String get gestionaFamilia => 'Manage your family information';
+
+  @override
+  String get miembrosFamilia => 'Family members';
+
+  @override
+  String get miembrosFamiliaDesc => 'View, add and edit member information';
+
+  @override
+  String get direccion => 'Address';
+
+  @override
+  String get direccionDesc => 'Your home address';
+
+  @override
+  String get contactoEmergencia => 'Emergency contact';
+
+  @override
+  String get contactoEmergenciaDesc =>
+      'Contact information in case of emergency';
+
+  @override
+  String get provincia => 'Province';
+
+  @override
+  String get canton => 'Canton';
+
+  @override
+  String get distrito => 'District';
+
+  @override
+  String get nombre2 => 'Name';
+
+  @override
+  String get relacion => 'Relationship';
+
+  @override
+  String get agregarMiembro => 'Add member';
+
+  @override
+  String get padreLabel => 'Head of household';
+
+  @override
+  String get hijoLabel => 'Son/Daughter';
+
+  @override
+  String get cartago => 'Cartago';
+
+  @override
+  String get paraiso => 'Paraíso';
+
+  @override
+  String get panelLider => 'Leader dashboard';
+
+  @override
+  String get tusMinisterios => 'Your ministries';
+
+  @override
+  String get sinMinisteriosAsignados => 'You have no ministries assigned.';
+
+  @override
+  String get verPanelMinisterio => 'Manage ministry';
+
+  @override
+  String get miembrosActivos => 'Active members';
+
+  @override
+  String get reunionesRegistradas => 'Meetings';
+
+  @override
+  String get solicitudesPendientes => 'Pending requests';
+
+  @override
+  String get aprobar => 'Approve';
+
+  @override
+  String get rechazar => 'Reject';
+
+  @override
+  String get nuevoMiembroMinisterio => 'Add member';
+
+  @override
+  String get tipoMiembro => 'Member type';
+
+  @override
+  String get adulto => 'Adult';
+
+  @override
+  String get menor => 'Minor';
+
+  @override
+  String get asistenciaMinisterio => 'Attendance';
+
+  @override
+  String get nuevaReunion => 'New meeting';
+
+  @override
+  String get tituloReunion => 'Meeting name';
+
+  @override
+  String get sinReuniones => 'No meetings have been recorded yet.';
+
+  @override
+  String get presentes => 'Present';
+
+  @override
+  String get ausentes => 'Absent';
+
+  @override
+  String get justificacion => 'Reason for absence (optional)';
+
+  @override
+  String get guardarAsistencia => 'Save attendance';
+
+  @override
+  String get asistenciaGuardada => 'Attendance saved successfully.';
+
+  @override
+  String get eventosMinisterio => 'Ministry events';
+
+  @override
+  String get nuevoEventoMinisterio => 'Create event';
+
+  @override
+  String get sinEventosMinisterio =>
+      'There are no events for this ministry yet.';
+
+  @override
+  String get fechaEvento => 'Event date';
+
+  @override
+  String get horaInicio => 'Start time';
+
+  @override
+  String get horaFin => 'End time';
+
+  @override
+  String get cancelarEvento => 'Cancel event';
+
+  @override
+  String get eventoCancelado => 'The event was canceled.';
+
+  @override
+  String get eventoCreado => 'Event created.';
+
+  @override
+  String get miembroAgregado => 'Member added.';
+
+  @override
+  String get miembros => 'Members';
+
+  @override
+  String get titulo => 'Title';
+
+  @override
+  String get descripcion => 'Description';
+
+  @override
+  String get lugar => 'Location';
+
+  @override
+  String get ministerioActivo => 'Active ministry';
+
+  @override
+  String get ministerioInactivo => 'Inactive ministry';
+
+  @override
+  String get solicitudAprobada => 'The request was approved.';
+
+  @override
+  String get miembroRemovido => 'The member was removed.';
+
+  @override
+  String get errorCargarGestion =>
+      'Could not load the data. Check your connection and permissions.';
+
+  @override
+  String get errorGuardarGestion => 'Could not save the change. Try again.';
+
+  @override
+  String get confirmarAccion => 'Do you want to continue with this action?';
+
+  @override
+  String get perfilSinMinisterio =>
+      'Your leader account does not have an assigned ministry yet.';
+
+  @override
+  String get panelEditor => 'Editor dashboard';
+
+  @override
+  String get misPublicaciones => 'My posts';
+
+  @override
+  String get crearPublicacion => 'Create post';
+
+  @override
+  String get todosEstados => 'All';
+
+  @override
+  String get estadoBorrador => 'Draft';
+
+  @override
+  String get estadoEnRevision => 'In review';
+
+  @override
+  String get estadoPublicada => 'Published';
+
+  @override
+  String get editarBorrador => 'Edit draft';
+
+  @override
+  String get solicitarCambio => 'Request a change';
+
+  @override
+  String get cancelarRevision => 'Cancel review';
+
+  @override
+  String get enviarRevision => 'Send for review';
+
+  @override
+  String get guardarBorrador => 'Save draft';
+
+  @override
+  String get sinPublicacionesEditor => 'You do not have any posts yet.';
+
+  @override
+  String get motivoRechazo => 'Reason for rejection';
+
+  @override
+  String get imagenPortadaUrl => 'Cover image URL (optional)';
+
+  @override
+  String get categoriaBoletin => 'Category';
+
+  @override
+  String get categoriaGeneral => 'General';
+
+  @override
+  String get cambioEnRevision => 'The change request was sent for review.';
+
+  @override
+  String get publicacionGuardada => 'Draft saved.';
+
+  @override
+  String get publicacionEnviada => 'The post was sent for review.';
+
+  @override
+  String get revisionCancelada => 'Review canceled and returned to draft.';
+
+  @override
+  String get errorEditor =>
+      'The operation could not be completed. Check your connection and permissions.';
+
+  @override
+  String get lecturaEditor =>
+      'Posts in review cannot be edited. You can cancel review to return to draft.';
+
+  @override
+  String get detallesPublicacion => 'Post content';
+
+  @override
+  String get elegirPortada => 'Choose cover image';
+
+  @override
+  String get imagenDemasiadoGrande =>
+      'The image could not be compressed below 500 KB.';
+
+  @override
+  String get errorProcesarImagen =>
+      'The selected image could not be processed.';
+
+  @override
+  String get adminResumen => 'Overview';
+
+  @override
+  String get adminUsuarios => 'Users';
+
+  @override
+  String get adminMinisterios => 'Ministries';
+
+  @override
+  String get adminBoletin => 'Bulletin';
+
+  @override
+  String get adminEventos => 'Events';
+
+  @override
+  String get adminFinanzas => 'Offerings and accounts';
+
+  @override
+  String get adminCategorias => 'Categories';
+
+  @override
+  String get adminAuditoria => 'Audit log';
+
+  @override
+  String get adminLegal => 'Legal';
+
+  @override
+  String get rolUsuario => 'User';
+
+  @override
+  String get rolLider => 'Leader';
+
+  @override
+  String get rolEditor => 'Editor';
+
+  @override
+  String get rolAdmin => 'Administrator';
+
+  @override
+  String get activo => 'Active';
+
+  @override
+  String get desactivado => 'Inactive';
+
+  @override
+  String get crearMinisterio => 'Create ministry';
+
+  @override
+  String get editarMinisterio => 'Edit ministry';
+
+  @override
+  String get asignarLider => 'Assign leader';
+
+  @override
+  String get sinLider => 'No leader assigned';
+
+  @override
+  String get desactivar => 'Deactivate';
+
+  @override
+  String get desactivarMinisterio => 'Deactivate ministry';
+
+  @override
+  String get crearEvento => 'Create event';
+
+  @override
+  String get editarEvento => 'Edit event';
+
+  @override
+  String get iniciativas => 'Initiatives';
+
+  @override
+  String get bancos => 'SINPE banks';
+
+  @override
+  String get ofrendas => 'Received offerings';
+
+  @override
+  String get crearIniciativa => 'Create initiative';
+
+  @override
+  String get editarIniciativa => 'Edit initiative';
+
+  @override
+  String get crearBanco => 'Add bank';
+
+  @override
+  String get editarBanco => 'Edit bank';
+
+  @override
+  String get crearCategoria => 'Add category';
+
+  @override
+  String get editarCategoria => 'Edit category';
+
+  @override
+  String get numeroCuenta => 'Account number';
+
+  @override
+  String get nombreCorto => 'Short name';
+
+  @override
+  String get numeroSinpe => 'SINPE number';
+
+  @override
+  String get iban => 'IBAN';
+
+  @override
+  String get moneda => 'Currency (CRC/USD)';
+
+  @override
+  String get tipoCategoria => 'Category type';
+
+  @override
+  String get boletinEnRevision => 'Posts awaiting review';
+
+  @override
+  String get publicacionesPublicadas => 'Published posts';
+
+  @override
+  String get aprobarPublicacion => 'Approve and publish';
+
+  @override
+  String get rechazarPublicacion => 'Reject';
+
+  @override
+  String get archivarPublicacion => 'Archive post';
+
+  @override
+  String get totalUsuarios => 'Users loaded (max. 100)';
+
+  @override
+  String get eventosActivos => 'Active events';
+
+  @override
+  String get sinDatosAdmin => 'There are no records to show.';
+
+  @override
+  String get confirmarDesactivar => 'Do you want to deactivate this record?';
+
+  @override
+  String get sinLogsAdmin => 'There are no audit records yet.';
+
+  @override
+  String get legalHostingPendiente =>
+      'Legal text is served from Firebase Hosting. The editor and publishing flow will be connected when Hosting is configured.';
+
+  @override
+  String get crearUsuarioEnAuth =>
+      'User accounts are created through the verified registration flow. Create manual accounts from Firebase Authentication.';
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -10,7 +11,6 @@ import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_imagen.dart';
 import '../../../data/models/contenido.dart';
 import '../../../data/repositories/contenido_repository.dart';
-import '../../../l10n/app_localizations.dart';
 
 class PublicacionDetalleScreen extends StatelessWidget {
   const PublicacionDetalleScreen({super.key, required this.id});
@@ -32,7 +32,12 @@ class PublicacionDetalleScreen extends StatelessWidget {
             if (p == null) {
               return Column(
                 children: [
-                  AppEncabezado(titulo: '', onAtras: () => context.canPop() ? context.pop() : context.go('/inicio')),
+                  AppEncabezado(
+                    titulo: '',
+                    onAtras: () => context.canPop()
+                        ? context.pop()
+                        : context.go('/inicio'),
+                  ),
                   const Expanded(child: SizedBox()),
                 ],
               );
@@ -41,23 +46,42 @@ class PublicacionDetalleScreen extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppEncabezado(titulo: '', onAtras: () => context.canPop() ? context.pop() : context.go('/inicio')),
+                AppEncabezado(
+                  titulo: '',
+                  onAtras: () =>
+                      context.canPop() ? context.pop() : context.go('/inicio'),
+                ),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 0, AppSizes.paddingPantalla, 32),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSizes.paddingPantalla,
+                      0,
+                      AppSizes.paddingPantalla,
+                      32,
+                    ),
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(AppSizes.radio),
-                        child: SizedBox(height: 220, width: double.infinity, child: AppImagen(url: p.imagenUrl)),
+                        child: SizedBox(
+                          height: 220,
+                          width: double.infinity,
+                          child: AppImagen(url: p.imagenUrl),
+                        ),
                       ),
                       const SizedBox(height: 18),
                       Text(p.autor, style: t.lugar),
                       const SizedBox(height: 12),
-                      Text(p.categoria, style: t.lugar.copyWith(letterSpacing: 2)),
+                      Text(
+                        p.categoria,
+                        style: t.lugar.copyWith(letterSpacing: 2),
+                      ),
                       const SizedBox(height: 6),
                       Text(p.titulo, style: t.subtitulo),
                       const SizedBox(height: 4),
-                      Text(DateFormat.yMMMd(locale).format(p.fecha), style: t.hora),
+                      Text(
+                        DateFormat.yMMMd(locale).format(p.fecha),
+                        style: t.hora,
+                      ),
                       const SizedBox(height: 16),
                       Divider(color: t.divisor, height: 1),
                       const SizedBox(height: 16),
@@ -73,7 +97,11 @@ class PublicacionDetalleScreen extends StatelessWidget {
                           const SizedBox(width: 6),
                           Text('${p.meGustas}', style: t.cardTitulo),
                           const SizedBox(width: 20),
-                          AppIcon(AppIcons.comentario, size: 20, color: t.principal),
+                          AppIcon(
+                            AppIcons.comentario,
+                            size: 20,
+                            color: t.principal,
+                          ),
                           const SizedBox(width: 6),
                           Text('${p.comentarios}', style: t.cardTitulo),
                         ],

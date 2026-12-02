@@ -14,6 +14,9 @@ import '../data/repositories/contenido_repository_mock.dart';
 import '../data/repositories/contenido_repository_firebase.dart';
 import '../data/repositories/legal_repository.dart';
 import '../data/repositories/legal_repository_hosting.dart';
+import '../data/repositories/familia_repository.dart';
+import '../data/repositories/familia_repository_mock.dart';
+import '../data/repositories/familia_repository_firebase.dart';
 import '../data/repositories/preferencias_repository.dart';
 import '../data/services/preferencias_service.dart';
 import '../data/services/auth_service.dart';
@@ -38,6 +41,13 @@ ContenidoRepository _crearContenidoRepository() {
   if (kDebugMode) return ContenidoRepositoryMock();
   throw UnimplementedError(
     'Conectar ContenidoRepositoryImpl (Firestore) antes de compilar release.',
+  );
+}
+
+FamiliaRepository _crearFamiliaRepository() {
+  if (kDebugMode) return FamiliaRepositoryMock();
+  throw UnimplementedError(
+    'Conectar FamiliaRepositoryImpl (Firestore) antes de compilar release.',
   );
 }
 
@@ -71,6 +81,7 @@ List<SingleChildWidget> dependencias(
           )
         : _crearContenidoRepository(),
   ),
+  Provider<FamiliaRepository>(create: (_) => Firebase.apps.isNotEmpty ? FamiliaRepositoryFirebase():_crearFamiliaRepository()),
 
   // ViewModels
   ChangeNotifierProvider(

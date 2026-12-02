@@ -94,3 +94,6 @@ export const auditarBancosSinpe = onDocumentWritten("bancosSinpe/{documentId}", 
 export const auditarIniciativas = onDocumentWritten("iniciativas/{documentId}", registrarCambio("iniciativas"));
 export const auditarMinisterios = onDocumentWritten("ministerios/{documentId}", registrarCambio("ministerios"));
 export const auditarRoles = onDocumentWritten("roles/{documentId}", registrarCambio("roles"));
+export { solicitarUnionMinisterio } from "./ministerio";
+export { gestionarFamilia } from "./familia";
+export { prepararSinpe } from "./ofrenda";

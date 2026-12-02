@@ -22,12 +22,14 @@ class MinisteriosScreen extends StatefulWidget {
 
 class _MinisteriosScreenState extends State<MinisteriosScreen> {
   static const _categorias = ['discipulado', 'nuevas'];
+  String consulta='';
+  late final Future<List<Ministerio>> datos=context.read<ContenidoRepository>().ministerios();
   int _pestana = 0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final repo = context.read<ContenidoRepository>();
+
     final etiquetas = [l10n.categoriaDiscipulado, l10n.categoriaNuevasGeneraciones];
 
     return SafeArea(
@@ -41,7 +43,7 @@ class _MinisteriosScreenState extends State<MinisteriosScreen> {
           const SizedBox(height: 20),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSizes.paddingPantalla),
-            child: AppTextField(hint: l10n.buscar, icono: AppIcons.buscar),
+            child: AppTextField(hint: l10n.buscar, icono: AppIcons.buscar,onChanged:(v)=>setState(()=>consulta=v.trim().toLowerCase())),
           ),
           const SizedBox(height: 16),
           AppTabs(
@@ -52,10 +54,10 @@ class _MinisteriosScreenState extends State<MinisteriosScreen> {
           const SizedBox(height: 16),
           Expanded(
             child: FutureBuilder<List<Ministerio>>(
-              future: repo.ministerios(),
+              future: datos,
               builder: (context, snap) {
                 final lista = (snap.data ?? const <Ministerio>[])
-                    .where((m) => m.categoriaId == _categorias[_pestana])
+                    .where((m) => (m.categoriaId == _categorias[_pestana] || (_pestana==0 && !_categorias.contains(m.categoriaId))) && m.nombre.toLowerCase().contains(consulta))
                     .toList();
                 if (lista.isEmpty) return Center(child: Text(l10n.sinContenido));
                 return GridView.builder(
