@@ -65,6 +65,12 @@ function registrarCambio(coleccion: ColeccionAuditable) {
       JSON.stringify(datosAnteriores?.[campo] ?? null)
         !== JSON.stringify(datosNuevos?.[campo] ?? null),
     );
+    if (anterior && nuevo && (coleccion === "boletin" || coleccion === "peticionesOracion")) {
+      const contadores = ["contadorLikes", "contadorOraciones", "contadorComentarios"];
+      const claves = new Set([...Object.keys(anterior), ...Object.keys(nuevo)]);
+      if ([...claves].every(key => contadores.includes(key) ||
+        JSON.stringify(anterior[key]) === JSON.stringify(nuevo[key]))) return;
+    }
     const actor = nuevo?.idUsuarioActualizacion ?? nuevo?.idAutor ?? nuevo?.idUsuario
       ?? anterior?.idUsuarioActualizacion ?? anterior?.idAutor ?? anterior?.idUsuario
       ?? (coleccion === "usuarios" ? String(event.params.documentId) : null);
@@ -98,3 +104,4 @@ export { solicitarUnionMinisterio } from "./ministerio";
 export { gestionarFamilia } from "./familia";
 export { prepararSinpe } from "./ofrenda";
 export { catalogoPredicasSoundCloud } from "./soundcloud";
+export * from "./contenido";

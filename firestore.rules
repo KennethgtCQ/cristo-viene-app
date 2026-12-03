@@ -65,9 +65,7 @@ service cloud.firestore {
       }
       match /notificaciones/{idNotificacion} {
         allow read: if propietario(uid);
-        allow update: if propietario(uid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leida']);
-        allow create, delete: if false;
+        allow write: if false;
       }
       match /invitaciones/{idInvitacion} {
         allow read: if propietario(uid);
@@ -232,14 +230,14 @@ service cloud.firestore {
           ));
       allow delete: if administrador();
       match /comentarios/{idComentario} {
-        allow read: if true;
-        allow create: if autenticado() && request.resource.data.idAutor == request.auth.uid;
+        allow read: if get(/databases/$(database)/documents/boletin/$(idBoletin)).data.estado == 'publicada' || administrador();
+        allow create: if get(/databases/$(database)/documents/boletin/$(idBoletin)).data.estado == 'publicada' && autenticado() && request.resource.data.idAutor == request.auth.uid;
         allow update, delete: if administrador()
           || (autenticado() && resource.data.idAutor == request.auth.uid);
       }
       match /likes/{uid} {
-        allow read: if true;
-        allow create, delete: if propietario(uid);
+        allow read: if get(/databases/$(database)/documents/boletin/$(idBoletin)).data.estado == 'publicada' || administrador();
+        allow create, delete: if propietario(uid) && get(/databases/$(database)/documents/boletin/$(idBoletin)).data.estado == 'publicada';
       }
     }
 

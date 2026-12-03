@@ -10,6 +10,21 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get meGustaContenido => 'Me gusta';
+
+  @override
+  String get orarContenido => 'Orar';
+
+  @override
+  String get comentariosContenido => 'Comentarios';
+
+  @override
+  String get sinComentariosContenido => 'Todavía no hay comentarios.';
+
+  @override
+  String get escribeComentario => 'Escribe un comentario';
+
+  @override
   String get navInicio => 'Inicio';
 
   @override

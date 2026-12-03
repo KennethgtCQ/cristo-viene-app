@@ -13,5 +13,12 @@ abstract class ContenidoRepository {
   Future<List<Peticion>> peticiones();
   Future<List<Peticion>> misPeticiones();
   Future<void> crearPeticion({required String texto, required bool anonima});
+  Future<void> leerAviso(String id);
+  Future<Map<String, bool>> preferenciasAvisos();
+  Future<void> guardarPreferenciaAviso(String clave, bool valor);
+  Future<bool> reaccion(String coleccion, String id);
+  Future<void> reaccionar(String coleccion, String id, bool activar);
+  Future<List<String>> comentarios(String coleccion, String id);
+  Future<void> comentar(String coleccion, String id, String texto);
   Future<List<Notificacion>> notificaciones();
 }

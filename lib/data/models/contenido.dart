@@ -128,6 +128,7 @@ class Peticion {
 class Notificacion {
   const Notificacion({
     required this.id,
+    this.leida = false,
     required this.tipo,
     required this.titulo,
     required this.subtitulo,
@@ -136,6 +137,7 @@ class Notificacion {
   });
 
   final String id;
+  final bool leida;
   final TipoNotificacion tipo;
   final String titulo;
   final String subtitulo;

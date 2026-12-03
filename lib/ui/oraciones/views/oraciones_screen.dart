@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/placeholders.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_encabezado.dart';
-import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/interacciones_contenido.dart';
 import '../../../core/widgets/app_imagen.dart';
 import '../../../data/models/contenido.dart';
 import '../../../data/repositories/contenido_repository.dart';
@@ -133,17 +132,7 @@ class _TarjetaPeticion extends StatelessWidget {
           const SizedBox(height: 12),
           Divider(color: t.divisor, height: 1),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              AppIcon(AppIcons.manos, size: 18, color: t.principal),
-              const SizedBox(width: 6),
-              Text('${peticion.oraciones}', style: t.cardDetalle),
-              const SizedBox(width: 18),
-              AppIcon(AppIcons.comentario, size: 18, color: t.principal),
-              const SizedBox(width: 6),
-              Text('${peticion.comentarios}', style: t.cardDetalle),
-            ],
-          ),
+          InteraccionesContenido(key:ValueKey(peticion.id),coleccion:'peticionesOracion',id:peticion.id,reacciones:peticion.oraciones,comentarios:peticion.comentarios),
         ],
       ),
     );

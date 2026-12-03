@@ -145,6 +145,85 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
     });
   }
 
+  String get _uid => _auth.uidActual ?? (throw StateError('Inicia sesión.'));
+  DocumentReference<Map<String, dynamic>> get _preferencias => FirebaseFirestore
+      .instance
+      .collection('usuarios')
+      .doc(_uid)
+      .collection('preferencias')
+      .doc('config');
+
+  @override
+  Future<void> leerAviso(String id) async {
+    await FirebaseFunctions.instance.httpsCallable('leerNotificacion').call({
+      'id': id,
+    });
+  }
+
+  @override
+  Future<Map<String, bool>> preferenciasAvisos() async {
+    final valor = (await _preferencias.get()).data()?['notificaciones'];
+    return valor is Map ? Map<String, bool>.from(valor) : {};
+  }
+
+  @override
+  Future<void> guardarPreferenciaAviso(String clave, bool valor) =>
+      _preferencias.set({
+        'notificaciones': {clave: valor},
+      }, SetOptions(merge: true));
+
+  CollectionReference<Map<String, dynamic>> _hijos(
+    String coleccion,
+    String id,
+    String tipo,
+  ) =>
+      FirebaseFirestore.instance.collection(coleccion).doc(id).collection(tipo);
+  DocumentReference<Map<String, dynamic>> _reaccion(
+    String coleccion,
+    String id,
+  ) => _hijos(
+    coleccion,
+    id,
+    coleccion == 'boletin' ? 'likes' : 'oraciones',
+  ).doc(_uid);
+  @override
+  Future<bool> reaccion(String coleccion, String id) async =>
+      (await _reaccion(coleccion, id).get()).exists;
+  @override
+  Future<void> reaccionar(String coleccion, String id, bool activar) async {
+    final ref = _reaccion(coleccion, id);
+    await FirebaseFirestore.instance.runTransaction((tx) async {
+      if ((await tx.get(ref)).exists == activar) return;
+      if (activar) {
+        tx.set(ref, {if (coleccion != 'boletin') 'fechaCreacion': FieldValue.serverTimestamp()});
+      } else {
+        tx.delete(ref);
+      }
+    });
+  }
+
+  @override
+  Future<List<String>> comentarios(String coleccion, String id) async =>
+      (await _hijos(
+            coleccion,
+            id,
+            'comentarios',
+          ).orderBy('fechaCreacion', descending: true).limit(30).get()).docs
+          .map((d) => _texto(d.data()['texto']))
+          .toList();
+  @override
+  Future<void> comentar(String coleccion, String id, String texto) async {
+    final uid = _uid;
+    final perfil = await _contenido.obtenerPerfil(uid);
+    await _hijos(coleccion, id, 'comentarios').add({
+      'idAutor': uid,
+      'autorNombre': [_texto(perfil?['nombre']), _texto(perfil?['primerApellido'])].join(' ').trim(),
+      'autorFotoUrl': _texto(perfil?['fotoUrl']),
+      'texto': texto.trim(),
+      'fechaCreacion': FieldValue.serverTimestamp(),
+    });
+  }
+
   @override
   Future<List<Notificacion>> notificaciones() async {
     final uid = _auth.uidActual;
@@ -227,15 +306,19 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
     final data = doc.data();
     final tipo = switch (_texto(data['tipo'])) {
       'evento' => TipoNotificacion.evento,
-      'anuncio' || 'boletin' => TipoNotificacion.anuncio,
+      'anuncio' ||
+      'boletin' ||
+      'boletinAprobado' ||
+      'boletinRechazado' => TipoNotificacion.anuncio,
       'recordatorio' => TipoNotificacion.recordatorio,
-      'ministerio' => TipoNotificacion.ministerio,
+      'ministerio' || 'ministerios' => TipoNotificacion.ministerio,
       _ => TipoNotificacion.peticion,
     };
     final meta = data['meta'];
     return Notificacion(
       id: doc.id,
       tipo: tipo,
+      leida: data['leida'] == true,
       titulo: _texto(data['titulo']),
       subtitulo: _texto(data['subtitulo'] ?? data['grupo']),
       detalle: _texto(
