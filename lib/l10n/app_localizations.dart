@@ -98,6 +98,36 @@ abstract class AppLocalizations {
     Locale('es'),
   ];
 
+  /// No description provided for @meGustaContenido.
+  ///
+  /// In es, this message translates to:
+  /// **'Me gusta'**
+  String get meGustaContenido;
+
+  /// No description provided for @orarContenido.
+  ///
+  /// In es, this message translates to:
+  /// **'Orar'**
+  String get orarContenido;
+
+  /// No description provided for @comentariosContenido.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentarios'**
+  String get comentariosContenido;
+
+  /// No description provided for @sinComentariosContenido.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay comentarios.'**
+  String get sinComentariosContenido;
+
+  /// No description provided for @escribeComentario.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un comentario'**
+  String get escribeComentario;
+
   /// No description provided for @navInicio.
   ///
   /// In es, this message translates to:

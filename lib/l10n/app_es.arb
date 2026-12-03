@@ -1,4 +1,9 @@
 {
+  "meGustaContenido": "Me gusta",
+  "orarContenido": "Orar",
+  "comentariosContenido": "Comentarios",
+  "sinComentariosContenido": "Todavía no hay comentarios.",
+  "escribeComentario": "Escribe un comentario",
   "@@locale": "es",
   "navInicio": "Inicio",
   "navEventos": "Eventos",
