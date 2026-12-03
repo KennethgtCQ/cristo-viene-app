@@ -14,7 +14,7 @@ class FilaToggle extends StatelessWidget {
   final String titulo;
   final String descripcion;
   final bool valor;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {

@@ -167,6 +167,26 @@ class ContenidoRepositoryMock implements ContenidoRepository {
     _misPeticiones.insert(0, nueva);
   }
 
+  final _prefsAvisos = <String,bool>{};
+  final _reacciones = <String>{};
+  final _comentarios = <String,List<String>>{};
+  final _leidos = <String>{};
   @override
-  Future<List<Notificacion>> notificaciones() async => _notificaciones;
+  Future<void> leerAviso(String id) async { _leidos.add(id); }
+  @override
+  Future<Map<String,bool>> preferenciasAvisos() async => Map.of(_prefsAvisos);
+  @override
+  Future<void> guardarPreferenciaAviso(String clave,bool valor) async { _prefsAvisos[clave]=valor; }
+  @override
+  Future<bool> reaccion(String coleccion,String id) async => _reacciones.contains('$coleccion/$id');
+  @override
+  Future<void> reaccionar(String coleccion,String id,bool activar) async {
+    if (activar) {_reacciones.add('$coleccion/$id');} else {_reacciones.remove('$coleccion/$id');}
+  }
+  @override
+  Future<List<String>> comentarios(String coleccion,String id) async => List.of(_comentarios['$coleccion/$id'] ?? []);
+  @override
+  Future<void> comentar(String coleccion,String id,String texto) async {(_comentarios['$coleccion/$id'] ??= []).insert(0,texto);}
+  @override
+  Future<List<Notificacion>> notificaciones() async => [for(final n in _notificaciones) Notificacion(id:n.id,tipo:n.tipo,titulo:n.titulo,subtitulo:n.subtitulo,detalle:n.detalle,fecha:n.fecha,leida:_leidos.contains(n.id))];
 }

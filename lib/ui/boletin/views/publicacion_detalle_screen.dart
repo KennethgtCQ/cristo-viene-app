@@ -3,11 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_encabezado.dart';
-import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/interacciones_contenido.dart';
 import '../../../core/widgets/app_imagen.dart';
 import '../../../data/models/contenido.dart';
 import '../../../data/repositories/contenido_repository.dart';
@@ -91,21 +90,7 @@ class PublicacionDetalleScreen extends StatelessWidget {
                       ],
                       Divider(color: t.divisor, height: 1),
                       const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          AppIcon(AppIcons.corazon, size: 20, color: t.acento),
-                          const SizedBox(width: 6),
-                          Text('${p.meGustas}', style: t.cardTitulo),
-                          const SizedBox(width: 20),
-                          AppIcon(
-                            AppIcons.comentario,
-                            size: 20,
-                            color: t.principal,
-                          ),
-                          const SizedBox(width: 6),
-                          Text('${p.comentarios}', style: t.cardTitulo),
-                        ],
-                      ),
+                      InteraccionesContenido(key:ValueKey(p.id),coleccion:'boletin',id:p.id,reacciones:p.meGustas,comentarios:p.comentarios),
                     ],
                   ),
                 ),
