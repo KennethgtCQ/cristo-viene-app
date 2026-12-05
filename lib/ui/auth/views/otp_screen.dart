@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+
+import '../widgets/formulario_auth.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import '../../../core/constants/app_sizes.dart';
+
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_encabezado.dart';
 import '../../../l10n/app_localizations.dart';
 import '../view_models/auth_view_model.dart';
 import '../widgets/campo_otp.dart';
@@ -87,44 +89,44 @@ class _OtpScreenState extends State<OtpScreen> {
       },
       child: Scaffold(
         body: SafeArea(
-          child: Stack(
-            children: [
-              SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(AppSizes.paddingAuth, 43, AppSizes.paddingAuth, 24),
-                child: Column(
-                  children: [
-                    EncabezadoAuth(
-                      titulo: l10n.codigoVerificacion,
-                      descripcion: l10n.codigoVerificacionDesc,
-                    ),
-                    const SizedBox(height: 51),
-                    CampoOtp(
-                      controller: _codigo,
-                      longitud: _longitud,
-                      onCompleto: (_) => _validar(),
-                    ),
-                    if (mensaje != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Text(mensaje, style: t.errorTexto, textAlign: TextAlign.center),
-                      ),
-                    const SizedBox(height: 41),
-                    AppButton(
-                      texto: l10n.validar,
-                      cargando: auth.cargando,
-                      onPressed: _validar,
-                    ),
-                    const SizedBox(height: 14),
-                    FraseConEnlace(
-                      pregunta: l10n.noRecibisteCodigo,
-                      enlace: l10n.reenviar,
-                      onTap: auth.cargando ? () {} : _reenviar,
-                    ),
-                  ],
+          child: FormularioAuth(
+            onAtras: _atras,
+
+            child: Column(
+              children: [
+                EncabezadoAuth(
+                  titulo: l10n.codigoVerificacion,
+                  descripcion: l10n.codigoVerificacionDesc,
                 ),
-              ),
-              Positioned(top: 0, left: 12, child: AppBotonAtras(onPressed: _atras)),
-            ],
+                const SizedBox(height: 51),
+                CampoOtp(
+                  controller: _codigo,
+                  longitud: _longitud,
+                  onCompleto: (_) => _validar(),
+                ),
+                if (mensaje != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      mensaje,
+                      style: t.errorTexto,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                const SizedBox(height: 41),
+                AppButton(
+                  texto: l10n.validar,
+                  cargando: auth.cargando,
+                  onPressed: _validar,
+                ),
+                const SizedBox(height: 14),
+                FraseConEnlace(
+                  pregunta: l10n.noRecibisteCodigo,
+                  enlace: l10n.reenviar,
+                  onTap: auth.cargando ? () {} : _reenviar,
+                ),
+              ],
+            ),
           ),
         ),
       ),

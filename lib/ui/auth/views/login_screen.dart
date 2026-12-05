@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../widgets/formulario_auth.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_icons.dart';
-import '../../../core/constants/app_sizes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/validadores.dart';
 import '../../../core/widgets/app_button.dart';
@@ -55,8 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(AppSizes.paddingAuth, 43, AppSizes.paddingAuth, 24),
+        child: FormularioAuth(
           child: Form(
             key: _formKey,
             child: AutofillGroup(
@@ -79,7 +81,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.email],
-                    validator: (v) => esCorreoValido(v ?? '') ? null : l10n.errCorreoInvalido,
+                    validator: (v) =>
+                        esCorreoValido(v ?? '') ? null : l10n.errCorreoInvalido,
                   ),
                   const SizedBox(height: 26),
                   AppTextField(
@@ -90,14 +93,19 @@ class _LoginScreenState extends State<LoginScreen> {
                     textInputAction: TextInputAction.done,
                     autofillHints: const [AutofillHints.password],
                     onSubmitted: (_) => _ingresar(),
-                    validator: (v) => (v == null || v.isEmpty) ? l10n.errCampoRequerido : null,
+                    validator: (v) => (v == null || v.isEmpty)
+                        ? l10n.errCampoRequerido
+                        : null,
                   ),
                   if (auth.error != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 10),
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: Text(textoErrorAuth(l10n, auth.error!), style: t.errorTexto),
+                        child: Text(
+                          textoErrorAuth(l10n, auth.error!),
+                          style: t.errorTexto,
+                        ),
                       ),
                     ),
                   Align(
@@ -106,7 +114,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       onTap: () => context.go('/recuperar'),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text(l10n.olvidasteContrasena, style: t.enlaceChico),
+                        child: Text(
+                          l10n.olvidasteContrasena,
+                          style: t.enlaceChico,
+                        ),
                       ),
                     ),
                   ),
@@ -119,10 +130,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   BotonesSociales(
                     onGoogle: auth.cargando
                         ? null
-                        : () => context.read<AuthViewModel>().loginConProveedor(ProveedorAuth.google),
+                        : () => context.read<AuthViewModel>().loginConProveedor(
+                            ProveedorAuth.google,
+                          ),
                     onApple: auth.cargando
                         ? null
-                        : () => context.read<AuthViewModel>().loginConProveedor(ProveedorAuth.apple),
+                        : () => context.read<AuthViewModel>().loginConProveedor(
+                            ProveedorAuth.apple,
+                          ),
                   ),
                 ],
               ),

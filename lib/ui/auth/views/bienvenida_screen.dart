@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/placeholders.dart';
 import '../../../core/theme/app_theme.dart';
@@ -11,6 +12,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../perfil/view_models/preferencias_view_model.dart';
+import '../widgets/formulario_auth.dart';
 
 /// Pantalla de bienvenida: siempre en estilo oscuro, con el acento elegido.
 class BienvenidaScreen extends StatelessWidget {
@@ -18,7 +20,10 @@ class BienvenidaScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorAcento = context.watch<PreferenciasViewModel>().preferencias.colorAcento;
+    final colorAcento = context
+        .watch<PreferenciasViewModel>()
+        .preferencias
+        .colorAcento;
     final l10n = AppLocalizations.of(context);
 
     return Theme(
@@ -35,7 +40,8 @@ class BienvenidaScreen extends StatelessWidget {
                   CachedNetworkImage(
                     imageUrl: AppPlaceholders.bienvenida,
                     fit: BoxFit.cover,
-                    errorWidget: (_, _, _) => const ColoredBox(color: AppColors.fondoOscuro),
+                    errorWidget: (_, _, _) =>
+                        const ColoredBox(color: AppColors.fondoOscuro),
                   ),
                   const DecoratedBox(
                     decoration: BoxDecoration(
@@ -48,26 +54,59 @@ class BienvenidaScreen extends StatelessWidget {
                     ),
                   ),
                   SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(38, 0, 38, 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Spacer(flex: 4),
-                          const Center(child: AppLogo(ancho: 187, sobreFondoOscuro: true)),
-                          const Spacer(flex: 5),
-                          Text(
-                            l10n.bienvenidaTitulo,
-                            style: t.titulo.copyWith(height: 1.4, color: AppColors.blanco),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: FormularioAuth.anchoMaximo,
                           ),
-                          const SizedBox(height: 16),
-                          Text(
-                            l10n.bienvenidaSubtitulo,
-                            style: t.subtitulo.copyWith(height: 1.2, color: AppColors.blanco),
+                          child: CustomScrollView(
+                            slivers: [
+                              SliverFillRemaining(
+                                hasScrollBody: false,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Spacer(flex: 4),
+                                      const Center(
+                                        child: AppLogo(
+                                          ancho: 187,
+                                          sobreFondoOscuro: true,
+                                        ),
+                                      ),
+                                      const Spacer(flex: 5),
+                                      Text(
+                                        l10n.bienvenidaTitulo,
+                                        style: t.titulo.copyWith(
+                                          height: 1.4,
+                                          color: AppColors.blanco,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        l10n.bienvenidaSubtitulo,
+                                        style: t.subtitulo.copyWith(
+                                          height: 1.2,
+                                          color: AppColors.blanco,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 28),
+                                      AppButton(
+                                        texto: l10n.empezar,
+                                        onPressed: () => context.go('/login'),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 28),
-                          AppButton(texto: l10n.empezar, onPressed: () => context.go('/login')),
-                        ],
+                        ),
                       ),
                     ),
                   ),

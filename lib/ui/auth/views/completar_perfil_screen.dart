@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+
+import '../widgets/formulario_auth.dart';
+
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -68,7 +72,10 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
   }
 
   String _formatear(DateTime fecha) {
-    final texto = DateFormat('MMMM d y', Localizations.localeOf(context).toString()).format(fecha);
+    final texto = DateFormat(
+      'MMMM d y',
+      Localizations.localeOf(context).toString(),
+    ).format(fecha);
     return texto[0].toUpperCase() + texto.substring(1);
   }
 
@@ -82,14 +89,14 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
 
     // Si funciona, el router lleva al inicio.
     await context.read<AuthViewModel>().completarPerfil(
-          DatosPerfil(
-            nombre: _nombre.text.trim(),
-            primerApellido: _primerApellido.text.trim(),
-            segundoApellido: _segundoApellido.text.trim(),
-            genero: _genero!,
-            fechaNacimiento: _fecha!,
-          ),
-        );
+      DatosPerfil(
+        nombre: _nombre.text.trim(),
+        primerApellido: _primerApellido.text.trim(),
+        segundoApellido: _segundoApellido.text.trim(),
+        genero: _genero!,
+        fechaNacimiento: _fecha!,
+      ),
+    );
   }
 
   @override
@@ -98,13 +105,14 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
     final t = context.tokens;
     final auth = context.watch<AuthViewModel>();
 
-    String? requerido(String? v) => esNombreValido(v ?? '') ? null : l10n.errCampoRequerido;
+    String? requerido(String? v) =>
+        esNombreValido(v ?? '') ? null : l10n.errCampoRequerido;
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-              AppSizes.paddingPantalla, 32, AppSizes.paddingPantalla, 24),
+        child: FormularioAuth(
+          margenHorizontal: AppSizes.paddingPantalla,
+          espacioSuperior: 32,
           child: Form(
             key: _formKey,
             child: Column(
@@ -176,11 +184,20 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
                         children: [
                           Expanded(
                             child: Text(
-                              _fecha == null ? l10n.fechaNacimiento : _formatear(_fecha!),
+                              _fecha == null
+                                  ? l10n.fechaNacimiento
+                                  : _formatear(_fecha!),
                               style: _fecha == null ? t.placeholder : t.campo,
                             ),
                           ),
-                          RotatedBox(quarterTurns: 1, child: AppIcon(AppIcons.flechaDerecha, size: 20, color: t.secundario)),
+                          RotatedBox(
+                            quarterTurns: 1,
+                            child: AppIcon(
+                              AppIcons.flechaDerecha,
+                              size: 20,
+                              color: t.secundario,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -194,7 +211,10 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
                 if (auth.error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: Text(textoErrorAuth(l10n, auth.error!), style: t.errorTexto),
+                    child: Text(
+                      textoErrorAuth(l10n, auth.error!),
+                      style: t.errorTexto,
+                    ),
                   ),
                 const SizedBox(height: 32),
                 AppButton(

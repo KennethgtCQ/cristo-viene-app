@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../widgets/formulario_auth.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_icons.dart';
-import '../../../core/constants/app_sizes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/validadores.dart';
 import '../../../core/widgets/app_button.dart';
@@ -45,7 +48,10 @@ class _RegistroScreenState extends State<RegistroScreen> {
 
   Future<void> _registrar() async {
     if (!_formKey.currentState!.validate()) return;
-    final ok = await context.read<AuthViewModel>().iniciarRegistro(_correo.text, _contrasena.text);
+    final ok = await context.read<AuthViewModel>().iniciarRegistro(
+      _correo.text,
+      _contrasena.text,
+    );
     if (ok && mounted) context.go('/registro/codigo');
   }
 
@@ -57,8 +63,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(AppSizes.paddingAuth, 43, AppSizes.paddingAuth, 24),
+        child: FormularioAuth(
           child: Form(
             key: _formKey,
             child: AutofillGroup(
@@ -81,7 +86,8 @@ class _RegistroScreenState extends State<RegistroScreen> {
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.email],
-                    validator: (v) => esCorreoValido(v ?? '') ? null : l10n.errCorreoInvalido,
+                    validator: (v) =>
+                        esCorreoValido(v ?? '') ? null : l10n.errCorreoInvalido,
                   ),
                   const SizedBox(height: 26),
                   AppTextField(
@@ -91,7 +97,9 @@ class _RegistroScreenState extends State<RegistroScreen> {
                     obscureText: true,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.newPassword],
-                    validator: (v) => esContrasenaSegura(v ?? '') ? null : l10n.errContrasenaDebil,
+                    validator: (v) => esContrasenaSegura(v ?? '')
+                        ? null
+                        : l10n.errContrasenaDebil,
                   ),
                   const SizedBox(height: 26),
                   AppTextField(
@@ -102,14 +110,19 @@ class _RegistroScreenState extends State<RegistroScreen> {
                     textInputAction: TextInputAction.done,
                     autofillHints: const [AutofillHints.newPassword],
                     onSubmitted: (_) => _registrar(),
-                    validator: (v) => v == _contrasena.text ? null : l10n.errContrasenasNoCoinciden,
+                    validator: (v) => v == _contrasena.text
+                        ? null
+                        : l10n.errContrasenasNoCoinciden,
                   ),
                   if (auth.error != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 10),
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: Text(textoErrorAuth(l10n, auth.error!), style: t.errorTexto),
+                        child: Text(
+                          textoErrorAuth(l10n, auth.error!),
+                          style: t.errorTexto,
+                        ),
                       ),
                     ),
                   const SizedBox(height: 50),
@@ -121,10 +134,14 @@ class _RegistroScreenState extends State<RegistroScreen> {
                   BotonesSociales(
                     onGoogle: auth.cargando
                         ? null
-                        : () => context.read<AuthViewModel>().loginConProveedor(ProveedorAuth.google),
+                        : () => context.read<AuthViewModel>().loginConProveedor(
+                            ProveedorAuth.google,
+                          ),
                     onApple: auth.cargando
                         ? null
-                        : () => context.read<AuthViewModel>().loginConProveedor(ProveedorAuth.apple),
+                        : () => context.read<AuthViewModel>().loginConProveedor(
+                            ProveedorAuth.apple,
+                          ),
                   ),
                 ],
               ),
