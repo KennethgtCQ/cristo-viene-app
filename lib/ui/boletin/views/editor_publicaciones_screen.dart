@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/app_icon.dart';
+import '../../../core/constants/app_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -279,7 +281,7 @@ class _TarjetaEditor extends StatelessWidget {
                   publicacion: publicacion,
                   solicitudCambio: true,
                 ),
-                icon: const Icon(Icons.edit_outlined),
+                icon: AppIcon(AppIcons.editarNoticia, size: 18, color: t.principal),
                 label: Text(l10n.solicitarCambio),
               ),
           ],

@@ -177,7 +177,7 @@ class MasScreen extends StatelessWidget {
                     onTap: () => context.push('/admin'),
                   ),
                 ItemMenuMas(
-                  icono: AppIcons.grupo,
+                  icono: AppIcons.perfil,
                   etiqueta: l10n.miPerfil,
                   onTap: () => context.push('/perfil/editar'),
                 ),
@@ -187,18 +187,18 @@ class MasScreen extends StatelessWidget {
                   onTap: () => context.push('/oraciones/mias'),
                 ),
                 ItemMenuMas(
-                  icono: AppIcons.buscar,
+                  icono: AppIcons.configuracion,
                   etiqueta: l10n.configuracion,
                   onTap: () => context.push('/configuracion'),
                 ),
                 ItemMenuMas(
-                  icono: AppIcons.comentario,
+                  icono: AppIcons.ayuda,
                   etiqueta: l10n.ayuda,
                   onTap: () => ScaffoldMessenger.of(context)
                       .showSnackBar(SnackBar(content: Text(l10n.proximamente))),
                 ),
                 ItemMenuMas(
-                  icono: AppIcons.atras,
+                  icono: AppIcons.salir,
                   etiqueta: l10n.cerrarSesion,
                   onTap: () => _cerrarSesion(context),
                 ),
@@ -215,7 +215,7 @@ class MasScreen extends StatelessWidget {
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: ItemMenuMas(
-              icono: AppIcons.biblia,
+              icono: AppIcons.informacion,
               etiqueta: l10n.informacionApp,
               onTap: () => _infoApp(context),
             ),

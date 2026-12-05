@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'app_icon.dart';
+import '../constants/app_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/repositories/contenido_repository.dart';
@@ -57,10 +59,12 @@ class _InteraccionesContenidoState extends State<InteraccionesContenido> {
       children: [
         TextButton.icon(
           onPressed: ocupado ? null : reaccionar,
-          icon: Icon(
+          icon: AppIcon(
             boletin
-                ? (activa == true ? Icons.favorite : Icons.favorite_border)
-                : Icons.volunteer_activism_outlined,
+                ? (activa == true ? AppIcons.corazonActivo : AppIcons.corazon)
+                : AppIcons.orar,
+            size: 20,
+            color: boletin && activa == true ? null : Theme.of(context).colorScheme.primary,
           ),
           label: Text(
             '${boletin ? l.meGustaContenido : l.orarContenido} (${(widget.reacciones + cambio).clamp(0, 1 << 31)})',
@@ -80,7 +84,7 @@ class _InteraccionesContenidoState extends State<InteraccionesContenido> {
               ),
             );
           },
-          icon: const Icon(Icons.chat_bubble_outline),
+          icon: AppIcon(boletin ? AppIcons.comentario : AppIcons.comentarioOracion, size: 20, color: Theme.of(context).colorScheme.primary),
           label: Text(
             '${l.comentariosContenido} (${widget.comentarios + nuevos})',
           ),
@@ -198,9 +202,10 @@ class _ComentariosState extends State<_Comentarios> {
         onPressed: () => Navigator.pop(context),
         child: Text(AppLocalizations.of(context).cerrar),
       ),
-      FilledButton(
+      FilledButton.icon(
+        icon: AppIcon(AppIcons.enviar, size: 18, color: Theme.of(context).colorScheme.onPrimary),
         onPressed: enviando ? null : enviar,
-        child: Text(AppLocalizations.of(context).enviar),
+        label: Text(AppLocalizations.of(context).enviar),
       ),
     ],
   );

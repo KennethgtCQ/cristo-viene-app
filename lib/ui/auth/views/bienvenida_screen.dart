@@ -54,7 +54,7 @@ class BienvenidaScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Spacer(flex: 4),
-                          const Center(child: AppLogo(ancho: 187, color: AppColors.blanco)),
+                          const Center(child: AppLogo(ancho: 187, sobreFondoOscuro: true)),
                           const Spacer(flex: 5),
                           Text(
                             l10n.bienvenidaTitulo,

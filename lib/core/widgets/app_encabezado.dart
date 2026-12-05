@@ -14,7 +14,7 @@ class AppBotonAtras extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       onPressed: onPressed,
-      icon: AppIcon(AppIcons.atras, size: 24, color: context.tokens.principal),
+      icon: RotatedBox(quarterTurns: 2, child: AppIcon(AppIcons.flechaDerecha, size: 24, color: context.tokens.principal)),
     );
   }
 }

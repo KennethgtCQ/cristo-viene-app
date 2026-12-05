@@ -180,7 +180,7 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
                               style: _fecha == null ? t.placeholder : t.campo,
                             ),
                           ),
-                          AppIcon(AppIcons.chevronAbajo, size: 20, color: t.secundario),
+                          RotatedBox(quarterTurns: 1, child: AppIcon(AppIcons.flechaDerecha, size: 20, color: t.secundario)),
                         ],
                       ),
                     ),

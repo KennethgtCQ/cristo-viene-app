@@ -133,11 +133,11 @@ class _TarjetaPredica extends StatelessWidget {
             child: ColoredBox(
               color: t.campoFondo,
               child: portada.isEmpty
-                  ? const Icon(Icons.graphic_eq)
+                  ? Center(child: AppIcon(AppIcons.navPredicas, size: 28, color: t.secundario))
                   : Image.network(
                       portada,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const Icon(Icons.graphic_eq),
+                      errorBuilder: (_, _, _) => Center(child: AppIcon(AppIcons.navPredicas, size: 28, color: t.secundario)),
                     ),
             ),
           ),
@@ -153,7 +153,7 @@ class _TarjetaPredica extends StatelessWidget {
         ),
         trailing: predica.permalink.isEmpty
             ? null
-            : AppIcon(AppIcons.reproducir, size: 28, color: t.acento),
+            : Icon(Icons.play_arrow_rounded, size: 28, color: t.acento),
         onTap: predica.permalink.isEmpty
             ? null
             : () => Navigator.of(context).push(

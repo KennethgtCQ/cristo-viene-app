@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/app_icon.dart';
+import '../../../core/constants/app_icons.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_imagen.dart';
 
@@ -77,7 +79,7 @@ class AvatarPerfilEditable extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: t.fondo, width: 2),
               ),
-              child: Icon(Icons.edit, size: 16, color: t.sobreAcento),
+              child: AppIcon(AppIcons.editarPerfil, size: 16, color: t.sobreAcento),
             ),
           ),
         ),

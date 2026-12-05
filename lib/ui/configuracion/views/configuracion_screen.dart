@@ -94,17 +94,17 @@ class ConfiguracionScreen extends StatelessWidget {
                               context.push('/configuracion/notificaciones'),
                         ),
                         ItemMenuMas(
-                          icono: AppIcons.candado,
+                          icono: AppIcons.seguridad,
                           etiqueta: l10n.seguridad,
                           onTap: () => context.push('/configuracion/seguridad'),
                         ),
                         ItemMenuMas(
-                          icono: AppIcons.biblia,
+                          icono: AppIcons.idioma,
                           etiqueta: l10n.idioma,
                           onTap: () => context.push('/configuracion/idioma'),
                         ),
                         ItemMenuMas(
-                          icono: AppIcons.check,
+                          icono: AppIcons.apariencia,
                           etiqueta: l10n.apariencia,
                           onTap: () =>
                               context.push('/configuracion/apariencia'),

@@ -5,14 +5,12 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/datos_ofrenda.dart';
 import '../../../core/constants/placeholders.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_encabezado.dart';
-import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_imagen.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -337,7 +335,7 @@ class _Iniciativa extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       if (seleccionada)
-                        AppIcon(AppIcons.check, size: 18, color: t.acento),
+                        Icon(Icons.check, size: 18, color: t.acento),
                       const Spacer(),
                       Text(
                         titulo,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/app_icon.dart';
+import '../../../core/constants/app_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_sizes.dart';
@@ -62,7 +64,7 @@ class _CambiarNombreScreenState extends State<CambiarNombreScreen> {
                       hint: l10n.nombreVisible,
                       controller: _ctrl,
                       textInputAction: TextInputAction.done,
-                      suffix: IconButton(icon: const Icon(Icons.close, size: 18), onPressed: () => _ctrl.clear()),
+                      suffix: IconButton(icon: AppIcon(AppIcons.cerrar, size: 18, color: context.tokens.secundario), onPressed: () => _ctrl.clear()),
                       onSubmitted: (_) => _guardar(),
                     ),
                     const SizedBox(height: 8),

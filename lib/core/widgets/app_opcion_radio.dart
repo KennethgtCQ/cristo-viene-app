@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'app_icon.dart';
+import '../constants/app_icons.dart';
 import '../constants/app_sizes.dart';
 import '../theme/app_tokens.dart';
 
@@ -33,26 +35,10 @@ class AppOpcionRadio extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(child: Text(texto, style: t.campo.copyWith(fontSize: 14))),
-                Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: seleccionada ? t.acento : Colors.transparent,
-                    border: seleccionada ? null : Border.all(color: t.terciario),
-                  ),
-                  child: seleccionada
-                      ? Center(
-                          child: Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: t.sobreAcento,
-                            ),
-                          ),
-                        )
-                      : null,
+                AppIcon(
+                  seleccionada ? AppIcons.radioElegido : AppIcons.radioLibre,
+                  size: 22,
+                  color: seleccionada ? t.acento : t.terciario,
                 ),
               ],
             ),

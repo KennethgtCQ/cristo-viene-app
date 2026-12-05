@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/app_icon.dart';
+import '../../../core/constants/app_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
@@ -122,15 +124,12 @@ class _CirculoAcento extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
+      child: Semantics(
+        selected: seleccionado,
+        child: AppIcon(
+          seleccionado ? AppIcons.acentoElegido : AppIcons.acentoLibre,
+          size: 36,
           color: color,
-          shape: BoxShape.circle,
-          border: seleccionado
-              ? Border.all(color: context.tokens.principal, width: 2.5)
-              : null,
         ),
       ),
     );
