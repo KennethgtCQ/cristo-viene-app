@@ -1,5 +1,3 @@
-/// Rutas de los iconos SVG. Reemplaza los archivos en assets/icons con los
-/// definitivos usando el mismo nombre.
 abstract final class AppIcons {
   static const _base = 'assets/icons';
 
@@ -10,13 +8,9 @@ abstract final class AppIcons {
   static const navMas = '$_base/nav_mas.svg';
   static const correo = '$_base/correo.svg';
   static const candado = '$_base/candado.svg';
-  static const atras = '$_base/atras.svg';
-  static const chevronAbajo = '$_base/chevron_abajo.svg';
   static const google = '$_base/google.svg';
   static const apple = '$_base/apple.svg';
-  static const logo = 'assets/images/logo.svg';
   static const campana = '$_base/campana.svg';
-  static const reproducir = '$_base/reproducir.svg';
   static const corazon = '$_base/corazon.svg';
   static const comentario = '$_base/comentario.svg';
   static const manos = '$_base/manos.svg';
@@ -24,10 +18,31 @@ abstract final class AppIcons {
   static const boletin = '$_base/boletin.svg';
   static const ofrendar = '$_base/ofrendar.svg';
   static const oraciones = '$_base/oraciones.svg';
-  static const megafono = '$_base/megafono.svg';
-  static const calendario = '$_base/calendario.svg';
+  static const calendario = navEventos;
   static const grupo = '$_base/grupo.svg';
   static const buscar = '$_base/buscar.svg';
   static const flechaDerecha = '$_base/flecha_derecha.svg';
-  static const check = '$_base/check.svg';
+  static const editarNoticia = '$_base/editar_noticia.svg';
+  static const corazonActivo = '$_base/corazon_activo.svg';
+  static const enviar = '$_base/enviar.svg';
+  static const eliminar = '$_base/eliminar.svg';
+  static const comentarioOracion = '$_base/comentario_oracion.svg';
+  static const sinFoto = '$_base/sin_foto.svg';
+  static const orar = '$_base/orar.svg';
+  static const perfil = '$_base/perfil.svg';
+  static const ayuda = '$_base/ayuda.svg';
+  static const informacion = '$_base/informacion.svg';
+  static const salir = '$_base/salir.svg';
+  static const configuracion = '$_base/configuracion.svg';
+  static const idioma = '$_base/idioma.svg';
+  static const seguridad = '$_base/seguridad.svg';
+  static const apariencia = '$_base/apariencia.svg';
+  static const camara = '$_base/camara.svg';
+  static const editarPerfil = '$_base/editar_perfil.svg';
+  static const galeria = '$_base/galeria.svg';
+  static const acentoLibre = '$_base/acento_libre.svg';
+  static const acentoElegido = '$_base/acento_elegido.svg';
+  static const cerrar = '$_base/cerrar.svg';
+  static const radioElegido = '$_base/radio_elegido.svg';
+  static const radioLibre = '$_base/radio_libre.svg';
 }

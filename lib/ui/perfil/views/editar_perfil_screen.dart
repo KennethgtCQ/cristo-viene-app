@@ -3,6 +3,8 @@ import 'package:image_picker/image_picker.dart';
 import '../../../data/services/foto_perfil_service.dart';
 
 import 'package:flutter/material.dart';
+import '../../../core/widgets/app_icon.dart';
+import '../../../core/constants/app_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -61,7 +63,7 @@ class EditarPerfilScreen extends StatelessWidget {
               child: Column(
                 children: [
                   _ItemBottomSheet(
-                    icono: Icons.photo_library_outlined,
+                    icono: AppIcons.galeria,
                     etiqueta: l10n.seleccionarGaleria,
                     onTap: () {
                       Navigator.pop(hoja);
@@ -70,7 +72,7 @@ class EditarPerfilScreen extends StatelessWidget {
                   ),
                   Divider(color: t.divisor, height: 1),
                   _ItemBottomSheet(
-                    icono: Icons.camera_alt_outlined,
+                    icono: AppIcons.camara,
                     etiqueta: l10n.tomarFoto,
                     onTap: () {
                       Navigator.pop(hoja);
@@ -201,7 +203,7 @@ class _ItemBottomSheet extends StatelessWidget {
     required this.etiqueta,
     required this.onTap,
   });
-  final IconData icono;
+  final String icono;
   final String etiqueta;
   final VoidCallback onTap;
 
@@ -215,10 +217,10 @@ class _ItemBottomSheet extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: [
-            Icon(icono, size: 20, color: t.principal),
+            AppIcon(icono, size: 20, color: t.principal),
             const SizedBox(width: 14),
             Expanded(child: Text(etiqueta, style: t.campo)),
-            Icon(Icons.chevron_right, size: 18, color: t.secundario),
+            AppIcon(AppIcons.flechaDerecha, size: 18, color: t.secundario),
           ],
         ),
       ),

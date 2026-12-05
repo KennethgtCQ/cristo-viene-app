@@ -53,7 +53,7 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
 
   static String _icono(TipoNotificacion tipo) => switch (tipo) {
     TipoNotificacion.evento => AppIcons.campana,
-    TipoNotificacion.anuncio => AppIcons.megafono,
+    TipoNotificacion.anuncio => AppIcons.boletin,
     TipoNotificacion.recordatorio => AppIcons.calendario,
     TipoNotificacion.peticion => AppIcons.manos,
     TipoNotificacion.ministerio => AppIcons.grupo,

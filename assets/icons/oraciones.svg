@@ -1,1 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v6M8 7l4 3 4-3M6 21v-6a6 6 0 0112 0v6"/></svg>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+<!-- Uploaded to: SVG Repo, www.svgrepo.com, Transformed by: SVG Repo Mixer Tools -->
+<svg width="200px" height="200px" viewBox="0 0 24 24" id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" fill="#000000" style="width: 200px; height: 200px; color: rgb(0, 0, 0);">
+
+<g id="SVGRepo_bgCarrier" stroke-width="0"/>
+
+<g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"/>
+
+<g id="SVGRepo_iconCarrier">
+
+<!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
+
+<defs>
+
+
+
+</defs>
+
+<path fill="none" stroke="#BFBFBF" stroke-miterlimit="10" stroke-width="1.2" d="M5.29,15.83V9.12A1.92,1.92,0,0,0,3.38,7.21h0A1.92,1.92,0,0,0,1.46,9.12v7.29A3.79,3.79,0,0,0,2.3,18.8l3,3.74v1"/>
+
+<path fill="none" stroke="#BFBFBF" stroke-miterlimit="10" stroke-width="1.2" d="M7.21,17.75,5.89,16.43A2,2,0,0,1,5.29,15h0a2,2,0,0,1,2-2h0a2,2,0,0,1,1.44.59L11.4,16.2a2,2,0,0,1,.6,1.43V23.5"/>
+
+<path fill="none" stroke="#BFBFBF" stroke-miterlimit="10" stroke-width="1.2" d="M18.71,15.83V9.12a1.92,1.92,0,0,1,1.91-1.91h0a1.92,1.92,0,0,1,1.91,1.91v7.29a3.79,3.79,0,0,1-.84,2.39l-3,3.74v1"/>
+
+<path fill="none" stroke="#BFBFBF" stroke-miterlimit="10" stroke-width="1.2" d="M16.79,17.75l1.32-1.32a2,2,0,0,0,.6-1.44h0a2,2,0,0,0-2-2h0a2,2,0,0,0-1.44.59L12.6,16.2a2,2,0,0,0-.6,1.43V23.5"/>
+
+<line fill="none" stroke="#BFBFBF" stroke-miterlimit="10" stroke-width="1.2" x1="12" y1="0.5" x2="12" y2="11.04"/>
+
+<line fill="none" stroke="#BFBFBF" stroke-miterlimit="10" stroke-width="1.2" x1="8.17" y1="4.01" x2="15.83" y2="4.01"/>
+
+</g>
+
+</svg>

@@ -76,7 +76,7 @@ class BienvenidaScreen extends StatelessWidget {
                                       const Center(
                                         child: AppLogo(
                                           ancho: 187,
-                                          color: AppColors.blanco,
+                                          sobreFondoOscuro: true,
                                         ),
                                       ),
                                       const Spacer(flex: 5),

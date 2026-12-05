@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/app_icon.dart';
+import '../../../core/constants/app_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -125,7 +127,13 @@ class _TarjetaPeticion extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(nombre, style: t.cardTitulo),
+          Row(
+            children: [
+              AppIcon(AppIcons.sinFoto, size: 24, color: t.secundario),
+              const SizedBox(width: 8),
+              Expanded(child: Text(nombre, style: t.cardTitulo)),
+            ],
+          ),
           Text(DateFormat.yMMMd(locale).format(peticion.fecha), style: t.hora),
           const SizedBox(height: 10),
           Text(peticion.texto, style: t.descripcion),

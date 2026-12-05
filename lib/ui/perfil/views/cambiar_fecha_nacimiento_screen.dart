@@ -80,7 +80,7 @@ class _CambiarFechaNacimientoScreenState extends State<CambiarFechaNacimientoScr
                           child: Row(
                             children: [
                               Expanded(child: Text(texto, style: _fecha == null ? t.placeholder : t.campo)),
-                              AppIcon(AppIcons.chevronAbajo, size: 20, color: t.secundario),
+                              RotatedBox(quarterTurns: 1, child: AppIcon(AppIcons.flechaDerecha, size: 20, color: t.secundario)),
                             ],
                           ),
                         ),
