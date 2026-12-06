@@ -79,7 +79,7 @@
   "errCodigoIncompleto": "Ingresa los 6 dígitos",
   "errGenero": "Selecciona tu género",
   "errFechaNacimiento": "Selecciona tu fecha de nacimiento",
-  "errCredenciales": "Correo o contraseña incorrectos",
+  "errCredenciales": "Revisa tu correo y contraseña. Si creaste tu cuenta con Google o Apple, usa el botón de ese proveedor para iniciar sesión.",
   "errCodigoInvalido": "El código es incorrecto",
   "errCodigoExpirado": "El código expiró. Solicita uno nuevo",
   "errDemasiadosIntentos": "Demasiados intentos. Intenta más tarde",

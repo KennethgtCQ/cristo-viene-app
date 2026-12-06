@@ -236,7 +236,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errFechaNacimiento => 'Select your date of birth';
 
   @override
-  String get errCredenciales => 'Incorrect email or password';
+  String get errCredenciales =>
+      'Check your email and password. If you signed up with Google or Apple, use that provider’s button to sign in.';
 
   @override
   String get errCodigoInvalido => 'The code is incorrect';

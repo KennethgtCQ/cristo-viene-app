@@ -527,7 +527,7 @@ abstract class AppLocalizations {
   /// No description provided for @errCredenciales.
   ///
   /// In es, this message translates to:
-  /// **'Correo o contraseña incorrectos'**
+  /// **'Revisa tu correo y contraseña. Si creaste tu cuenta con Google o Apple, usa el botón de ese proveedor para iniciar sesión.'**
   String get errCredenciales;
 
   /// No description provided for @errCodigoInvalido.
