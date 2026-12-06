@@ -261,6 +261,53 @@ export const verificarOtp = onCall(async (request) => {
   return { valido: true };
 });
 
+async function crearPerfilSiFalta(uid: string, correo: string) {
+  const ref = db.collection("usuarios").doc(uid);
+  await db.runTransaction(async (tx) => {
+    if ((await tx.get(ref)).exists) return;
+    const ahora = FieldValue.serverTimestamp();
+    tx.create(ref, {
+      nombre: "",
+      primerApellido: "",
+      segundoApellido: "",
+      correoElectronico: correo,
+      telefono: "",
+      fotoUrl: "",
+      idRol: "usuario",
+      activo: true,
+      fechaRegistro: ahora,
+      fechaActualizacion: ahora,
+    });
+    tx.create(ref
+      .collection("preferencias").doc("config"), {
+      notificaciones: {
+        generales: true,
+        eventosYActividades: true,
+        noticiasYContenido: true,
+      },
+      idioma: "es",
+      apariencia: {
+        tema: "sistema",
+        colorAcento: "#D8B24B",
+        tamanoTexto: "normal",
+      },
+      seguridad: { twoFactorActivo: false },
+      actualizadoEn: ahora,
+    });
+  });
+}
+
+export const asegurarPerfilSocial = onCall(async (request) => {
+  const sesion = request.auth;
+  const proveedor = sesion?.token.firebase.sign_in_provider;
+  if (!sesion || (proveedor !== "google.com" && proveedor !== "apple.com")) {
+    throw new HttpsError("permission-denied", "Se requiere una sesión de Google o Apple.");
+  }
+  const correo = normalizarCorreo(sesion.token.email);
+  await crearPerfilSiFalta(sesion.uid, correo);
+  return { idUsuario: sesion.uid };
+});
+
 export const registrarConOtp = onCall(async (request) => {
   const idOtp = cadena(request.data?.idOtp, "idOtp");
   const codigo = cadena(request.data?.codigo, "codigo");
@@ -286,38 +333,8 @@ export const registrarConOtp = onCall(async (request) => {
     throw new HttpsError("internal", "No se pudo crear la cuenta.");
   }
 
-  const ahora = FieldValue.serverTimestamp();
   try {
-    const batch = db.batch();
-    batch.set(db.collection("usuarios").doc(usuario.uid), {
-      nombre: "",
-      primerApellido: "",
-      segundoApellido: "",
-      correoElectronico: correo,
-      telefono: "",
-      fotoUrl: "",
-      idRol: "usuario",
-      activo: true,
-      fechaRegistro: ahora,
-      fechaActualizacion: ahora,
-    });
-    batch.set(db.collection("usuarios").doc(usuario.uid)
-      .collection("preferencias").doc("config"), {
-      notificaciones: {
-        generales: true,
-        eventosYActividades: true,
-        noticiasYContenido: true,
-      },
-      idioma: "es",
-      apariencia: {
-        tema: "sistema",
-        colorAcento: "#D8B24B",
-        tamanoTexto: "normal",
-      },
-      seguridad: { twoFactorActivo: false },
-      actualizadoEn: ahora,
-    });
-    await batch.commit();
+    await crearPerfilSiFalta(usuario.uid, correo);
   } catch (error) {
     await auth.deleteUser(usuario.uid);
     throw new HttpsError("internal", "No se pudo crear el perfil.");

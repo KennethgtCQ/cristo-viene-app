@@ -25,13 +25,7 @@ class AuthRepositoryFirebase implements AuthRepository {
   Stream<Usuario?> get estadoUsuario => _auth.estadoAuth
       .asyncMap((user) async {
         if (user == null) return null;
-        final perfil = await _usuarios.obtener(user.uid);
-        if (perfil == null) {
-          throw StateError(
-            'La cuenta no tiene un perfil asociado en Firestore.',
-          );
-        }
-        return perfil;
+        return _perfilDeSesion(user);
       })
       .handleError((Object error) {
         throw _mapearError(error);
@@ -60,9 +54,48 @@ class AuthRepositoryFirebase implements AuthRepository {
     }
   }
 
-  @override
-  Future<Usuario> loginConProveedor(ProveedorAuth proveedor) async =>
+  final _perfilesPendientes = <String, Future<Usuario>>{};
+
+  Future<Usuario> _perfilDeSesion(User user) => _perfilesPendientes.putIfAbsent(
+    user.uid,
+    () => _cargarPerfil(user).whenComplete(() {
+      _perfilesPendientes.remove(user.uid);
+    }),
+  );
+
+  Future<Usuario> _cargarPerfil(User user) async {
+    var perfil = await _usuarios.obtener(user.uid);
+    if (perfil == null &&
+        user.providerData.any(
+          (p) => p.providerId == 'google.com' || p.providerId == 'apple.com',
+        )) {
+      await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('asegurarPerfilSocial')
+          .call();
+      perfil = await _usuarios.obtener(user.uid);
+    }
+    if (perfil == null) throw const AuthException(ErrorAuth.registroFallido);
+    if (!perfil.activo) {
+      await _auth.cerrarSesion();
       throw const AuthException(ErrorAuth.noDisponible);
+    }
+    return perfil;
+  }
+
+  @override
+  Future<Usuario> loginConProveedor(ProveedorAuth proveedor) async {
+    try {
+      final oauth = switch (proveedor) {
+        ProveedorAuth.google => GoogleAuthProvider(),
+        ProveedorAuth.apple => AppleAuthProvider()..addScope('email'),
+      };
+      final user = (await _auth.ingresarConProveedor(oauth)).user;
+      if (user == null) throw const AuthException(ErrorAuth.registroFallido);
+      return await _perfilDeSesion(user);
+    } catch (error) {
+      throw _mapearError(error);
+    }
+  }
 
   @override
   Future<void> logout() => _auth.cerrarSesion();

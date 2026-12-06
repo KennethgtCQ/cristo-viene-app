@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 /// Puerta de acceso a Firebase Authentication.
@@ -11,6 +12,10 @@ class AuthService {
 
   Future<UserCredential> ingresar(String correo, String contrasena) =>
       _auth.signInWithEmailAndPassword(email: correo, password: contrasena);
+
+  Future<UserCredential> ingresarConProveedor(AuthProvider proveedor) => kIsWeb
+      ? _auth.signInWithPopup(proveedor)
+      : _auth.signInWithProvider(proveedor);
 
   Future<void> cerrarSesion() => _auth.signOut();
 }
