@@ -25,10 +25,13 @@ class FormularioAuth extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, espacio) {
         final margen = espacio.maxWidth < 360 ? 16.0 : margenHorizontal;
+        final superior = (espacio.maxHeight * 0.05)
+            .clamp(12.0, regresar == null ? espacioSuperior : 24.0)
+            .toDouble();
         return SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             margen,
-            regresar == null ? espacioSuperior : 0,
+            superior,
             margen,
             24,
           ),
