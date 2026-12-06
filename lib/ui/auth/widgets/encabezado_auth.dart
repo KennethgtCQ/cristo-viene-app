@@ -23,7 +23,12 @@ class EncabezadoAuth extends StatelessWidget {
     return Column(
       children: [
         const AppLogo(),
-        SizedBox(height: espacioTrasLogo),
+        SizedBox(
+          height: espacioTrasLogo.clamp(
+            0.0,
+            MediaQuery.sizeOf(context).height * 0.055,
+          ).toDouble(),
+        ),
         Text(titulo, style: t.titulo, textAlign: TextAlign.center),
         if (descripcion != null) ...[
           const SizedBox(height: 12),
