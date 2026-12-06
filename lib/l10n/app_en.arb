@@ -71,7 +71,7 @@
   "errCodigoIncompleto": "Enter all 6 digits",
   "errGenero": "Select your gender",
   "errFechaNacimiento": "Select your date of birth",
-  "errCredenciales": "Incorrect email or password",
+  "errCredenciales": "Check your email and password. If you signed up with Google or Apple, use that provider’s button to sign in.",
   "errCodigoInvalido": "The code is incorrect",
   "errCodigoExpirado": "The code expired. Request a new one",
   "errDemasiadosIntentos": "Too many attempts. Try again later",

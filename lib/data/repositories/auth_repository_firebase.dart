@@ -64,15 +64,31 @@ class AuthRepositoryFirebase implements AuthRepository {
   );
 
   Future<Usuario> _cargarPerfil(User user) async {
-    var perfil = await _usuarios.obtener(user.uid);
-    if (perfil == null &&
-        user.providerData.any(
-          (p) => p.providerId == 'google.com' || p.providerId == 'apple.com',
-        )) {
+    final social = user.providerData.any(
+      (p) => p.providerId == 'google.com' || p.providerId == 'apple.com',
+    );
+    Usuario? perfil;
+    try {
+      perfil = await _usuarios.obtener(user.uid);
+    } on FirebaseException catch (error) {
+      // Las reglas exigen un perfil activo incluso para leer el propio perfil.
+      if (!social || error.code != 'permission-denied') rethrow;
+    }
+    if (perfil == null && social) {
+      final proveedor = (await user.getIdTokenResult()).signInProvider;
+      if (proveedor != 'google.com' && proveedor != 'apple.com') {
+        throw const AuthException(ErrorAuth.noDisponible);
+      }
       await FirebaseFunctions.instanceFor(region: 'us-central1')
           .httpsCallable('asegurarPerfilSocial')
           .call();
-      perfil = await _usuarios.obtener(user.uid);
+      try {
+        perfil = await _usuarios.obtener(user.uid);
+      } on FirebaseException catch (error) {
+        if (error.code != 'permission-denied') rethrow;
+        await _auth.cerrarSesion();
+        throw const AuthException(ErrorAuth.noDisponible);
+      }
     }
     if (perfil == null) throw const AuthException(ErrorAuth.registroFallido);
     if (!perfil.activo) {
