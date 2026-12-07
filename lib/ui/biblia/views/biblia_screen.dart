@@ -153,12 +153,7 @@ class _BibliaState extends State<BibliaScreen> {
     try {
       var valor = accion;
       if (accion == 'nota') {
-        final doc = await servicio
-            .marcas('notas')
-            .doc('n_${version}_${libro + 1}_${cap + 1}_${v.numero}')
-            .get();
-        if (!mounted) return;
-        var texto = doc.data()?['texto'] as String? ?? '';
+        var texto = servicio.nota(version,libro+1,cap+1,v.numero);
         final res = await showDialog<String>(
           context: context,
           builder: (ctx) => AlertDialog(
@@ -203,18 +198,11 @@ class _BibliaState extends State<BibliaScreen> {
     }
     await showModalBottomSheet<void>(
       context: context,
-      builder: (ctx) => StreamBuilder(
-        stream: servicio.marcas(tipo).snapshots(),
-        builder: (ctx, s) {
-          if (s.hasError) {
-            return const Center(
-              child: Text('No se pudieron cargar los registros.'),
-            );
-          }
-          if (!s.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (s.data!.docs.isEmpty) {
+      builder: (ctx) => ValueListenableBuilder<int>(
+        valueListenable: servicio.cambios,
+        builder: (ctx, _, child) {
+          final docs = servicio.marcas(tipo);
+          if (docs.isEmpty) {
             return Center(
               child: Text(
                 tipo == 'notas'
@@ -225,13 +213,13 @@ class _BibliaState extends State<BibliaScreen> {
           }
           return ListView(
             children: [
-              for (final doc in s.data!.docs)
+              for (final doc in docs)
                 ListTile(
                   title: Text(
                     '${libros[doc["libro"] - 1].nombre} ${doc["capitulo"]}:${doc["versiculo"]} · ${doc["idVersion"]}',
                   ),
                   subtitle: Text(
-                    doc.data()[tipo == 'notas' ? 'texto' : 'color'] ?? '',
+                    doc[tipo == 'notas' ? 'texto' : 'color'] ?? '',
                   ),
                   onTap: () async {
                     Navigator.pop(ctx);
@@ -254,9 +242,7 @@ class _BibliaState extends State<BibliaScreen> {
 
   Future<void> verPlan() async {
     try {
-      final doc = await servicio.plan.get();
-      if (!mounted) return;
-      final d = doc.data()?['diasCompletados'] as int? ?? 0;
+      final d = servicio.diasCompletados;
       if (d >= 1189) {
         aviso('Has completado el plan de lectura.');
         return;
@@ -467,19 +453,13 @@ class _BibliaState extends State<BibliaScreen> {
                     ),
                   ),
                   Expanded(
-                    child: StreamBuilder(
-                      stream: servicio
-                          .marcas('resaltados')
-                          .where('idVersion', isEqualTo: version)
-                          .where('libro', isEqualTo: libro + 1)
-                          .where('capitulo', isEqualTo: cap + 1)
-                          .snapshots(),
-                      builder: (ctx, s) {
-                        final colores = <int, String>{
-                          for (final d in s.data?.docs ?? [])
-                            if (d['versiculo'] is int &&
-                                d.data()['color'] is String)
-                              d['versiculo'] as int: d['color'] as String,
+                    child: ValueListenableBuilder<int>(
+                      valueListenable: servicio.cambios,
+                      builder: (ctx, _, child) {
+                        final colores = <int,String>{
+                          for (final d in servicio.marcas('resaltados'))
+                            if(d['idVersion']==version && d['libro']==libro+1 && d['capitulo']==cap+1)
+                              d['versiculo'] as int:d['color'] as String,
                         };
                         return NotificationListener<ScrollEndNotification>(
                           key: ventana,
