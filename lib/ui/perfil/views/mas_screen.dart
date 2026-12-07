@@ -19,7 +19,7 @@ class MasScreen extends StatelessWidget {
     final t = context.tokens;
     final confirmar = await showDialog<bool>(
       context: context,
-      builder: (_) => Dialog(
+      builder: (dialogo) => Dialog(
         backgroundColor: t.tarjetaFondo,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSizes.radio),
@@ -43,13 +43,13 @@ class MasScreen extends StatelessWidget {
               const SizedBox(height: 24),
               AppButton(
                 texto: l10n.aceptar,
-                onPressed: () => Navigator.of(context).pop(true),
+                onPressed: () => Navigator.of(dialogo).pop(true),
               ),
               const SizedBox(height: 10),
               AppButton(
                 texto: l10n.cancelar,
                 tipo: AppButtonTipo.cerrar,
-                onPressed: () => Navigator.of(context).pop(false),
+                onPressed: () => Navigator.of(dialogo).pop(false),
               ),
             ],
           ),
