@@ -122,6 +122,7 @@ class _NotificacionesConfigScreenState
                               : (v) => guardar('eventosYActividades', v, prefs),
                         ),
                         FilaToggle(
+                          mostrarSeparador: false,
                           titulo: l10n.notifNoticias,
                           descripcion: l10n.notifNoticiasDesc,
                           valor: prefs['noticiasYContenido'] ?? true,

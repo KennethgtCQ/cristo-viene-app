@@ -1,4 +1,7 @@
+import '../../../l10n/app_localizations.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/constants/app_icons.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -69,17 +72,31 @@ class AvatarPerfilEditable extends StatelessWidget {
         Positioned(
           right: 0,
           bottom: 0,
-          child: GestureDetector(
-            onTap: onTap,
-            child: Container(
+          child: IconButton(
+            onPressed: onTap,
+            tooltip: AppLocalizations.of(context).editarPerfil,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+            icon: Container(
+              alignment: Alignment.center,
               width: 32,
               height: 32,
               decoration: BoxDecoration(
                 color: t.acento,
                 shape: BoxShape.circle,
-                border: Border.all(color: t.fondo, width: 2),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x44000000),
+                    offset: Offset(0, 2),
+                    blurRadius: 5,
+                  ),
+                ],
               ),
-              child: AppIcon(AppIcons.editarPerfil, size: 16, color: t.sobreAcento),
+              child: AppIcon(
+                AppIcons.editarPerfil,
+                size: 14,
+                color: t.sobreAcento,
+              ),
             ),
           ),
         ),

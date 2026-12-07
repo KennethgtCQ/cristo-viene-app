@@ -141,6 +141,7 @@ class _ContactoEmergenciaScreenState extends State<ContactoEmergenciaScreen> {
                             },
                           ),
                           FilaPerfil(
+                            mostrarSeparador: false,
                             etiqueta: l10n.relacion,
                             valor: c?.relacion ?? '—',
                             onTap: () async {

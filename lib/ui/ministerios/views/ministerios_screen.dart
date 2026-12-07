@@ -37,7 +37,7 @@ class _MinisteriosScreenState extends State<MinisteriosScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 16, AppSizes.paddingPantalla, 0),
+            padding: const EdgeInsets.symmetric(horizontal: AppSizes.margenBarra),
             child: AppCabecera(titulo: l10n.navMinisterios),
           ),
           const SizedBox(height: 20),

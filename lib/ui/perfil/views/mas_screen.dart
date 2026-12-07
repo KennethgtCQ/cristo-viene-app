@@ -199,6 +199,7 @@ class MasScreen extends StatelessWidget {
                 ),
                 ItemMenuMas(
                   icono: AppIcons.salir,
+                  mostrarSeparador: false,
                   etiqueta: l10n.cerrarSesion,
                   onTap: () => _cerrarSesion(context),
                 ),
@@ -216,6 +217,7 @@ class MasScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: ItemMenuMas(
               icono: AppIcons.informacion,
+              mostrarSeparador: false,
               etiqueta: l10n.informacionApp,
               onTap: () => _infoApp(context),
             ),

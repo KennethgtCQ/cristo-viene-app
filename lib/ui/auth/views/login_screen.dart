@@ -110,15 +110,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: InkWell(
+                    child: EnlaceAuth(
+                      texto: l10n.olvidasteContrasena,
                       onTap: () => context.go('/recuperar'),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text(
-                          l10n.olvidasteContrasena,
-                          style: t.enlaceChico,
-                        ),
-                      ),
                     ),
                   ),
                   const SizedBox(height: 36),

@@ -138,6 +138,7 @@ class _DireccionScreenState extends State<DireccionScreen> {
                             },
                           ),
                           FilaPerfil(
+                            mostrarSeparador: false,
                             etiqueta: l10n.distrito,
                             valor: d?.distrito ?? '—',
                             onTap: () async {

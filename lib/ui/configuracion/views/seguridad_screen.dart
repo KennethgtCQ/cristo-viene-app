@@ -155,6 +155,7 @@ class _SeguridadScreenState extends State<SeguridadScreen> {
                       ),
                     ),
                     FilaPerfil(
+                      mostrarSeparador: false,
                       etiqueta: l10n.sesionesActivas,
                       valor: l10n.sesionesActivasDesc,
                       onTap: _verSesiones,

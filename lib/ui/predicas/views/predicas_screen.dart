@@ -36,12 +36,7 @@ class _PredicasScreenState extends State<PredicasScreen> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.paddingPantalla,
-              16,
-              AppSizes.paddingPantalla,
-              0,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSizes.margenBarra),
             child: AppCabecera(titulo: l10n.navPredicas),
           ),
           const SizedBox(height: 16),

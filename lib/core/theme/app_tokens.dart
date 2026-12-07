@@ -30,7 +30,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.sombraBarra,
   });
 
-  static const _fuente = 'Aller';
+  static const fuente = 'Aller';
   static const _gris787878 = Color(0xFF787878);
   static const _grisA1A1A1 = Color(0xFFA1A1A1);
 
@@ -80,7 +80,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
         tabNoSeleccionada: const Color(0xFF363636),
         campoFondo: const Color(0xFF262626),
         tarjetaFondo: AppColors.fondoOscuro,
-        divisor: const Color(0xFF363636),
+        divisor: AppColors.separador,
         diaEventos: const Color(0xFFFFFFFF),
         sombraTarjeta: const [
           BoxShadow(
@@ -119,7 +119,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
         tabNoSeleccionada: const Color(0xFFF1F2F5),
         campoFondo: const Color(0xFFF0F0F0),
         tarjetaFondo: const Color(0xFFFFFFFF),
-        divisor: const Color(0xFFE6E6E6),
+        divisor: AppColors.separador,
         diaEventos: _gris787878,
         sombraTarjeta: const [
           BoxShadow(
@@ -140,7 +140,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
       );
 
   TextStyle _estilo(double tamano, FontWeight peso, Color color) => TextStyle(
-        fontFamily: _fuente,
+        fontFamily: fuente,
         fontSize: tamano,
         fontWeight: peso,
         color: color,
@@ -148,42 +148,42 @@ class AppTokens extends ThemeExtension<AppTokens> {
 
   // ---- Textos generales ----
   TextStyle get titulo => _estilo(24, FontWeight.w700, principal);
-  TextStyle get subtitulo => _estilo(16, FontWeight.w300, principal);
+  TextStyle get subtitulo => _estilo(20, FontWeight.w700, principal);
   TextStyle get descripcion => _estilo(16, FontWeight.w400, secundario);
   TextStyle get placeholder => _estilo(16, FontWeight.w400, secundario);
   TextStyle get campo => _estilo(16, FontWeight.w400, principal);
-  TextStyle get enlace => _estilo(16, FontWeight.w400, acento);
+  TextStyle get enlace => _estilo(14, FontWeight.w700, acento);
 
   // ---- Botones y tabs ----
-  TextStyle get opcion => _estilo(12, FontWeight.w400, opcionTexto);
-  TextStyle get accionPrincipal => _estilo(20, FontWeight.w400, sobreAcento);
+  TextStyle get opcion => _estilo(14, FontWeight.w400, opcionTexto);
+  TextStyle get accionPrincipal => _estilo(14, FontWeight.w700, sobreAcento);
   TextStyle get accionSecundaria =>
-      _estilo(20, FontWeight.w400, accionSecundariaTexto);
-  TextStyle get cerrar => _estilo(20, FontWeight.w400, principal);
-  TextStyle get tab => _estilo(12, FontWeight.w400, AppColors.blanco);
-  TextStyle get tabNoSeleccionadaTexto => _estilo(12, FontWeight.w400, principal);
+      _estilo(14, FontWeight.w700, accionSecundariaTexto);
+  TextStyle get cerrar => _estilo(14, FontWeight.w700, principal);
+  TextStyle get tab => _estilo(14, FontWeight.w700, AppColors.blanco);
+  TextStyle get tabNoSeleccionadaTexto => _estilo(14, FontWeight.w400, principal);
 
   // ---- Cards ----
-  TextStyle get cardTitulo => _estilo(12, FontWeight.w400, principal);
-  TextStyle get cardDetalle => _estilo(11, FontWeight.w300, secundario);
-  TextStyle get eventoTitulo => _estilo(12, FontWeight.w400, principal);
+  TextStyle get cardTitulo => _estilo(16, FontWeight.w700, principal);
+  TextStyle get cardDetalle => _estilo(12, FontWeight.w400, secundario);
+  TextStyle get eventoTitulo => _estilo(16, FontWeight.w700, principal);
   TextStyle get fechaProximo => _estilo(32, FontWeight.w400, principal);
   TextStyle get diaProximo => _estilo(12, FontWeight.w400, _gris787878);
   TextStyle get fechaEventos => _estilo(24, FontWeight.w400, principal);
   TextStyle get diaEventosTexto => _estilo(12, FontWeight.w400, diaEventos);
-  TextStyle get hora => _estilo(10, FontWeight.w300, _grisA1A1A1);
-  TextStyle get lugar => _estilo(10, FontWeight.w400, _gris787878);
+  TextStyle get hora => _estilo(12, FontWeight.w400, _grisA1A1A1);
+  TextStyle get lugar => _estilo(12, FontWeight.w400, _gris787878);
 
     // ---- Auth y legal ----
-  TextStyle get subtituloTenue => _estilo(16, FontWeight.w300, secundario);
-  TextStyle get enlaceChico => _estilo(12, FontWeight.w400, acento);
-  TextStyle get divisorTexto => _estilo(11, FontWeight.w300, _gris787878);
+  TextStyle get subtituloTenue => _estilo(16, FontWeight.w400, secundario);
+  TextStyle get enlaceChico => _estilo(14, FontWeight.w700, acento);
+  TextStyle get divisorTexto => _estilo(12, FontWeight.w400, _gris787878);
   TextStyle get otpDigito => _estilo(24, FontWeight.w400, principal);
   TextStyle get otpPlaceholder => _estilo(24, FontWeight.w400, _gris787878);
   TextStyle get legalTitulo => _estilo(20, FontWeight.w400, principal);
   TextStyle get legalFecha => _estilo(12, FontWeight.w300, _gris787878);
-  TextStyle get legalSeccion => _estilo(12, FontWeight.w400, principal);
-  TextStyle get legalCuerpo => _estilo(11, FontWeight.w300, secundario);
+  TextStyle get legalSeccion => _estilo(16, FontWeight.w700, principal);
+  TextStyle get legalCuerpo => _estilo(14, FontWeight.w400, secundario);
   TextStyle get errorTexto => _estilo(12, FontWeight.w400, const Color(0xFFD64545));
   
   @override

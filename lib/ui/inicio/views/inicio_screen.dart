@@ -11,7 +11,6 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_imagen.dart';
 import '../../../data/models/contenido.dart';
-import '../../../data/services/biblia/biblia_service.dart';
 import '../../../data/repositories/contenido_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/view_models/auth_view_model.dart';
@@ -30,9 +29,9 @@ class InicioScreen extends StatelessWidget {
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
-          AppSizes.paddingPantalla,
-          16,
-          AppSizes.paddingPantalla,
+          AppSizes.margenBarra,
+          0,
+          AppSizes.margenBarra,
           32,
         ),
         children: [
@@ -44,7 +43,6 @@ class InicioScreen extends StatelessWidget {
           const _Hero(),
           const SizedBox(height: 20),
           const _AccesosRapidos(),
-          const _VersiculoDiario(),
           const SizedBox(height: 28),
           Text(l10n.proximoEvento, style: t.subtitulo),
           const SizedBox(height: 12),
@@ -225,48 +223,5 @@ class _Vacio extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 16),
     child: Text(texto, style: context.tokens.descripcion),
-  );
-}
-
-class _VersiculoDiario extends StatefulWidget {
-  const _VersiculoDiario();
-  @override
-  State<_VersiculoDiario> createState() => _VersiculoDiarioState();
-}
-
-class _VersiculoDiarioState extends State<_VersiculoDiario> {
-  late Future<String> cita = cargar();
-  @override
-  void initState() {
-    super.initState();
-    BibliaService.instancia.versionActiva.addListener(actualizar);
-  }
-
-  void actualizar() => setState(() => cita = cargar());
-  @override
-  void dispose() {
-    BibliaService.instancia.versionActiva.removeListener(actualizar);
-    super.dispose();
-  }
-
-  Future<String> cargar() async {
-    final servicio = BibliaService.instancia;
-    await servicio.iniciar();
-    final id = servicio.prefs.getString('versionBibliaActiva') ?? 'NBLA';
-    final libros = await servicio.abrir(id);
-    final dia = servicio.diario(libros);
-    return '${dia.verso.texto}\n${libros[dia.libro].nombre} ${dia.cap + 1}:${dia.verso.etiqueta} ($id)';
-  }
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder<String>(
-    future: cita,
-    builder: (ctx, s) => s.hasData
-        ? ListTile(
-            title: const Text('Versículo del día'),
-            subtitle: Text(s.data!),
-            onTap: () => context.push('/biblia'),
-          )
-        : const SizedBox.shrink(),
   );
 }

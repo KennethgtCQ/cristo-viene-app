@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/app_text_field.dart';
 import '../../../data/models/admin_registro.dart';
 import '../../../data/repositories/admin_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/view_models/auth_view_model.dart';
 import '../view_models/admin_view_model.dart';
+import '../widgets/admin_dialog.dart';
 
 typedef _EditarRegistroAdmin = Future<void> Function(AdminRegistro registro);
 
@@ -586,64 +588,59 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(
-            ministry == null ? l10n.crearMinisterio : l10n.editarMinisterio,
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: name,
-                  decoration: InputDecoration(labelText: l10n.nombre),
-                ),
-                TextField(
-                  controller: description,
-                  decoration: InputDecoration(labelText: l10n.descripcion),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String?>(
-                  initialValue: leaderId,
-                  decoration: InputDecoration(labelText: l10n.asignarLider),
-                  items: [
+        builder: (dialogContext, setDialogState) => AdminDialog(
+          title: ministry == null
+              ? l10n.crearMinisterio
+              : l10n.editarMinisterio,
+          content: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppTextField(
+                controller: name,
+                hint: l10n.nombre,
+                mostrarEtiqueta: true,
+              ),
+              const SizedBox(height: 12),
+              AppTextField(
+                controller: description,
+                hint: l10n.descripcion,
+                mostrarEtiqueta: true,
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String?>(
+                isExpanded: true,
+                initialValue: leaderId,
+                decoration: InputDecoration(labelText: l10n.asignarLider),
+                items: [
+                  DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text(l10n.sinLider),
+                  ),
+                  if (existingLeaderMissing)
                     DropdownMenuItem<String?>(
-                      value: null,
-                      child: Text(l10n.sinLider),
+                      value: leaderId,
+                      child: Text(leaderId!),
                     ),
-                    if (existingLeaderMissing)
-                      DropdownMenuItem<String?>(
-                        value: leaderId,
-                        child: Text(leaderId!),
+                  for (final leader in leaders)
+                    DropdownMenuItem<String?>(
+                      value: leader.id,
+                      child: Text(
+                        '${leader.texto('nombre')} ${leader.texto('primerApellido')}'
+                            .trim(),
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    for (final leader in leaders)
-                      DropdownMenuItem<String?>(
-                        value: leader.id,
-                        child: Text(
-                          '${leader.texto('nombre')} ${leader.texto('primerApellido')}'
-                              .trim(),
-                        ),
-                      ),
-                  ],
-                  onChanged: (value) => setDialogState(() => leaderId = value),
-                ),
-              ],
-            ),
+                    ),
+                ],
+                onChanged: (value) => setDialogState(() => leaderId = value),
+              ),
+            ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(l10n.cancelar),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, {
-                'nombre': name.text.trim(),
-                'descripcion': description.text.trim(),
-                'idLider': leaderId,
-              }),
-              child: Text(l10n.guardar),
-            ),
-          ],
+          onSave: () => Navigator.pop(dialogContext, {
+            'nombre': name.text.trim(),
+            'descripcion': description.text.trim(),
+            'idLider': leaderId,
+          }),
         ),
       ),
     );
@@ -690,18 +687,20 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     final values = await showDialog<Map<String, String>>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(
-            category == null ? l10n.crearCategoria : l10n.editarCategoria,
-          ),
+        builder: (dialogContext, setDialogState) => AdminDialog(
+          title: category == null ? l10n.crearCategoria : l10n.editarCategoria,
           content: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
+              AppTextField(
                 controller: name,
-                decoration: InputDecoration(labelText: l10n.nombre),
+                hint: l10n.nombre,
+                mostrarEtiqueta: true,
               ),
+              const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: type,
                 decoration: InputDecoration(labelText: l10n.tipoCategoria),
                 items: [
@@ -723,19 +722,10 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
               ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(l10n.cancelar),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, {
-                'nombre': name.text.trim(),
-                'tipo': type,
-              }),
-              child: Text(l10n.guardar),
-            ),
-          ],
+          onSave: () => Navigator.pop(dialogContext, {
+            'nombre': name.text.trim(),
+            'tipo': type,
+          }),
         ),
       ),
     );
@@ -835,35 +825,25 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     final l10n = AppLocalizations.of(context);
     final result = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(title),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final field in fields)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: TextField(
-                    controller: controllers[field],
-                    decoration: InputDecoration(
-                      labelText: _fieldLabel(l10n, field),
-                    ),
-                  ),
+      builder: (dialogContext) => AdminDialog(
+        title: title,
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final field in fields)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: AppTextField(
+                  controller: controllers[field],
+                  hint: _fieldLabel(l10n, field),
+                  mostrarEtiqueta: true,
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancelar),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.guardar),
-          ),
-        ],
+        onCancel: () => Navigator.pop(dialogContext, false),
+        onSave: () => Navigator.pop(dialogContext, true),
       ),
     );
     if (result == true && context.mounted) {
@@ -946,26 +926,34 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
         horaInicio.hour * 60 + horaInicio.minute;
     final values = await showDialog<List<String>>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(event == null ? l10n.crearEvento : l10n.editarEvento),
+      builder: (dialogContext) => AdminDialog(
+        title: event == null ? l10n.crearEvento : l10n.editarEvento,
         content: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
+            AppTextField(
               controller: title,
-              decoration: InputDecoration(labelText: l10n.titulo),
+              hint: l10n.titulo,
+              mostrarEtiqueta: true,
             ),
-            TextField(
+            const SizedBox(height: 12),
+            AppTextField(
               controller: details,
-              decoration: InputDecoration(labelText: l10n.descripcion),
+              hint: l10n.descripcion,
+              mostrarEtiqueta: true,
             ),
-            TextField(
+            const SizedBox(height: 12),
+            AppTextField(
               controller: place,
-              decoration: InputDecoration(labelText: l10n.lugar),
+              hint: l10n.lugar,
+              mostrarEtiqueta: true,
             ),
-            TextField(
+            const SizedBox(height: 12),
+            AppTextField(
               controller: image,
-              decoration: InputDecoration(labelText: l10n.imagenPortadaUrl),
+              hint: l10n.imagenPortadaUrl,
+              mostrarEtiqueta: true,
             ),
             const SizedBox(height: 12),
             Text(
@@ -978,25 +966,16 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
               ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.cancelar),
-          ),
-          FilledButton(
-            onPressed: horarioValido
-                ? () => Navigator.pop(dialogContext, [
-                    title.text.trim(),
-                    details.text.trim(),
-                    place.text.trim(),
-                    image.text.trim(),
-                    _formatoHora(horaInicio),
-                    _formatoHora(horaFin),
-                  ])
-                : null,
-            child: Text(l10n.guardar),
-          ),
-        ],
+        onSave: horarioValido
+            ? () => Navigator.pop(dialogContext, [
+                title.text.trim(),
+                details.text.trim(),
+                place.text.trim(),
+                image.text.trim(),
+                _formatoHora(horaInicio),
+                _formatoHora(horaFin),
+              ])
+            : null,
       ),
     );
     if (values != null && context.mounted && values.first.isNotEmpty) {

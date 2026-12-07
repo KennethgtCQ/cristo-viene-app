@@ -9,6 +9,7 @@ class AppTextField extends StatelessWidget {
     super.key,
     required this.hint,
     this.controller,
+    this.mostrarEtiqueta = false,
     this.icono,
     this.obscureText = false,
     this.keyboardType,
@@ -21,6 +22,7 @@ class AppTextField extends StatelessWidget {
   });
 
   final String hint;
+  final bool mostrarEtiqueta;
   final TextEditingController? controller;
   final String? icono;
   final bool obscureText;
@@ -48,6 +50,7 @@ class AppTextField extends StatelessWidget {
       cursorColor: t.acento,
       decoration: InputDecoration(
         hintText: hint,
+        labelText: mostrarEtiqueta ? hint : null,
         constraints: const BoxConstraints(minHeight: AppSizes.alturaControl),
         contentPadding: EdgeInsets.fromLTRB(icono == null ? 26 : 0, 15, 15, 15),
         prefixIcon: icono == null

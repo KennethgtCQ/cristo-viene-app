@@ -11,6 +11,7 @@ abstract final class AppColors {
   /// Orden del selector de acento (pantalla Apariencia).
   static const acentos = <Color>[amarillo, azul, verde, morado, magenta];
 
+  static const separador = Color(0xFF4F4F4F);
   static const blanco = Color(0xFFFFFFFF);
   static const negro = Color(0xFF000000);
   static const fondoOscuro = Color(0xFF1C1C1C);
