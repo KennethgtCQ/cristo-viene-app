@@ -25,9 +25,28 @@ export const prepararSinpe = onCall(async ({auth, data}) => {
         throw new HttpsError("already-exists", "La operación ya fue registrada.");
       }
     } else {
-      tx.create(ofrenda, {idUsuario: auth.uid, idIniciativa, idBanco, monto, fecha: FieldValue.serverTimestamp()});
-      tx.update(iniciativa, {montoRecaudado: FieldValue.increment(monto)});
+      tx.create(ofrenda, {idUsuario: auth.uid, idIniciativa, idBanco, monto, estado: "pendiente", moneda: "CRC", fecha: FieldValue.serverTimestamp()});
+
     }
     return {sms: ["PASE", monto, numero, "OFRENDA"].join(" ")};
+  });
+});
+
+export const confirmarOfrenda = onCall(async ({auth, data}) => {
+  if (!auth) throw new HttpsError("unauthenticated", "Inicia sesión.");
+  if (typeof data?.id !== "string" || !data.id || data.id.includes("/")) {
+    throw new HttpsError("invalid-argument", "Identificador inválido.");
+  }
+  const db = getFirestore();
+  const ofrenda = db.collection("ofrendas").doc(data.id);
+  await db.runTransaction(async tx => {
+    const [perfil, registro] = await tx.getAll(db.collection("usuarios").doc(auth.uid), ofrenda);
+    if (!perfil.data()?.activo || perfil.get("idRol") !== "admin") {
+      throw new HttpsError("permission-denied", "Requiere administración.");
+    }
+    if (registro.data()?.estado === "confirmada") return;
+    if (registro.data()?.estado !== "pendiente") throw new HttpsError("failed-precondition", "La ofrenda no está pendiente.");
+    tx.update(ofrenda, {estado: "confirmada", idUsuarioActualizacion: auth.uid, fechaConfirmacion: FieldValue.serverTimestamp()});
+    tx.update(db.collection("iniciativas").doc(registro.get("idIniciativa")), {montoRecaudado: FieldValue.increment(registro.get("monto"))});
   });
 });
