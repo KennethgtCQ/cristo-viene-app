@@ -29,9 +29,10 @@ class AdminViewModel extends ChangeNotifier {
   List<AdminRegistro> eventos = const [];
   List<AdminRegistro> iniciativas = const [];
   List<AdminRegistro> bancos = const [];
-  List<AdminRegistro> ofrendas = const [];
+  int totalUsuarios = 0, revisionUsuarios = 0;
+  Future<void> confirmarOfrenda(String id) =>
+      operar(() => _repository.confirmarOfrenda(id));
   List<AdminRegistro> categorias = const [];
-  List<AdminRegistro> logs = const [];
 
   Future<void> cargar(AdminSeccion seccion) async {
     cargando = true;
@@ -40,17 +41,16 @@ class AdminViewModel extends ChangeNotifier {
     try {
       switch (seccion) {
         case AdminSeccion.resumen:
-          final resultado = await Future.wait([
-            _repository.usuarios(),
+          final datos = await (
+            _repository.totalUsuarios(),
             _repository.publicacionesRevision(),
             _repository.eventos(),
-          ]);
-          usuarios = resultado[0];
-          publicacionesRevision = resultado[1];
-          eventos = resultado[2];
+          ).wait;
+          totalUsuarios = datos.$1;
+          publicacionesRevision = datos.$2;
+          eventos = datos.$3;
           break;
         case AdminSeccion.usuarios:
-          usuarios = await _repository.usuarios();
           break;
         case AdminSeccion.ministerios:
           ministerios = await _repository.ministerios();
@@ -72,17 +72,14 @@ class AdminViewModel extends ChangeNotifier {
           final resultado = await Future.wait([
             _repository.iniciativas(),
             _repository.bancos(),
-            _repository.ofrendas(),
           ]);
           iniciativas = resultado[0];
           bancos = resultado[1];
-          ofrendas = resultado[2];
           break;
         case AdminSeccion.categorias:
           categorias = await _repository.categorias();
           break;
         case AdminSeccion.auditoria:
-          logs = await _repository.logs();
           break;
         case AdminSeccion.legal:
           break;
@@ -114,7 +111,7 @@ class AdminViewModel extends ChangeNotifier {
     await operar(
       () => _repository.actualizarUsuario(uid: uid, rol: rol, activo: activo),
     );
-    usuarios = await _repository.usuarios();
+    revisionUsuarios++;
     notifyListeners();
   }
 

@@ -1,3 +1,7 @@
+import 'package:cloud_functions/cloud_functions.dart';
+
+import 'contenido_repository.dart' show Pagina;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/admin_registro.dart';
@@ -59,14 +63,39 @@ class AdminRepositoryFirebase implements AdminRepository {
   Future<List<AdminRegistro>> bancos() =>
       _load('bancosSinpe', orderBy: 'orden');
   @override
-  Future<List<AdminRegistro>> ofrendas() =>
-      _load('ofrendas', orderBy: 'fecha', descending: true);
+  Future<int> totalUsuarios() async =>
+      (await _db.collection('usuarios').count().get()).count ?? 0;
+  @override
+  Future<void> confirmarOfrenda(String id) async {
+    await FirebaseFunctions.instance.httpsCallable('confirmarOfrenda').call({
+      'id': id,
+    });
+  }
+
+  Future<Pagina<AdminRegistro>> _pagina(
+    Query<Map<String, dynamic>> consulta,
+  ) async {
+    final docs = (await consulta.limit(25).get()).docs;
+    return Pagina(
+      [for (final d in docs) AdminRegistro(id: d.id, datos: d.data())],
+      docs.length == 25
+          ? () => _pagina(consulta.startAfterDocument(docs.last))
+          : null,
+    );
+  }
+
+  @override
+  Future<Pagina<AdminRegistro>> paginaUsuarios() =>
+      _pagina(_db.collection('usuarios').orderBy('nombre'));
+  @override
+  Future<Pagina<AdminRegistro>> paginaOfrendas() =>
+      _pagina(_db.collection('ofrendas').orderBy('fecha', descending: true));
   @override
   Future<List<AdminRegistro>> categorias() =>
       _load('categorias', orderBy: 'nombre');
   @override
-  Future<List<AdminRegistro>> logs() =>
-      _load('logs', orderBy: 'fecha', descending: true);
+  Future<Pagina<AdminRegistro>> paginaLogs() =>
+      _pagina(_db.collection('logs').orderBy('fecha', descending: true));
 
   @override
   Future<void> actualizarUsuario({

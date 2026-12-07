@@ -396,7 +396,9 @@ class _AsistenciaTab extends StatelessWidget {
                 color: t.campoFondo,
                 child: ListTile(
                   title: Text(
-                    reunion.titulo,
+                    reunion.registroCompleto
+                        ? reunion.titulo
+                        : '${reunion.titulo} · Registro incompleto',
                     style: t.cardTitulo.copyWith(fontWeight: FontWeight.w700),
                   ),
                   subtitle: Text(
@@ -473,7 +475,12 @@ Future<void> _editarAsistencia(
       await vm.guardarAsistencia(
         idMinisterio: idMinisterio,
         idReunion: reunion.id,
-        asistencia: records,
+        asistencia: records.where((r) {
+          final previo = initial[r.idMiembro];
+          return previo == null ||
+              previo.presente != r.presente ||
+              previo.justificacion != r.justificacion;
+        }).toList(),
       );
     }
     if (context.mounted) {
@@ -481,7 +488,13 @@ Future<void> _editarAsistencia(
       if (context.mounted) _aviso(context, l10n.asistenciaGuardada);
     }
   } catch (_) {
-    if (context.mounted) _aviso(context, l10n.errorGuardarGestion);
+    await vm.cargarReuniones(idMinisterio);
+    if (context.mounted) {
+      _aviso(
+        context,
+        'No se completó el guardado. Abre la reunión para revisar los registros y reintentar.',
+      );
+    }
   }
 }
 

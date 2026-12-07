@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart' show DateUtils;
+
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -16,44 +18,161 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
   final ContenidoService _contenido;
   final AuthService _auth;
 
-  Future<Pagina<T>> _pagina<T>(Query<Map<String,dynamic>> consulta,
-      T Function(DocumentSnapshot<Map<String,dynamic>>) convertir) async {
+  Future<Pagina<T>> _pagina<T>(
+    Query<Map<String, dynamic>> consulta,
+    T Function(DocumentSnapshot<Map<String, dynamic>>) convertir,
+  ) async {
     final docs = (await consulta.limit(20).get()).docs;
-    return Pagina(docs.map(convertir).toList(), docs.length < 20 ? null :
-      () => _pagina(consulta.startAfterDocument(docs.last), convertir));
+    return Pagina(
+      docs.map(convertir).toList(),
+      docs.length < 20
+          ? null
+          : () => _pagina(consulta.startAfterDocument(docs.last), convertir),
+    );
   }
+
   @override
-  Future<Pagina<Publicacion>> paginaBoletin() => _pagina(FirebaseFirestore.instance.collection('boletin')
-    .where('estado', isEqualTo: 'publicada').orderBy('fechaPublicacion', descending: true), _publicacion);
+  Future<Pagina<Evento>> paginaEventos(bool pasados) {
+    final ahora = DateTime.now();
+    final dia = DateTime(ahora.year, ahora.month, ahora.day);
+    final q = FirebaseFirestore.instance
+        .collection('eventos')
+        .where('activo', isEqualTo: true);
+    return _pagina(
+      pasados
+          ? q
+                .where(
+                  'fecha',
+                  isLessThan: DateTime(dia.year, dia.month, dia.day + 1),
+                )
+                .orderBy('fecha', descending: true)
+          : q.where('fecha', isGreaterThanOrEqualTo: dia).orderBy('fecha'),
+      _evento,
+    );
+  }
+
   @override
-  Future<Pagina<Peticion>> paginaOraciones() => _pagina(FirebaseFirestore.instance.collection('peticionesOracion')
-    .where('visibilidad', isEqualTo: 'publica')
-    .where(Filter.or(Filter('esAnonima', isEqualTo: false), Filter('idAutor', isNull: true)))
-    .orderBy('fechaActualizacion', descending: true), _peticion);
+  Future<Pagina<Ministerio>> paginaMinisterios() => _pagina(
+    FirebaseFirestore.instance
+        .collection('ministerios')
+        .where('activo', isEqualTo: true)
+        .where('publico', isEqualTo: true),
+    (doc) => _ministerio(doc, const []),
+  );
   @override
-  Future<List<Publicacion>> noticiasInicio() async =>
-    (await _contenido.publicaciones(limite: 2)).map(_publicacion).toList();
+  Future<Pagina<Notificacion>> paginaAvisos() => _pagina(
+    FirebaseFirestore.instance
+        .collection('usuarios')
+        .doc(_uid)
+        .collection('notificaciones')
+        .orderBy('fechaActualizacion', descending: true),
+    _notificacion,
+  );
   @override
-  Future<List<Evento>> eventosInicio() async {
+  Future<Pagina<Peticion>> paginaPropias() {
+    final db = FirebaseFirestore.instance;
+    final peticiones = db.collection('peticionesOracion');
+    Future<Pagina<Peticion>> cargar(
+      Query<Map<String, dynamic>>? propias,
+      Query<Map<String, dynamic>>? autorias,
+    ) async {
+      final directas = await propias?.limit(10).get();
+      final indices = await autorias?.limit(10).get();
+      final privadas = await Future.wait([
+        for (final doc
+            in indices?.docs ?? <QueryDocumentSnapshot<Map<String, dynamic>>>[])
+          peticiones.doc(doc.id).get(),
+      ]);
+      final items = [
+        if (directas != null) ...directas.docs.map(_peticion),
+        ...privadas.where((d) => d.exists).map(_peticion),
+      ];
+      final masPropias = directas?.size == 10
+          ? propias!.startAfterDocument(directas!.docs.last)
+          : null;
+      final masAutorias = indices?.size == 10
+          ? autorias!.startAfterDocument(indices!.docs.last)
+          : null;
+      return Pagina(
+        items,
+        masPropias == null && masAutorias == null
+            ? null
+            : () => cargar(masPropias, masAutorias),
+      );
+    }
+
+    return cargar(
+      peticiones
+          .where('idAutor', isEqualTo: _uid)
+          .orderBy('fechaCreacion', descending: true),
+      db
+          .collection('autoriasPeticiones')
+          .where('uid', isEqualTo: _uid)
+          .orderBy(FieldPath.documentId),
+    );
+  }
+
+  @override
+  Future<Pagina<Publicacion>> paginaBoletin() => _pagina(
+    FirebaseFirestore.instance
+        .collection('boletin')
+        .where('estado', isEqualTo: 'publicada')
+        .orderBy('fechaPublicacion', descending: true),
+    _publicacion,
+  );
+  @override
+  Future<Pagina<Peticion>> paginaOraciones() => _pagina(
+    FirebaseFirestore.instance
+        .collection('peticionesOracion')
+        .where('visibilidad', isEqualTo: 'publica')
+        .where(
+          Filter.or(
+            Filter('esAnonima', isEqualTo: false),
+            Filter('idAutor', isNull: true),
+          ),
+        )
+        .orderBy('fechaActualizacion', descending: true),
+    _peticion,
+  );
+  final _noticiasInicio = _CacheInicio<Publicacion>();
+  final _eventosInicio = _CacheInicio<Evento>();
+  @override
+  Future<List<Publicacion>> noticiasInicio() => _noticiasInicio.obtener(
+    _auth.uidActual,
+    () async =>
+        (await _contenido.publicaciones(limite: 2)).map(_publicacion).toList(),
+  );
+  @override
+  Future<List<Evento>> eventosInicio() =>
+      _eventosInicio.obtener(_auth.uidActual, _proximos);
+  Future<List<Evento>> _proximos() async {
     final hoy = DateTime.now();
-    final consulta = FirebaseFirestore.instance.collection('eventos').where('activo', isEqualTo: true)
-      .where('fecha', isGreaterThanOrEqualTo: DateTime(hoy.year,hoy.month,hoy.day)).orderBy('fecha');
-    Query<Map<String,dynamic>> pagina = consulta;
+    final consulta = FirebaseFirestore.instance
+        .collection('eventos')
+        .where('activo', isEqualTo: true)
+        .where(
+          'fecha',
+          isGreaterThanOrEqualTo: DateTime(hoy.year, hoy.month, hoy.day),
+        )
+        .orderBy('fecha');
+    Query<Map<String, dynamic>> pagina = consulta;
     final candidatos = <Evento>[];
     while (true) {
       final docs = (await pagina.limit(12).get()).docs;
       for (final doc in docs) {
         final e = _evento(doc);
-        if (candidatos.isNotEmpty && DateUtils.dateOnly(e.inicio).isAfter(DateUtils.dateOnly(candidatos.first.inicio))) {
-          candidatos.sort((a,b) => a.inicio.compareTo(b.inicio));
+        if (candidatos.isNotEmpty &&
+            DateUtils.dateOnly(e.inicio)
+                .isAfter(DateUtils.dateOnly(candidatos.first.inicio))) {
+          candidatos.sort((a, b) => a.inicio.compareTo(b.inicio));
           return candidatos.take(1).toList();
         }
-        if(e.esProximo) candidatos.add(e);
+        if (e.esProximo) candidatos.add(e);
       }
       if (docs.length < 12) break;
       pagina = consulta.startAfterDocument(docs.last);
     }
-    candidatos.sort((a,b) => a.inicio.compareTo(b.inicio));
+    candidatos.sort((a, b) => a.inicio.compareTo(b.inicio));
     return candidatos.take(1).toList();
   }
 
@@ -91,24 +210,67 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
   Future<List<Predica>> predicas() async {
     final prefs = await SharedPreferences.getInstance();
     final clave = 'catalogoPredicas.${_auth.uidActual}';
-    final guardado = prefs.getString(clave);
-    final anterior = guardado == null ? null : jsonDecode(guardado) as Map;
+    final anterior = await _catalogoGuardado(prefs, clave);
     List predicas;
-    if (anterior != null && (anterior['vence'] as int) > DateTime.now().millisecondsSinceEpoch) {
+    if (anterior != null &&
+        (anterior['vence'] as int) > DateTime.now().millisecondsSinceEpoch) {
       predicas = anterior['predicas'] as List;
     } else {
       try {
-        final respuesta = await FirebaseFunctions.instance.httpsCallable(
-          'catalogoPredicasSoundCloud',
-          options: HttpsCallableOptions(timeout: const Duration(seconds: 125)),
-        ).call<Map<String,dynamic>>();
+        final respuesta = await FirebaseFunctions.instance
+            .httpsCallable(
+              'catalogoPredicasSoundCloud',
+              options: HttpsCallableOptions(
+                timeout: const Duration(seconds: 125),
+              ),
+            )
+            .call<Map<String, dynamic>>();
         predicas = respuesta.data['predicas'] as List;
-        if (respuesta.data['vence'] is int) await prefs.setString(clave, jsonEncode(respuesta.data));
+        if (respuesta.data['vence'] is int) {
+          await prefs.setString(clave, jsonEncode(respuesta.data));
+        }
       } on FirebaseFunctionsException catch (e) {
-        if (anterior == null || !['unavailable','deadline-exceeded'].contains(e.code)) rethrow;
+        if (anterior == null ||
+            !['unavailable', 'deadline-exceeded'].contains(e.code)) {
+          rethrow;
+        }
         predicas = anterior['predicas'] as List;
       }
     }
+    return _decodificarPredicas(predicas);
+  }
+
+  Future<Map?> _catalogoGuardado(SharedPreferences prefs, String clave) async {
+    Map? anterior;
+    final guardado = prefs.getString(clave);
+    if (guardado != null) {
+      try {
+        final datos = jsonDecode(guardado);
+        if (datos is Map &&
+            datos['vence'] is int &&
+            datos['predicas'] is List) {
+          anterior = datos;
+        }
+      } on FormatException {
+        await prefs.remove(clave);
+      }
+    }
+    return anterior;
+  }
+
+  @override
+  Future<List<Predica>?> predicasGuardadas() async {
+    final prefs = await SharedPreferences.getInstance();
+    final catalogo = await _catalogoGuardado(
+      prefs,
+      'catalogoPredicas.${_auth.uidActual}',
+    );
+    return catalogo == null
+        ? null
+        : _decodificarPredicas(catalogo['predicas'] as List);
+  }
+
+  List<Predica> _decodificarPredicas(List predicas) {
     return predicas.map((item) {
       final datos = item as Map;
       return Predica(
@@ -127,8 +289,7 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
   @override
   Future<List<Ministerio>> ministerios() async {
     final docs = await _contenido.ministerios();
-    final eventos = await this.eventos();
-    return docs.map((doc) => _ministerio(doc, eventos)).toList();
+    return docs.map((doc) => _ministerio(doc, const [])).toList();
   }
 
   @override
@@ -141,7 +302,9 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
         datos['publico'] != true) {
       return null;
     }
-    final eventos = (await _contenido.eventos(ministerio: id)).map(_evento).toList()..sort((a,b) => a.inicio.compareTo(b.inicio));
+    final eventos = (await _contenido.eventos(
+      ministerio: id,
+    )).map(_evento).toList()..sort((a, b) => a.inicio.compareTo(b.inicio));
     return _ministerio(doc, eventos);
   }
 
@@ -210,9 +373,12 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
 
   @override
   Future<void> leerAviso(String id) async {
-    await FirebaseFunctions.instance.httpsCallable('leerNotificacion').call({
-      'id': id,
-    });
+    await FirebaseFirestore.instance
+        .collection('usuarios')
+        .doc(_uid)
+        .collection('notificaciones')
+        .doc(id)
+        .update({'leida': true});
   }
 
   @override
@@ -242,6 +408,19 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
     coleccion == 'boletin' ? 'likes' : 'oraciones',
   ).doc(_uid);
   @override
+  Future<Map<String, dynamic>> estadisticas(
+    String coleccion,
+    String id,
+  ) async =>
+      (await FirebaseFirestore.instance
+              .collection(coleccion)
+              .doc(id)
+              .collection('estadisticas')
+              .doc('totales')
+              .get())
+          .data() ??
+      {};
+  @override
   Future<bool> reaccion(String coleccion, String id) async =>
       (await _reaccion(coleccion, id).get()).exists;
   @override
@@ -250,7 +429,10 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
     await FirebaseFirestore.instance.runTransaction((tx) async {
       if ((await tx.get(ref)).exists == activar) return;
       if (activar) {
-        tx.set(ref, {if (coleccion != 'boletin') 'fechaCreacion': FieldValue.serverTimestamp()});
+        tx.set(ref, {
+          if (coleccion != 'boletin')
+            'fechaCreacion': FieldValue.serverTimestamp(),
+        });
       } else {
         tx.delete(ref);
       }
@@ -258,25 +440,30 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
   }
 
   @override
-  Future<List<String>> comentarios(String coleccion, String id) async =>
-      (await _hijos(
-            coleccion,
-            id,
-            'comentarios',
-          ).orderBy('fechaCreacion', descending: true).limit(30).get()).docs
-          .map((d) => _texto(d.data()['texto']))
-          .toList();
+  Future<Pagina<Comentario>> paginaComentarios(String coleccion, String id) =>
+      _pagina(
+        _hijos(
+          coleccion,
+          id,
+          'comentarios',
+        ).orderBy('fechaCreacion', descending: true),
+        (d) => (id: d.id, texto: _texto(d.data()?['texto'])),
+      );
   @override
-  Future<void> comentar(String coleccion, String id, String texto) async {
+  Future<String> comentar(String coleccion, String id, String texto) async {
     final uid = _uid;
     final perfil = await _contenido.obtenerPerfil(uid);
-    await _hijos(coleccion, id, 'comentarios').add({
+    final comentario = await _hijos(coleccion, id, 'comentarios').add({
       'idAutor': uid,
-      'autorNombre': [_texto(perfil?['nombre']), _texto(perfil?['primerApellido'])].join(' ').trim(),
+      'autorNombre': [
+        _texto(perfil?['nombre']),
+        _texto(perfil?['primerApellido']),
+      ].join(' ').trim(),
       'autorFotoUrl': _texto(perfil?['fotoUrl']),
       'texto': texto.trim(),
       'fechaCreacion': FieldValue.serverTimestamp(),
     });
+    return comentario.id;
   }
 
   @override
@@ -357,8 +544,8 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
     );
   }
 
-  Notificacion _notificacion(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = doc.data();
+  Notificacion _notificacion(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data()!;
     final tipo = switch (_texto(data['tipo'])) {
       'evento' => TipoNotificacion.evento,
       'anuncio' ||
@@ -403,5 +590,42 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
     final h = int.tryParse(hora[0]) ?? 0;
     final m = int.tryParse(hora[1]) ?? 0;
     return DateTime(fecha.year, fecha.month, fecha.day, h, m);
+  }
+}
+
+class _CacheInicio<T> {
+  String? usuario;
+  List<T>? datos;
+  DateTime? vence;
+  Future<List<T>>? pendiente;
+  Future<List<T>> obtener(String? uid, Future<List<T>> Function() cargar) {
+    if (usuario != uid) {
+      usuario = uid;
+      datos = null;
+      vence = null;
+      pendiente = null;
+    }
+    if (datos != null && DateTime.now().isBefore(vence!)) {
+      return Future.value(datos);
+    }
+    return pendiente ??= cargar()
+        .then((lista) {
+          if (usuario == uid) {
+            datos = lista;
+            vence = DateTime.now().add(const Duration(minutes: 2));
+          }
+          return lista;
+        })
+        .onError<FirebaseException>((error, pila) {
+          if (usuario == uid &&
+              datos != null &&
+              ['unavailable', 'deadline-exceeded'].contains(error.code)) {
+            return datos!;
+          }
+          Error.throwWithStackTrace(error, pila);
+        })
+        .whenComplete(() {
+          if (usuario == uid) pendiente = null;
+        });
   }
 }

@@ -2,13 +2,32 @@
   "hosting": {
     "site": "cv-app-67cf4-biblia",
     "public": "build/hosting-biblia",
-    "predeploy": ["node tool/prepare_hosting.cjs --solo-biblia"],
-    "headers": [{
-      "source": "/biblia/**",
-      "headers": [
-        {"key": "Access-Control-Allow-Origin", "value": "*"},
-        {"key": "Cache-Control", "value": "public, max-age=3600"}
-      ]
-    }]
+    "predeploy": [
+      "node tool/prepare_hosting.cjs --solo-biblia"
+    ],
+    "headers": [
+      {
+        "source": "/biblia/**",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=3600"
+          }
+        ]
+      },
+      {
+        "source": "/biblia/*/*.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      }
+    ]
   }
 }

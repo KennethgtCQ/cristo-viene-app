@@ -1,5 +1,6 @@
+import {createHash} from "node:crypto";
 import { initializeApp } from "firebase-admin/app";
-import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
+import { Timestamp, getFirestore } from "firebase-admin/firestore";
 import { setGlobalOptions } from "firebase-functions/v2";
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
 
@@ -65,17 +66,15 @@ function registrarCambio(coleccion: ColeccionAuditable) {
       JSON.stringify(datosAnteriores?.[campo] ?? null)
         !== JSON.stringify(datosNuevos?.[campo] ?? null),
     );
-    if (anterior && nuevo && (coleccion === "boletin" || coleccion === "peticionesOracion")) {
-      const contadores = ["contadorLikes", "contadorOraciones", "contadorComentarios"];
-      const claves = new Set([...Object.keys(anterior), ...Object.keys(nuevo)]);
-      if ([...claves].every(key => contadores.includes(key) ||
-        JSON.stringify(anterior[key]) === JSON.stringify(nuevo[key]))) return;
-    }
+    if (anterior && nuevo && camposCambiados.length === 0) return;
     const actor = nuevo?.idUsuarioActualizacion ?? nuevo?.idAutor ?? nuevo?.idUsuario
       ?? anterior?.idUsuarioActualizacion ?? anterior?.idAutor ?? anterior?.idUsuario
       ?? (coleccion === "usuarios" ? String(event.params.documentId) : null);
 
-    await db.collection("logs").add({
+    const id = createHash("sha256").update(event.source + "/" + event.id).digest("hex");
+    const dias = Number(process.env.AUDIT_RETENTION_DAYS);
+    const fecha = Timestamp.fromDate(new Date(event.time));
+    await db.collection("logs").doc(id).set({
       coleccion,
       idDocumento: String(event.params.documentId),
       accion: anterior == null ? "crear" : nuevo == null ? "eliminar" : "actualizar",
@@ -86,7 +85,8 @@ function registrarCambio(coleccion: ColeccionAuditable) {
       ip: null,
       userAgent: null,
       origen: "cloudFunction",
-      fecha: FieldValue.serverTimestamp(),
+      fecha,
+      ...(Number.isSafeInteger(dias) && dias > 0 ? {expiraEn: Timestamp.fromMillis(fecha.toMillis()+dias*86400000)} : {}),
     });
   };
 }

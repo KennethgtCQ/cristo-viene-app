@@ -1,10 +1,14 @@
 import '../../../core/widgets/lista_paginada.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/constants/app_icons.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/placeholders.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -36,7 +40,8 @@ class _OracionesScreenState extends State<OracionesScreen> {
     if (enviada == true && mounted) {
       final l10n = AppLocalizations.of(context);
       setState(() => version++);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.peticionEnviada)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.peticionEnviada)));
     }
   }
 
@@ -53,7 +58,8 @@ class _OracionesScreenState extends State<OracionesScreen> {
           children: [
             AppEncabezado(
               titulo: l10n.accesoOraciones,
-              onAtras: () => context.canPop() ? context.pop() : context.go('/inicio'),
+              onAtras: () =>
+                  context.canPop() ? context.pop() : context.go('/inicio'),
             ),
             Expanded(
               child: ListaPaginada<Peticion>(
@@ -61,46 +67,78 @@ class _OracionesScreenState extends State<OracionesScreen> {
                 primera: context.read<ContenidoRepository>().paginaOraciones,
                 id: (p) => p.id,
                 builder: (context, lista, pie) {
-                  return ListView(
-                    padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 8, AppSizes.paddingPantalla, 32),
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(AppSizes.radio),
-                        child: SizedBox(
-                          height: 150,
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              AppImagen(url: AppPlaceholders.hero),
-                              const DecoratedBox(decoration: BoxDecoration(color: Color(0x66000000))),
-                              Padding(
-                                padding: const EdgeInsets.all(18),
-                                child: Align(
-                                  alignment: Alignment.bottomLeft,
-                                  child: Text(l10n.peticionesTitulo, style: t.titulo.copyWith(color: Colors.white)),
-                                ),
-                              ),
-                            ],
+                  return ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSizes.paddingPantalla,
+                      8,
+                      AppSizes.paddingPantalla,
+                      32,
+                    ),
+                    itemCount: lista.length + 2,
+                    itemBuilder: (context, i) {
+                      if (i == lista.length + 1) return pie;
+                      if (i > 0) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: _TarjetaPeticion(
+                            key: ValueKey(lista[i - 1].id),
+                            peticion: lista[i - 1],
+                            locale: locale,
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Text(l10n.peticionesDescripcion, style: t.subtituloTenue),
-                      const SizedBox(height: 18),
-                      AppButton(texto: l10n.agregarPeticion, onPressed: _nueva),
-                      const SizedBox(height: 12),
-                      AppButton(
-                        texto: l10n.misPeticionesTitulo,
-                        tipo: AppButtonTipo.cerrar,
-                        onPressed: () => context.push('/oraciones/mias'),
-                      ),
-                      const SizedBox(height: 20),
-                      for (final p in lista) ...[
-                        _TarjetaPeticion(peticion: p, locale: locale),
-                        const SizedBox(height: 14),
-                      ],
-                      pie,
-                    ],
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(AppSizes.radio),
+                            child: SizedBox(
+                              height: 150,
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  AppImagen(url: AppPlaceholders.hero),
+                                  const DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: Color(0x66000000),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.all(18),
+                                    child: Align(
+                                      alignment: Alignment.bottomLeft,
+                                      child: Text(
+                                        l10n.peticionesTitulo,
+                                        style: t.titulo.copyWith(
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            l10n.peticionesDescripcion,
+                            style: t.subtituloTenue,
+                          ),
+                          const SizedBox(height: 18),
+                          AppButton(
+                            texto: l10n.agregarPeticion,
+                            onPressed: _nueva,
+                          ),
+                          const SizedBox(height: 12),
+                          AppButton(
+                            texto: l10n.misPeticionesTitulo,
+                            tipo: AppButtonTipo.cerrar,
+                            onPressed: () => context.push('/oraciones/mias'),
+                          ),
+                          const SizedBox(height: 20),
+                        ],
+                      );
+                    },
                   );
                 },
               ),
@@ -114,7 +152,11 @@ class _OracionesScreenState extends State<OracionesScreen> {
 
 /// Tarjeta de petición: autor (o anónimo), fecha, texto y contadores.
 class _TarjetaPeticion extends StatelessWidget {
-  const _TarjetaPeticion({required this.peticion, required this.locale});
+  const _TarjetaPeticion({
+    super.key,
+    required this.peticion,
+    required this.locale,
+  });
 
   final Peticion peticion;
   final String locale;
@@ -143,7 +185,13 @@ class _TarjetaPeticion extends StatelessWidget {
           const SizedBox(height: 12),
           Divider(color: t.divisor, height: 1),
           const SizedBox(height: 10),
-          InteraccionesContenido(key:ValueKey(peticion.id),coleccion:'peticionesOracion',id:peticion.id,reacciones:peticion.oraciones,comentarios:peticion.comentarios),
+          InteraccionesContenido(
+            key: ValueKey(peticion.id),
+            coleccion: 'peticionesOracion',
+            id: peticion.id,
+            reacciones: peticion.oraciones,
+            comentarios: peticion.comentarios,
+          ),
         ],
       ),
     );

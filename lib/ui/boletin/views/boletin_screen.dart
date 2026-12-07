@@ -1,8 +1,10 @@
 import '../../../core/widgets/lista_paginada.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_card.dart';
@@ -27,13 +29,19 @@ class BoletinScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AppEncabezado(titulo: l10n.accesoBoletin, onAtras: () => context.go('/inicio')),
+            AppEncabezado(
+              titulo: l10n.accesoBoletin,
+              onAtras: () => context.go('/inicio'),
+            ),
             Expanded(
               child: ListaPaginada<Publicacion>(
+                porScroll: true,
                 primera: repo.paginaBoletin,
                 id: (p) => p.id,
                 builder: (context, todas, pie) {
-                  if (todas.isEmpty) return Center(child: Text(l10n.sinContenido));
+                  if (todas.isEmpty) {
+                    return Center(child: Text(l10n.sinContenido));
+                  }
                   final destacadas = todas.where((p) => p.destacada).toList();
                   return ListView(
                     padding: const EdgeInsets.only(bottom: 32),
@@ -43,38 +51,73 @@ class BoletinScreen extends StatelessWidget {
                           height: 240,
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.symmetric(horizontal: AppSizes.paddingPantalla),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSizes.paddingPantalla,
+                            ),
                             itemCount: destacadas.length,
-                            separatorBuilder: (_, _) => const SizedBox(width: 14),
-                            itemBuilder: (_, i) => _Destacada(publicacion: destacadas[i]),
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 14),
+                            itemBuilder: (_, i) =>
+                                _Destacada(publicacion: destacadas[i]),
                           ),
                         ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 24, AppSizes.paddingPantalla, 12),
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSizes.paddingPantalla,
+                          24,
+                          AppSizes.paddingPantalla,
+                          12,
+                        ),
                         child: Text(l10n.loMasReciente, style: t.subtitulo),
                       ),
                       for (final p in todas)
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 0, AppSizes.paddingPantalla, 14),
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSizes.paddingPantalla,
+                            0,
+                            AppSizes.paddingPantalla,
+                            14,
+                          ),
                           child: AppCard(
                             onTap: () => context.push('/boletin/${p.id}'),
                             padding: const EdgeInsets.all(12),
                             child: Row(
                               children: [
                                 ClipRRect(
-                                  borderRadius: BorderRadius.circular(AppSizes.radio),
-                                  child: SizedBox(width: 110, height: 96, child: AppImagen(url: p.imagenUrl)),
+                                  borderRadius: BorderRadius.circular(
+                                    AppSizes.radio,
+                                  ),
+                                  child: SizedBox(
+                                    width: 110,
+                                    height: 96,
+                                    child: AppImagen(url: p.imagenUrl),
+                                  ),
                                 ),
                                 const SizedBox(width: 14),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text(DateFormat.yMMMd(locale).format(p.fecha), style: t.hora),
+                                      Text(
+                                        DateFormat.yMMMd(locale)
+                                            .format(p.fecha),
+                                        style: t.hora,
+                                      ),
                                       const SizedBox(height: 4),
-                                      Text(p.titulo, style: t.cardTitulo, maxLines: 2, overflow: TextOverflow.ellipsis),
+                                      Text(
+                                        p.titulo,
+                                        style: t.cardTitulo,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                       const SizedBox(height: 4),
-                                      Text(p.resumen, style: t.cardDetalle, maxLines: 2, overflow: TextOverflow.ellipsis),
+                                      Text(
+                                        p.resumen,
+                                        style: t.cardDetalle,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -128,9 +171,18 @@ class _Destacada extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(publicacion.categoria, style: t.lugar.copyWith(color: Colors.white)),
+                    Text(
+                      publicacion.categoria,
+                      style: t.lugar.copyWith(color: Colors.white),
+                    ),
                     const SizedBox(height: 4),
-                    Text(publicacion.titulo, style: t.cardTitulo.copyWith(color: Colors.white, fontSize: 16)),
+                    Text(
+                      publicacion.titulo,
+                      style: t.cardTitulo.copyWith(
+                        color: Colors.white,
+                        fontSize: 16,
+                      ),
+                    ),
                   ],
                 ),
               ),

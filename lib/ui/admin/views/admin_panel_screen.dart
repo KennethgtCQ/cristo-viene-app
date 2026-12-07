@@ -1,4 +1,6 @@
-import 'package:cloud_functions/cloud_functions.dart';
+import '../../../core/widgets/lista_paginada.dart';
+import '../../../data/repositories/contenido_repository.dart' show Pagina;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -146,7 +148,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
               spacing: 12,
               runSpacing: 12,
               children: [
-                _metric(l10n.totalUsuarios, vm.usuarios.length, Icons.people),
+                _metric(l10n.totalUsuarios, vm.totalUsuarios, Icons.people),
                 _metric(
                   l10n.boletinEnRevision,
                   vm.publicacionesRevision.length,
@@ -171,7 +173,12 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
           ],
         );
       case AdminSeccion.usuarios:
-        return _list(context, vm.usuarios, (u) => _userTile(context, vm, u));
+        return _paginada(
+          context.read<AdminRepository>().paginaUsuarios,
+          (u) => _userTile(context, vm, u),
+          l10n.sinDatosAdmin,
+          key: ValueKey(vm.revisionUsuarios),
+        );
       case AdminSeccion.ministerios:
         return _records(
           context,
@@ -240,34 +247,72 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
             ),
             const SizedBox(height: 20),
             Text(l10n.ofrendas, style: Theme.of(context).textTheme.titleLarge),
-            ...vm.ofrendas.map(
-              (o) => ListTile(
-                title: Text('${o.texto('moneda')} ${o.datos['monto'] ?? ''}'),
-                subtitle: Text(o.texto('estado', 'Registro anterior')),
-                trailing: o.texto('estado') == 'pendiente' ? TextButton(
-                  child: const Text('Conciliar'),
-                  onPressed: vm.guardando ? null : () async {
-                    final confirmado = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-                      title: const Text('¿Verificaste el depósito?'),
-                      content: Text('Confirma únicamente si verificaste el ingreso de ₡${o.datos['monto']} para la operación ${o.id}.'),
-                      actions: [
-                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-                        TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Confirmar')),
-                      ]));
-                    if (confirmado != true) return;
-                    try {
-                      await vm.operar(() async {
-                        await FirebaseFunctions.instance.httpsCallable('confirmarOfrenda').call({'id': o.id});
-                      });
-                      await vm.cargar(AdminSeccion.finanzas);
-                    } catch (_) {
-                      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo confirmar la ofrenda.')));
-                    }
-                  },
-                ) : null,
+            ListaPaginada<AdminRegistro>(
+              primera: context.read<AdminRepository>().paginaOfrendas,
+              id: (o) => o.id,
+              builder: (context, ofrendas, pie) => Column(
+                children: [
+                  if (ofrendas.isEmpty) _empty(l10n.sinDatosAdmin),
+                  ...ofrendas.map(
+                    (o) => ListTile(
+                      title: Text(
+                        '${o.texto('moneda')} ${o.datos['monto'] ?? ''}',
+                      ),
+                      subtitle: Text(o.texto('estado', 'Registro anterior')),
+                      trailing: o.texto('estado') == 'pendiente'
+                          ? TextButton(
+                              onPressed: vm.guardando
+                                  ? null
+                                  : () async {
+                                      final confirmado = await showDialog<bool>(
+                                        context: context,
+                                        builder: (ctx) => AlertDialog(
+                                          title: const Text(
+                                            '¿Verificaste el depósito?',
+                                          ),
+                                          content: Text(
+                                            'Confirma únicamente si verificaste el ingreso de ₡${o.datos['monto']} del usuario ${o.texto('idUsuario')}, banco ${o.texto('idBanco')}, operación ${o.id}.',
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(ctx, false),
+                                              child: const Text('Cancelar'),
+                                            ),
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(ctx, true),
+                                              child: const Text('Confirmar'),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                      if (confirmado != true) return;
+                                      try {
+                                        await vm.confirmarOfrenda(o.id);
+                                        await vm.cargar(AdminSeccion.finanzas);
+                                      } catch (_) {
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                                const SnackBar(
+                                                  content: Text(
+                                                    'No se pudo confirmar la ofrenda.',
+                                                  ),
+                                                ),
+                                              );
+                                        }
+                                      }
+                                    },
+                              child: const Text('Conciliar'),
+                            )
+                          : null,
+                    ),
+                  ),
+                  pie,
+                ],
               ),
             ),
-            if (vm.ofrendas.isEmpty) _empty(l10n.sinDatosAdmin),
           ],
         );
       case AdminSeccion.categorias:
@@ -288,12 +333,11 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
           ),
         );
       case AdminSeccion.auditoria:
-        return _list(
-          context,
-          vm.logs,
+        return _paginada(
+          context.read<AdminRepository>().paginaLogs,
           (log) =>
               _simpleTile(log, log.texto('accion'), log.texto('coleccion')),
-          empty: l10n.sinLogsAdmin,
+          l10n.sinLogsAdmin,
         );
       case AdminSeccion.legal:
         return ListView(
@@ -309,6 +353,21 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
         );
     }
   }
+
+  Widget _paginada(
+    Future<Pagina<AdminRegistro>> Function() primera,
+    Widget Function(AdminRegistro) tile,
+    String vacio, {
+    Key? key,
+  }) => ListaPaginada<AdminRegistro>(
+    key: key,
+    primera: primera,
+    id: (r) => r.id,
+    builder: (context, items, pie) => ListView(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+      children: [if (items.isEmpty) _empty(vacio), ...items.map(tile), pie],
+    ),
+  );
 
   Widget _list(
     BuildContext context,

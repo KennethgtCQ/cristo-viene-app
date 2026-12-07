@@ -1,3 +1,4 @@
+import 'contenido_repository.dart' show Pagina;
 import '../models/admin_registro.dart';
 
 abstract interface class AdminRepository {
@@ -8,9 +9,12 @@ abstract interface class AdminRepository {
   Future<List<AdminRegistro>> eventos();
   Future<List<AdminRegistro>> iniciativas();
   Future<List<AdminRegistro>> bancos();
-  Future<List<AdminRegistro>> ofrendas();
+  Future<Pagina<AdminRegistro>> paginaOfrendas();
+  Future<Pagina<AdminRegistro>> paginaUsuarios();
+  Future<int> totalUsuarios();
+  Future<void> confirmarOfrenda(String id);
   Future<List<AdminRegistro>> categorias();
-  Future<List<AdminRegistro>> logs();
+  Future<Pagina<AdminRegistro>> paginaLogs();
   Future<void> actualizarUsuario({
     required String uid,
     required String rol,

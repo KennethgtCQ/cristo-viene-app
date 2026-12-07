@@ -9,8 +9,14 @@ class ContenidoService {
   Future<DocumentSnapshot<Map<String, dynamic>>> evento(String id) =>
       _firestore.collection('eventos').doc(id).get();
 
-  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> eventos({String? ministerio}) async =>
-      (await (ministerio == null ? _firestore.collection('eventos') : _firestore.collection('eventos').where('idMinisterio', isEqualTo: ministerio))
+  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> eventos({
+    String? ministerio,
+  }) async =>
+      (await (ministerio == null
+                  ? _firestore.collection('eventos')
+                  : _firestore
+                        .collection('eventos')
+                        .where('idMinisterio', isEqualTo: ministerio))
               .where('activo', isEqualTo: true)
               .get())
           .docs;
@@ -77,8 +83,9 @@ class ContenidoService {
   Future<DocumentSnapshot<Map<String, dynamic>>> ministerio(String id) =>
       _firestore.collection('ministerios').doc(id).get();
 
-  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>>
-  publicaciones({int limite = 50}) async =>
+  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> publicaciones({
+    int limite = 50,
+  }) async =>
       (await _firestore
               .collection('boletin')
               .where('estado', isEqualTo: 'publicada')

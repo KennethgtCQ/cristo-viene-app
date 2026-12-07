@@ -35,6 +35,9 @@ test("Permisos de peticiones, autorias y sesiones desactivadas", async () => {
       const response = await fetch(root + path, {headers:headers(uid)});
       assert.equal(response.status, expected, [path,uid,await response.text()].join(" "));
     }
+    await db.doc("peticionesOracion/privada/estadisticas/totales").set({contadorOraciones:1});
+    await check("peticionesOracion/privada/estadisticas/totales","otro",403);
+    await check("peticionesOracion/privada/estadisticas/totales","autor",200);
     for (const uid of [null,"otro"]) {
       await check("peticionesOracion/privada/comentarios/c",uid,403);
       await check("autoriasPeticiones/anonima",uid,403);

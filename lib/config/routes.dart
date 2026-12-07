@@ -91,7 +91,9 @@ const _soloSinSesion = {
 /// Firestore Rules y Cloud Functions, nunca en el cliente.
 String? _redireccion(AuthViewModel auth, String ruta) {
   if (auth.perfilNoDisponible && ruta == '/biblia') return null;
-  if (auth.perfilNoDisponible || auth.inicializando) return ruta == '/splash' ? null : '/splash';
+  if (auth.perfilNoDisponible || auth.inicializando) {
+    return ruta == '/splash' ? null : '/splash';
+  }
   if (kDebugMode && ruta == '/dev/componentes') return null;
 
   final usuario = auth.usuario;
@@ -106,7 +108,7 @@ String? _redireccion(AuthViewModel auth, String ruta) {
       return auth.hayRecuperacionPendiente ? null : '/recuperar';
     }
     if (ruta == '/recuperar/nueva') {
-      return auth.recuperacionVerificada ? null : '/recuperar';
+      return auth.hayRecuperacionPendiente ? null : '/recuperar';
     }
     return '/bienvenida';
   }
@@ -127,7 +129,7 @@ String? _redireccion(AuthViewModel auth, String ruta) {
     return auth.hayRecuperacionPendiente ? null : '/recuperar';
   }
   if (ruta == '/recuperar/nueva') {
-    return auth.recuperacionVerificada ? null : '/recuperar';
+    return auth.hayRecuperacionPendiente ? null : '/recuperar';
   }
   if (_soloSinSesion.contains(ruta)) return '/inicio';
   if (ruta.startsWith('/lider') && !(usuario.esLider || usuario.esAdmin)) {
@@ -268,9 +270,7 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
           ],
         ),
         StatefulShellBranch(
-          routes: [
-            GoRoute(path: '/mas', builder: (_, _) => const MasScreen()),
-          ],
+          routes: [GoRoute(path: '/mas', builder: (_, _) => const MasScreen())],
         ),
       ],
     ),
@@ -285,7 +285,10 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
       path: '/boletin/:id',
       builder: (_, s) => PublicacionDetalleScreen(id: s.pathParameters['id']!),
     ),
-    GoRoute(path: '/biblia', builder: (_, _) => const BibliaScreen()),
+    GoRoute(
+      path: '/biblia',
+      builder: (_, _) => BibliaScreen(soloLectura: auth.perfilNoDisponible),
+    ),
     GoRoute(path: '/oraciones', builder: (_, _) => const OracionesScreen()),
     GoRoute(
       path: '/oraciones/mias',

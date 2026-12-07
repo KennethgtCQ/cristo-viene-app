@@ -17,4 +17,7 @@ for (const [id, meta] of Object.entries(catalogo)) {
     throw Error("El archivo de " + id + " difiere del catálogo.");
   }
   writeFileSync(resolve(destino, nombre), bytes);
+  const versionado = resolve(destino, meta.checksum);
+  mkdirSync(versionado, {recursive: true});
+  writeFileSync(resolve(versionado, nombre), bytes);
 }

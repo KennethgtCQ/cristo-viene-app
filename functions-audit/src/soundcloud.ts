@@ -1,3 +1,4 @@
+import {cacheBajoDemanda, Copia} from "./cacheCatalogo";
 import {createHash} from "node:crypto";
 import {getStorage} from "firebase-admin/storage";
 import {getFirestore} from "firebase-admin/firestore";
@@ -145,40 +146,26 @@ async function catalog() {
   return result;
 }
 
-// Evita que aperturas simultáneas dupliquen las consultas al mismo catálogo.
-type Catalogo = {predicas: Awaited<ReturnType<typeof catalog>>, vence: number};
-const cincoDias = 5 * 24 * 60 * 60_000;
-let pendingCatalog: Promise<Catalogo> | undefined;
-let copia: Catalogo | undefined;
-let reintentarDesde = 0;
-
-async function catalogoEnCache(): Promise<Catalogo> {
-  if (copia && Date.now() < copia.vence) return copia;
-  if (Date.now() < reintentarDesde) {
-    if (copia) return copia;
-    throw new HttpsError("unavailable", "Reintenta en unos minutos.");
-  }
-  const archivo = getStorage().bucket().file("cache-servidor/predicas-" +
-    createHash("sha256").update(sourceUrl.value()).digest("hex") + ".json");
-  try {
-    if (!copia) {
-      try {
-        const [bytes] = await archivo.download();
-        copia = JSON.parse(bytes.toString()) as Catalogo;
-        if (Date.now() < copia.vence) return copia;
-      } catch (error) {
-        if ((error as {code?: number}).code !== 404) throw error;
-      }
+type Pistas = Awaited<ReturnType<typeof catalog>>;
+const obtenerCatalogo = cacheBajoDemanda<Pistas>({
+  async recuperar() {
+    try {
+      const [bytes] = await archivoCatalogo().download();
+      return JSON.parse(bytes.toString()) as Copia<Pistas>;
+    } catch (error) {
+      if ((error as {code?: number}).code === 404) return undefined;
+      throw error;
     }
-    const nueva = {predicas: await catalog(), vence: Date.now() + cincoDias};
-    await archivo.save(JSON.stringify(nueva), {contentType: "application/json", resumable: false});
-    copia = nueva;
-    return nueva;
-  } catch (error) {
-    reintentarDesde = Date.now() + 5 * 60_000;
-    if (copia) return copia;
-    throw error;
-  }
+  },
+  actualizar: catalog,
+  async guardar(copia) {
+    await archivoCatalogo().save(JSON.stringify(copia), {contentType:"application/json",resumable:false});
+  },
+});
+
+function archivoCatalogo() {
+  const origen = createHash("sha256").update(sourceUrl.value()).digest("hex");
+  return getStorage().bucket().file("cache-servidor/predicas-" + origen + ".json");
 }
 
 export const catalogoPredicasSoundCloud = onCall({
@@ -190,9 +177,8 @@ export const catalogoPredicasSoundCloud = onCall({
   if (!auth) throw new HttpsError("unauthenticated", "Inicia sesión para consultar las prédicas.");
   const perfil = await getFirestore().collection("usuarios").doc(auth.uid).get();
   if (perfil.get("activo") !== true) throw new HttpsError("permission-denied", "Perfil inactivo.");
-  pendingCatalog ??= catalogoEnCache().finally(() => { pendingCatalog = undefined; });
   try {
-    return await pendingCatalog;
+    return await obtenerCatalogo();
   } catch (error) {
     if (error instanceof HttpsError) throw error;
     logger.error("Error consultando SoundCloud", {

@@ -39,15 +39,7 @@ class AuthRepositoryFirebase implements AuthRepository {
       if (usuario == null) {
         throw const AuthException(ErrorAuth.credencialesInvalidas);
       }
-      final perfil = await _usuarios.obtener(usuario.uid);
-      if (perfil == null) {
-        await _auth.cerrarSesion();
-        throw const AuthException(ErrorAuth.registroFallido);
-      }
-      if (!perfil.activo) {
-        await _auth.cerrarSesion();
-        throw const AuthException(ErrorAuth.noDisponible);
-      }
+      final perfil = await _perfilDeSesion(usuario);
       return perfil;
     } catch (error) {
       throw _mapearError(error);
@@ -67,22 +59,29 @@ class AuthRepositoryFirebase implements AuthRepository {
     final social = user.providerData.any(
       (p) => p.providerId == 'google.com' || p.providerId == 'apple.com',
     );
+    final puedeReparar = social || user.emailVerified;
     Usuario? perfil;
     try {
       perfil = await _usuarios.obtener(user.uid);
     } on FirebaseException catch (error) {
       // Las reglas exigen un perfil activo incluso para leer el propio perfil.
-      if (!social || error.code != 'permission-denied') rethrow;
-    }
-    if (perfil == null && social) {
-      final proveedor = (await user.getIdTokenResult()).signInProvider;
-      if (proveedor != 'google.com' && proveedor != 'apple.com') {
+      if (error.code != 'permission-denied') rethrow;
+      if (!puedeReparar) {
+        await _auth.cerrarSesion();
         throw const AuthException(ErrorAuth.noDisponible);
       }
-      await FirebaseFunctions.instanceFor(region: 'us-central1')
-          .httpsCallable('asegurarPerfilSocial')
-          .call();
+    }
+    if (perfil == null && puedeReparar) {
+      final proveedor = (await user.getIdTokenResult()).signInProvider;
+      if (proveedor != 'google.com' &&
+          proveedor != 'apple.com' &&
+          !(proveedor == 'password' && user.emailVerified)) {
+        throw const AuthException(ErrorAuth.noDisponible);
+      }
       try {
+        await FirebaseFunctions.instanceFor(region: 'us-central1')
+            .httpsCallable('asegurarPerfilSocial')
+            .call();
         perfil = await _usuarios.obtener(user.uid);
       } on FirebaseException catch (error) {
         if (error.code != 'permission-denied') rethrow;

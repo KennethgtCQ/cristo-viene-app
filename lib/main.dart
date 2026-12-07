@@ -3,6 +3,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'app.dart';
+import 'core/theme/app_theme.dart';
+import 'ui/biblia/views/biblia_screen.dart';
 import 'config/dependencies.dart';
 import 'data/services/preferencias_service.dart';
 import 'firebase_options.dart';
@@ -23,16 +25,41 @@ class _ArranqueState extends State<_Arranque> {
   @override
   Widget build(BuildContext context) => FutureBuilder<Widget>(
     future: inicio,
-    builder: (context, snapshot) => snapshot.data ?? MaterialApp(
-      home: Scaffold(body: Center(child: snapshot.hasError
-        ? TextButton(onPressed: () => setState(() => inicio = iniciar()),
-            child: const Text('No se pudo iniciar. Reintentar'))
-        : const CircularProgressIndicator()))),
+    builder: (context, snapshot) =>
+        snapshot.data ??
+        MaterialApp(
+          theme: AppTheme.claro(null),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: snapshot.hasError
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextButton(
+                            onPressed: () => setState(() => inicio = iniciar()),
+                            child: const Text('No se pudo iniciar. Reintentar'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    const BibliaScreen(soloLectura: true),
+                              ),
+                            ),
+                            child: const Text('Leer la Biblia incluida'),
+                          ),
+                        ],
+                      )
+                    : const CircularProgressIndicator(),
+              ),
+            ),
+          ),
+        ),
   );
 }
 
 Future<Widget> iniciar() async {
-  WidgetsFlutterBinding.ensureInitialized();
   final firebaseOptions = DefaultFirebaseOptions.currentPlatform;
   if (firebaseOptions != null && Firebase.apps.isEmpty) {
     await Firebase.initializeApp(options: firebaseOptions);

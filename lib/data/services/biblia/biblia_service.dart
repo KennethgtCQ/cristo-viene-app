@@ -1,3 +1,5 @@
+import 'copia_biblica.dart';
+
 import 'dart:convert';
 import 'dart:math';
 
@@ -47,6 +49,14 @@ List<Verso> _versos(List items) {
 }
 
 class BibliaService {
+  BibliaService({
+    String? Function()? usuarioActual,
+    CopiaBiblica Function(String)? copia,
+  }) : _usuarioActual = usuarioActual ?? _usuarioFirebase,
+       _copia = copia ?? CopiaBiblicaFirestore.new;
+  final CopiaBiblica Function(String) _copia;
+  static String? _usuarioFirebase() => FirebaseAuth.instance.currentUser?.uid;
+  final String? Function() _usuarioActual;
   static final instancia = BibliaService();
   String? _version;
   final versionActiva = ValueNotifier<String?>(null);
@@ -64,9 +74,11 @@ class BibliaService {
       final incluida = _incluidas[id];
       if (incluida != null &&
           meta['checksum'] == incluida['checksum'] &&
-          Uri.tryParse(meta['urlDescarga']?.toString() ?? '')?.host
-                  .startsWith('cv-app-67cf4--biblia-') ==
-              true) {
+          (Uri.tryParse(meta['urlDescarga']?.toString() ?? '')?.host
+                      .startsWith('cv-app-67cf4--biblia-') ==
+                  true ||
+              Uri.tryParse(meta['urlDescarga']?.toString() ?? '')?.host ==
+                  'cv-app-67cf4-biblia.web.app')) {
         meta['urlDescarga'] = incluida['urlDescarga'];
       }
     }
@@ -118,12 +130,16 @@ class BibliaService {
     await prefs.setInt('ultimaConsultaCatalogoBiblia', ahora);
   }
 
-  Future<List<Libro>> abrir(String id) => _cargas.putIfAbsent(
-    id,
-    () => _abrir(id).whenComplete(() {
-      _cargas.remove(id);
-    }),
-  );
+  Future<List<Libro>> abrir(String id, {bool recordar = true}) async {
+    final libros = await _cargas.putIfAbsent(
+      id,
+      () => _abrir(id).whenComplete(() {
+        _cargas.remove(id);
+      }),
+    );
+    if (recordar) await prefs.setString('versionBibliaActiva', id);
+    return libros;
+  }
 
   Future<List<Libro>> _abrir(String id) async {
     if (_version == id && _libros != null) return _libros!;
@@ -154,7 +170,6 @@ class BibliaService {
       await prefs.setStringList('versionesDescargadas', ids.toList());
     }
     final libros = await compute(_procesar, bytes);
-    await prefs.setString('versionBibliaActiva', id);
     _version = id;
     _libros = libros;
     versionActiva.value = id;
@@ -170,110 +185,144 @@ class BibliaService {
     return (libro: b, cap: c, verso: versos[r.nextInt(versos.length)]);
   }
 
-
   final cambios = ValueNotifier<int>(0);
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? (throw StateError('Sesión requerida'));
+  String get _uid => _usuarioActual() ?? (throw StateError('Sesión requerida'));
   String _prefijo(String uid, String tipo) => 'biblia/$uid/$tipo/';
   String _id(String tipo, String version, int libro, int cap, int verso) =>
       '${tipo == "notas" ? "n" : "r"}_${version}_${libro}_${cap}_$verso';
 
   List<Datos> marcas(String tipo) {
-    final prefijo = _prefijo(_uid,tipo);
-    return [for (final key in prefs.getKeys().where((k) => k.startsWith(prefijo)))
-      jsonDecode(prefs.getString(key)!) as Datos].where((v) => v['eliminada'] != true).toList();
+    final usuario = _usuarioActual();
+    if (usuario == null) return [];
+    final prefijo = _prefijo(usuario, tipo);
+    return [
+      for (final key in prefs.getKeys().where((k) => k.startsWith(prefijo)))
+        jsonDecode(prefs.getString(key)!) as Datos,
+    ].where((v) => v['eliminada'] != true).toList();
   }
 
-  String nota(String version,int libro,int cap,int verso) {
-    final valor = prefs.getString(_prefijo(_uid,'notas') + _id('notas',version,libro,cap,verso));
+  String nota(String version, int libro, int cap, int verso) {
+    final valor = prefs.getString(
+      _prefijo(_uid, 'notas') + _id('notas', version, libro, cap, verso),
+    );
     return valor == null ? '' : jsonDecode(valor)['texto'] as String? ?? '';
   }
 
   int get diasCompletados => prefs.getInt('biblia/$_uid/dias') ?? 0;
   Future<void> marcarDia(int dia) async {
     if (diasCompletados == dia && dia < 1189) {
-      if (!await prefs.setInt('biblia/$_uid/dias',dia+1)) throw StateError('No se pudo guardar');
+      if (!await prefs.setInt('biblia/$_uid/dias', dia + 1)) {
+        throw StateError('No se pudo guardar');
+      }
     }
   }
 
-  Future<void> anotar(String tipo,String version,int libro,int cap,int verso,String valor) async {
-    final key = _prefijo(_uid,tipo) + _id(tipo,version,libro,cap,verso);
-    final datos = {'idVersion':version,'libro':libro,'capitulo':cap,'versiculo':verso,
-      if(valor.isNotEmpty) (tipo == 'notas' ? 'texto' : 'color'):valor,
-      'eliminada':valor.isEmpty,'pendiente':true};
-    if (!await prefs.setString(key,jsonEncode(datos))) throw StateError('No se pudo guardar');
+  Future<void> anotar(
+    String tipo,
+    String version,
+    int libro,
+    int cap,
+    int verso,
+    String valor,
+  ) async {
+    final key = _prefijo(_uid, tipo) + _id(tipo, version, libro, cap, verso);
+    final datos = {
+      'idVersion': version,
+      'libro': libro,
+      'capitulo': cap,
+      'versiculo': verso,
+      if (valor.isNotEmpty) (tipo == 'notas' ? 'texto' : 'color'): valor,
+      'eliminada': valor.isEmpty,
+      'pendiente': true,
+    };
+    if (!await prefs.setString(key, jsonEncode(datos))) {
+      throw StateError('No se pudo guardar');
+    }
     cambios.value++;
   }
 
   Future<void>? _sincronizando;
-  Future<void> sincronizar() => _sincronizando ??= _sincronizar().whenComplete(() { _sincronizando = null; });
+  Future<void> sincronizar() =>
+      _sincronizando ??= _sincronizar().whenComplete(() {
+        _sincronizando = null;
+      });
 
   Future<void> _sincronizar() async {
     await iniciar();
     final uid = _uid;
-    final db = FirebaseFirestore.instance;
-    final raiz = db.collection('usuarios').doc(uid).collection('biblia');
-    for (final tipo in ['notas','resaltados']) {
-      final prefijo = _prefijo(uid,tipo);
-      final items = raiz.doc(tipo).collection('items');
-      final pendientes = <String,String>{};
-      for(final key in prefs.getKeys().where((k) => k.startsWith(prefijo))) {
+    final copia = _copia(uid);
+    for (final tipo in ['notas', 'resaltados']) {
+      final prefijo = _prefijo(uid, tipo);
+      final claveRevision = 'revisionBiblia/$uid/$tipo';
+      final revision = await copia.revision(tipo);
+      final requiereRestaurar = prefs.getInt(claveRevision) != revision;
+      final pendientes = <String, String>{};
+      for (final key in prefs.getKeys().where((k) => k.startsWith(prefijo))) {
         final raw = prefs.getString(key)!;
-        if(jsonDecode(raw)['pendiente'] == true) pendientes[key] = raw;
+        if (jsonDecode(raw)['pendiente'] == true) pendientes[key] = raw;
       }
       final cambios = pendientes.entries.toList();
-      for (var i=0;i<cambios.length;i+=100) {
-        if(uid != _uid) throw StateError('La sesión cambió');
+      for (var i = 0; i < cambios.length; i += 100) {
+        if (uid != _uid) throw StateError('La sesión cambió');
         final pagina = cambios.skip(i).take(100);
-        final batch = db.batch();
+        final lote = <String, Datos?>{};
         for (final e in pagina) {
-          final ref = items.doc(e.key.substring(prefijo.length));
           final data = jsonDecode(e.value) as Datos;
-          if (data.remove('eliminada') == true) {
-            batch.delete(ref);
-          } else {
-            data.remove('pendiente');
-            batch.set(ref,{...data,'fechaActualizacion':FieldValue.serverTimestamp()},SetOptions(merge:true));
-          }
+          final eliminar = data.remove('eliminada') == true;
+          data.remove('pendiente');
+          lote[e.key.substring(prefijo.length)] = eliminar ? null : data;
         }
-        await batch.commit();
-        for(final e in pagina) {
-          if(prefs.getString(e.key) != e.value) continue;
+        await copia.guardar(tipo, lote);
+        for (final e in pagina) {
+          if (prefs.getString(e.key) != e.value) continue;
           final data = jsonDecode(e.value) as Datos;
-          if(data['eliminada'] == true) {
+          if (data['eliminada'] == true) {
             await prefs.remove(e.key);
           } else {
             data.remove('pendiente');
-            await prefs.setString(e.key,jsonEncode(data));
+            await prefs.setString(e.key, jsonEncode(data));
           }
         }
       }
       // Recupera las copias previas y las notas de otros dispositivos al solicitar sincronización.
-      Query<Datos> consulta = items.orderBy(FieldPath.documentId);
-      while(true) {
-        if(uid != _uid) throw StateError('La sesión cambió');
-        final docs = (await consulta.limit(100).get(const GetOptions(source:Source.server))).docs;
-        for(final doc in docs) {
-          final key = prefijo + doc.id;
-          final local = prefs.getString(key);
-          if(local != null && jsonDecode(local)['pendiente'] == true) continue;
-          final data = doc.data()..remove('fechaCreacion')..remove('fechaActualizacion');
-          final valor = jsonEncode(data);
-          if(local != valor) await prefs.setString(key,valor);
+      final grupos = (cambios.length + 99) ~/ 100;
+      if (!requiereRestaurar) {
+        // Si otro dispositivo también escribió, su revisión se detectará en el siguiente toque.
+        if (grupos == 0) continue;
+        final finalRevision = await copia.revision(tipo);
+        if (finalRevision == revision + grupos) {
+          await prefs.setInt(claveRevision, revision + grupos);
+          continue;
         }
-        if(docs.length < 100) break;
-        consulta = items.orderBy(FieldPath.documentId).startAfterDocument(docs.last);
       }
+      final restauradas = <String>{};
+      await for (final pagina in copia.paginas(tipo)) {
+        if (uid != _uid) throw StateError('La sesión cambió');
+        for (final doc in pagina.entries) {
+          final key = prefijo + doc.key;
+          restauradas.add(key);
+          final local = prefs.getString(key);
+          if (local != null && jsonDecode(local)['pendiente'] == true) continue;
+          final valor = jsonEncode(doc.value);
+          if (local != valor) await prefs.setString(key, valor);
+        }
+      }
+      for (final key in prefs.getKeys().where(
+        (k) => k.startsWith(prefijo) && !restauradas.contains(k),
+      )) {
+        final local = prefs.getString(key);
+        if (local != null && jsonDecode(local)['pendiente'] != true) {
+          await prefs.remove(key);
+        }
+      }
+      await prefs.setInt(claveRevision, revision + grupos);
     }
-    if(uid != _uid) throw StateError('La sesión cambió');
+    if (uid != _uid) throw StateError('La sesión cambió');
     final local = diasCompletados;
-    final ref = raiz.doc('planLectura');
-    final dias = await db.runTransaction((tx) async {
-      final anterior = (await tx.get(ref)).data()?['diasCompletados'] as int? ?? 0;
-      if(local > anterior) tx.set(ref,{'planId':'biblia_por_capitulo','diasCompletados':local,
-        'diaActual':min(local+1,1189),'activo':local<1189,'ultimaLectura':FieldValue.serverTimestamp()},SetOptions(merge:true));
-      return max(local,anterior);
-    });
-    if(uid == _uid && dias > diasCompletados) await prefs.setInt('biblia/$uid/dias',dias);
+    final dias = await copia.sincronizarPlan(local);
+    if (uid == _uid && dias > diasCompletados) {
+      await prefs.setInt('biblia/$uid/dias', dias);
+    }
     cambios.value++;
   }
 }

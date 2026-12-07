@@ -29,14 +29,25 @@ class MinisterioGestionRepositoryFirebase
     }).toList();
   }
 
+  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> _todas(
+    Query<Map<String, dynamic>> base,
+  ) async {
+    final resultado = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    var pagina = base;
+    while (true) {
+      final docs = (await pagina.limit(100).get()).docs;
+      resultado.addAll(docs);
+      if (docs.length < 100) return resultado;
+      pagina = base.startAfterDocument(docs.last);
+    }
+  }
+
   @override
   Future<List<MiembroMinisterio>> miembros(String idMinisterio) async {
-    final snapshot = await _service
-        .miembros(idMinisterio)
-        .orderBy('nombre')
-        .limit(150)
-        .get();
-    return snapshot.docs.map((doc) {
+    final docs = await _todas(
+      _service.miembros(idMinisterio).orderBy('nombre'),
+    );
+    return docs.map((doc) {
       final data = doc.data();
       return MiembroMinisterio(
         id: doc.id,
@@ -105,6 +116,7 @@ class MinisterioGestionRepositoryFirebase
       return ReunionMinisterio(
         id: doc.id,
         titulo: _string(data['titulo']),
+        registroCompleto: data['registroCompleto'] != false,
         fecha: _date(data['fecha']) ?? DateTime.now(),
         totalPresentes: _int(data['totalPresentes']),
         totalAusentes: _int(data['totalAusentes']),
@@ -118,14 +130,15 @@ class MinisterioGestionRepositoryFirebase
     required String idMinisterio,
     required String idReunion,
   }) async {
-    final docs = await _service
-        .asistencia(idMinisterio)
-        .doc(idReunion)
-        .collection('registros')
-        .limit(150)
-        .get();
+    final docs = await _todas(
+      _service
+          .asistencia(idMinisterio)
+          .doc(idReunion)
+          .collection('registros')
+          .orderBy(FieldPath.documentId),
+    );
     return {
-      for (final doc in docs.docs)
+      for (final doc in docs)
         doc.id: AsistenciaMinisterio(
           idMiembro: doc.id,
           nombre: _string(doc.data()['nombre']),
@@ -173,28 +186,66 @@ class MinisterioGestionRepositoryFirebase
     List<AsistenciaMinisterio> registros, {
     required bool nueva,
   }) async {
-    final presentes = registros.where((r) => r.presente).length;
-    final batch = _db.batch();
-    batch.set(reunion, {
-      'fecha': Timestamp.fromDate(fecha),
-      'titulo': titulo.trim(),
-      'idLider': _service.uid,
-      'totalPresentes': presentes,
-      'totalAusentes': registros.length - presentes,
-      'notas': '',
-      if (nueva) 'fechaCreacion': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-    for (final registro in registros) {
-      batch.set(reunion.collection('registros').doc(registro.idMiembro), {
-        'nombre': registro.nombre,
-        'presente': registro.presente,
-        'justificacion': registro.justificacion.trim().isEmpty
-            ? null
-            : registro.justificacion.trim(),
-        'fechaRegistro': FieldValue.serverTimestamp(),
+    if (nueva) {
+      await reunion.set({
+        'fecha': Timestamp.fromDate(fecha),
+        'titulo': titulo.trim(),
+        'idLider': _service.uid,
+        'totalPresentes': 0,
+        'totalAusentes': 0,
+        'notas': '',
+        'fechaCreacion': FieldValue.serverTimestamp(),
+        'registroCompleto': false,
       });
     }
-    await batch.commit();
+    // Cada grupo respeta el presupuesto de lecturas de reglas y confirma su propio delta.
+    for (var i = 0; i < registros.length; i += 6) {
+      final grupo = registros.skip(i).take(6).toList();
+      await _db.runTransaction((tx) async {
+        final anteriores = <DocumentSnapshot<Map<String, dynamic>>>[];
+        for (final r in grupo) {
+          anteriores.add(
+            await tx.get(reunion.collection('registros').doc(r.idMiembro)),
+          );
+        }
+        var presentes = 0, ausentes = 0;
+        for (var j = 0; j < grupo.length; j++) {
+          final r = grupo[j], anterior = anteriores[j];
+          final d = anterior.data();
+          final justificacion = r.justificacion.trim();
+          if (d != null &&
+              d['presente'] == r.presente &&
+              (d['justificacion'] ?? '') == justificacion) {
+            continue;
+          }
+          if (d != null) {
+            if (d['presente'] == true) {
+              presentes--;
+            } else {
+              ausentes--;
+            }
+          }
+          if (r.presente) {
+            presentes++;
+          } else {
+            ausentes++;
+          }
+          tx.set(anterior.reference, {
+            'nombre': r.nombre,
+            'presente': r.presente,
+            'justificacion': justificacion.isEmpty ? null : justificacion,
+            'fechaRegistro': FieldValue.serverTimestamp(),
+          });
+        }
+        if (presentes != 0 || ausentes != 0) {
+          tx.update(reunion, {
+            'totalPresentes': FieldValue.increment(presentes),
+            'totalAusentes': FieldValue.increment(ausentes),
+          });
+        }
+      });
+    }
+    await reunion.update({'registroCompleto': true});
   }
 
   @override

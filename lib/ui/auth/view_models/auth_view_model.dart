@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+
 import '../../../core/errors/error_auth.dart';
 import '../../../data/models/datos_perfil.dart';
 import '../../../data/models/usuario.dart';
@@ -33,7 +35,8 @@ class AuthViewModel extends ChangeNotifier {
         notifyListeners();
       },
       onError: (Object error) {
-        perfilNoDisponible = error is! AuthException || error.codigo != ErrorAuth.noDisponible;
+        perfilNoDisponible =
+            error is! AuthException || error.codigo != ErrorAuth.noDisponible;
         _usuario = null;
         _inicializando = false;
         notifyListeners();
@@ -102,10 +105,11 @@ class AuthViewModel extends ChangeNotifier {
 
   // ---- Login ----
   Future<bool> login(String correo, String contrasena) => _ejecutar(() async {
-        _usuario = await _repository.login(_normalizar(correo), contrasena);
-      });
+    _usuario = await _repository.login(_normalizar(correo), contrasena);
+  });
 
-  Future<bool> loginConProveedor(ProveedorAuth proveedor) => _ejecutar(() async {
+  Future<bool> loginConProveedor(ProveedorAuth proveedor) =>
+      _ejecutar(() async {
         _usuario = await _repository.loginConProveedor(proveedor);
       });
 
@@ -117,7 +121,8 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   // ---- Registro ----
-  Future<bool> iniciarRegistro(String correo, String contrasena) => _ejecutar(() async {
+  Future<bool> iniciarRegistro(String correo, String contrasena) =>
+      _ejecutar(() async {
         final c = _normalizar(correo);
         final idOtp = await _repository.solicitarOtp('registro', c);
         _correoRegistro = c;
@@ -126,73 +131,79 @@ class AuthViewModel extends ChangeNotifier {
       });
 
   Future<bool> confirmarRegistro(String codigo) => _ejecutar(() async {
-        final idOtp = _idOtpRegistro;
-        final correo = _correoRegistro;
-        final contrasena = _contrasenaRegistro;
-        if (idOtp == null || correo == null || contrasena == null) {
-          throw const AuthException(ErrorAuth.registroFallido);
-        }
-        _usuario = await _repository.registrarConOtp(
-          idOtp: idOtp,
-          codigo: codigo,
-          correo: correo,
-          contrasena: contrasena,
-        );
-        _limpiarFlujos();
-      });
+    final idOtp = _idOtpRegistro;
+    final correo = _correoRegistro;
+    final contrasena = _contrasenaRegistro;
+    if (idOtp == null || correo == null || contrasena == null) {
+      throw const AuthException(ErrorAuth.registroFallido);
+    }
+    _usuario = await _repository.registrarConOtp(
+      idOtp: idOtp,
+      codigo: codigo,
+      correo: correo,
+      contrasena: contrasena,
+    );
+    _limpiarFlujos();
+  });
 
   // ---- Recuperación ----
   Future<bool> iniciarRecuperacion(String correo) => _ejecutar(() async {
-        final c = _normalizar(correo);
-        final idOtp = await _repository.solicitarOtp('recuperacion', c);
-        _correoRecuperacion = c;
-        _idOtpRecuperacion = idOtp;
-        _codigoRecuperacion = null;
-      });
+    final c = _normalizar(correo);
+    final idOtp = await _repository.solicitarOtp('recuperacion', c);
+    _correoRecuperacion = c;
+    _idOtpRecuperacion = idOtp;
+    _codigoRecuperacion = null;
+  });
 
-  Future<bool> verificarCodigoRecuperacion(String codigo) => _ejecutar(() async {
+  Future<bool> verificarCodigoRecuperacion(String codigo) =>
+      _ejecutar(() async {
         final idOtp = _idOtpRecuperacion;
         if (idOtp == null) throw const AuthException(ErrorAuth.codigoInvalido);
-        await _repository.verificarOtp(idOtp, codigo);
+        // El servidor valida y consume el código al cambiar la contraseña.
         _codigoRecuperacion = codigo;
       });
 
   Future<bool> cambiarContrasena(String nueva) => _ejecutar(() async {
-        final idOtp = _idOtpRecuperacion;
-        final correo = _correoRecuperacion;
-        final codigo = _codigoRecuperacion;
-        if (idOtp == null || correo == null || codigo == null) {
-          throw const AuthException(ErrorAuth.codigoInvalido);
-        }
-        await _repository.cambiarContrasenaConOtp(
-          idOtp: idOtp,
-          codigo: codigo,
-          correo: correo,
-          nuevaContrasena: nueva,
-        );
-        // El flujo se cierra desde la vista con cancelarFlujo, después de navegar:
-        // si se limpiara aquí, el router sacaría al usuario de la pantalla antes.
-      });
+    final idOtp = _idOtpRecuperacion;
+    final correo = _correoRecuperacion;
+    final codigo = _codigoRecuperacion;
+    if (idOtp == null || correo == null || codigo == null) {
+      throw const AuthException(ErrorAuth.codigoInvalido);
+    }
+    await _repository.cambiarContrasenaConOtp(
+      idOtp: idOtp,
+      codigo: codigo,
+      correo: correo,
+      nuevaContrasena: nueva,
+    );
+    // El flujo se cierra desde la vista con cancelarFlujo, después de navegar:
+    // si se limpiara aquí, el router sacaría al usuario de la pantalla antes.
+  });
 
   // ---- OTP compartido ----
   Future<bool> reenviarCodigo(FlujoOtp flujo) => _ejecutar(() async {
-        switch (flujo) {
-          case FlujoOtp.registro:
-            final correoRegistro = _correoRegistro;
-            if (correoRegistro == null) {
-              throw const AuthException(ErrorAuth.registroFallido);
-            }
-            _idOtpRegistro = await _repository.solicitarOtp('registro', correoRegistro);
-          case FlujoOtp.recuperacion:
-            final correoRecuperacion = _correoRecuperacion;
-            if (correoRecuperacion == null) {
-              throw const AuthException(ErrorAuth.codigoInvalido);
-            }
-            _idOtpRecuperacion =
-                await _repository.solicitarOtp('recuperacion', correoRecuperacion);
-            _codigoRecuperacion = null;
+    switch (flujo) {
+      case FlujoOtp.registro:
+        final correoRegistro = _correoRegistro;
+        if (correoRegistro == null) {
+          throw const AuthException(ErrorAuth.registroFallido);
         }
-      });
+        _idOtpRegistro = await _repository.solicitarOtp(
+          'registro',
+          correoRegistro,
+        );
+      case FlujoOtp.recuperacion:
+        final correoRecuperacion = _correoRecuperacion;
+        if (correoRecuperacion == null) {
+          throw const AuthException(ErrorAuth.codigoInvalido);
+        }
+        _idOtpRecuperacion = await _repository.solicitarOtp(
+          'recuperacion',
+          correoRecuperacion,
+        );
+        _codigoRecuperacion = null;
+    }
+  });
 
   void cancelarFlujo(FlujoOtp flujo) {
     switch (flujo) {
@@ -211,26 +222,25 @@ class AuthViewModel extends ChangeNotifier {
 
   // ---- Perfil inicial ----
   Future<bool> completarPerfil(DatosPerfil datos) => _ejecutar(() async {
-        _usuario = await _repository.completarPerfil(datos);
-      });
-
+    _usuario = await _repository.completarPerfil(datos);
+  });
 
   // ---- Actualizar perfil ----
   Future<bool> actualizarNombre(String nombre) => _ejecutar(() async {
-        _usuario = await _repository.actualizarNombre(nombre);
-      });
+    _usuario = await _repository.actualizarNombre(nombre);
+  });
 
   Future<bool> actualizarTelefono(String telefono) => _ejecutar(() async {
-        _usuario = await _repository.actualizarTelefono(telefono);
-      });
+    _usuario = await _repository.actualizarTelefono(telefono);
+  });
 
   Future<bool> actualizarGenero(String genero) => _ejecutar(() async {
-        _usuario = await _repository.actualizarGenero(genero);
-      });
+    _usuario = await _repository.actualizarGenero(genero);
+  });
 
   Future<bool> actualizarFechaNacimiento(DateTime fecha) => _ejecutar(() async {
-        _usuario = await _repository.actualizarFechaNacimiento(fecha);
-      });
+    _usuario = await _repository.actualizarFechaNacimiento(fecha);
+  });
 
   void _limpiarFlujos() {
     _correoRegistro = null;

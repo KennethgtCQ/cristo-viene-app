@@ -1,3 +1,5 @@
+import '../../../core/widgets/lista_paginada.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -24,6 +26,28 @@ class _PredicasScreenState extends State<PredicasScreen> {
   String _consulta = '';
   late Future<List<Predica>> _datos = _cargar();
 
+  List<Predica>? copia;
+  @override
+  void initState() {
+    super.initState();
+    _mostrarGuardadas();
+  }
+
+  Future<void> _mostrarGuardadas() async {
+    try {
+      final datos = await context
+          .read<ContenidoRepository>()
+          .predicasGuardadas();
+      if (mounted && datos != null) {
+        setState(
+          () => copia = datos..sort((a, b) => b.fecha.compareTo(a.fecha)),
+        );
+      }
+    } catch (_) {
+      // La carga principal recupera el catálogo si la copia local no está disponible.
+    }
+  }
+
   Future<List<Predica>> _cargar() async {
     final predicas = await context.read<ContenidoRepository>().predicas();
     return predicas.toList()..sort((a, b) => b.fecha.compareTo(a.fecha));
@@ -36,7 +60,9 @@ class _PredicasScreenState extends State<PredicasScreen> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.margenBarra),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSizes.margenBarra,
+            ),
             child: AppCabecera(titulo: l10n.navPredicas),
           ),
           const SizedBox(height: 16),
@@ -56,8 +82,9 @@ class _PredicasScreenState extends State<PredicasScreen> {
             child: FutureBuilder<List<Predica>>(
               future: _datos,
               builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(child: CircularProgressIndicator());
+                if (snapshot.connectionState != ConnectionState.done &&
+                    copia == null) {
+                  return const EsqueletoLista();
                 }
                 if (snapshot.hasError) {
                   return Center(
@@ -76,7 +103,7 @@ class _PredicasScreenState extends State<PredicasScreen> {
                     ),
                   );
                 }
-                final lista = (snapshot.data ?? const <Predica>[])
+                final lista = (snapshot.data ?? copia ?? const <Predica>[])
                     .where(
                       (p) => '${p.titulo} ${p.serie} ${p.autor}'
                           .toLowerCase()
@@ -128,11 +155,23 @@ class _TarjetaPredica extends StatelessWidget {
             child: ColoredBox(
               color: t.campoFondo,
               child: portada.isEmpty
-                  ? Center(child: AppIcon(AppIcons.navPredicas, size: 28, color: t.secundario))
+                  ? Center(
+                      child: AppIcon(
+                        AppIcons.navPredicas,
+                        size: 28,
+                        color: t.secundario,
+                      ),
+                    )
                   : Image.network(
                       portada,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Center(child: AppIcon(AppIcons.navPredicas, size: 28, color: t.secundario)),
+                      errorBuilder: (_, _, _) => Center(
+                        child: AppIcon(
+                          AppIcons.navPredicas,
+                          size: 28,
+                          color: t.secundario,
+                        ),
+                      ),
                     ),
             ),
           ),
