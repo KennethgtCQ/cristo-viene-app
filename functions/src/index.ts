@@ -1,3 +1,4 @@
+import { correoOtp } from "./correoOtp";
 import { createHash, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
@@ -44,7 +45,7 @@ function cadena(value: unknown, campo: string): string {
   return value;
 }
 
-async function enviarOtp(correo: string, codigo: string): Promise<void> {
+async function enviarOtp(correo: string, codigo: string, tipo: OtpKind): Promise<void> {
   const respuesta = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -54,9 +55,7 @@ async function enviarOtp(correo: string, codigo: string): Promise<void> {
     body: JSON.stringify({
       from: resendFromEmail.value(),
       to: [correo],
-      subject: "Tu código de verificación de CristoViene",
-      text: `Tu código es ${codigo}. Vence en 10 minutos. Si no solicitaste este código, ignora este correo.`,
-      html: `<p>Tu código de verificación de CristoViene es:</p><p style="font-size:24px;font-weight:bold;letter-spacing:5px">${codigo}</p><p>Vence en 10 minutos. Si no solicitaste este código, ignora este correo.</p>`,
+      ...correoOtp(tipo, codigo, OTP_TTL_MS / 60000),
     }),
   });
 
@@ -237,7 +236,7 @@ export const solicitarOtp = onCall({ secrets: [resendApiKey] }, async (request) 
 
   if (idUsuario != null || tipo === "registro") {
     try {
-      await enviarOtp(correo, codigo);
+      await enviarOtp(correo, codigo, tipo);
     } catch (error) {
       await otp.update({ usado: true, usadoEn: FieldValue.serverTimestamp() });
       throw error;
