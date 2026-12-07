@@ -48,6 +48,7 @@ class ReunionMinisterio {
     required this.totalPresentes,
     required this.totalAusentes,
     this.notas = '',
+    this.registroCompleto = true,
   });
 
   final String id;
@@ -56,6 +57,7 @@ class ReunionMinisterio {
   final int totalPresentes;
   final int totalAusentes;
   final String notas;
+  final bool registroCompleto;
 }
 
 class AsistenciaMinisterio {

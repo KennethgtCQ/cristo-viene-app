@@ -46,7 +46,7 @@ class _RecuperarContrasenaScreenState extends State<RecuperarContrasenaScreen> {
     final ok = await context.read<AuthViewModel>().iniciarRecuperacion(
       _correo.text,
     );
-    if (ok && mounted) context.go('/recuperar/codigo');
+    if (ok && mounted) context.go('/recuperar/nueva');
   }
 
   @override

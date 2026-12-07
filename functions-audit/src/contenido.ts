@@ -10,6 +10,7 @@ function observar(coleccion: string, hijos: string, contador: string) {
     const hijo = padre.collection(hijos).doc(event.params.item);
     const marca = padre.collection("_conteo_" + hijos).doc(hijo.id);
     await db.runTransaction(async tx => {
+      const estadisticas = padre.collection("estadisticas").doc("totales");
       const [actual, contado, entidad] = await tx.getAll(hijo, marca, padre);
       if (actual.exists === contado.exists || !entidad.exists) return;
       if (actual.exists && hijos === "oraciones") {
@@ -27,15 +28,14 @@ function observar(coleccion: string, hijos: string, contador: string) {
               subtitulo: entidad.get("titulo") || "", leida: false,
               fechaCreacion: previo.data()?.fechaCreacion ?? ahora, fechaActualizacion: ahora,
             }, {merge: true});
-            if (!previo.exists || previo.get("leida") === true) {
-              tx.set(usuario.collection("resumen").doc("notificaciones"), {noLeidas: FieldValue.increment(1)}, {merge:true});
-            }
+
           }
         }
       }
       if (actual.exists) tx.create(marca, {contado: true});
       else tx.delete(marca);
-      tx.update(padre, {[contador]: Math.max(0, Number(entidad.data()?.[contador] ?? 0) + (actual.exists ? 1 : -1))});
+      // El padre conserva la base histórica. La marca hace idempotente cada incremento.
+      tx.set(estadisticas, {[contador]: FieldValue.increment(actual.exists ? 1 : -1)}, {merge:true});
     });
   });
 }
@@ -52,12 +52,9 @@ export const leerNotificacion = onCall(async request => {
   const db = getFirestore();
   const usuario = db.collection("usuarios").doc(uid);
   const aviso = usuario.collection("notificaciones").doc(id);
-  const resumen = usuario.collection("resumen").doc("notificaciones");
   await db.runTransaction(async tx => {
-    const [perfil, item, total] = await tx.getAll(usuario, aviso, resumen);
+    const [perfil,item] = await tx.getAll(usuario,aviso);
     if (!perfil.data()?.activo) throw new HttpsError("permission-denied", "Cuenta inactiva.");
-    if (!item.exists || item.get("leida") === true) return;
-    tx.update(aviso, {leida:true});
-    tx.set(resumen, {noLeidas:Math.max(0, Number(total.data()?.noLeidas ?? 0) - 1)}, {merge:true});
+    if (item.exists && item.get("leida") !== true) tx.update(aviso,{leida:true});
   });
 });

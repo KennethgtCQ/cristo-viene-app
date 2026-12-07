@@ -11,7 +11,8 @@ import 'package:flutter/material.dart';
 import '../../../data/services/biblia/biblia_service.dart';
 
 class BibliaScreen extends StatefulWidget {
-  const BibliaScreen({super.key});
+  const BibliaScreen({super.key, this.soloLectura = false});
+  final bool soloLectura;
   @override
   State<BibliaScreen> createState() => _BibliaState();
 }
@@ -63,11 +64,11 @@ class _BibliaState extends State<BibliaScreen> {
       verso = prefs.getInt('ultimoVersiculo') ?? 1;
       final activa = prefs.getString('versionBibliaActiva') ?? 'NBLA';
       try {
-        await abrir(activa);
+        await abrir(widget.soloLectura ? 'NBLA' : activa);
       } catch (_) {
         await abrir('NBLA');
       }
-      await servicio.actualizarCatalogo();
+      if (!widget.soloLectura) await servicio.actualizarCatalogo();
       if (mounted) setState(() {});
     } catch (_) {
       if (mounted && libros.isEmpty) {
@@ -80,7 +81,7 @@ class _BibliaState extends State<BibliaScreen> {
   }
 
   Future<void> abrir(String id) async {
-    final data = await servicio.abrir(id);
+    final data = await servicio.abrir(id, recordar: !widget.soloLectura);
     if (!mounted) return;
     setState(() {
       libros = data;
@@ -153,7 +154,7 @@ class _BibliaState extends State<BibliaScreen> {
     try {
       var valor = accion;
       if (accion == 'nota') {
-        var texto = servicio.nota(version,libro+1,cap+1,v.numero);
+        var texto = servicio.nota(version, libro + 1, cap + 1, v.numero);
         final res = await showDialog<String>(
           context: context,
           builder: (ctx) => AlertDialog(
@@ -292,6 +293,8 @@ class _BibliaState extends State<BibliaScreen> {
           onPressed: () {
             if (!indice) {
               setState(() => indice = true);
+            } else if (GoRouter.maybeOf(context) == null) {
+              Navigator.of(context).maybePop();
             } else if (context.canPop()) {
               context.pop();
             } else {
@@ -301,7 +304,7 @@ class _BibliaState extends State<BibliaScreen> {
         ),
         title: const Text('Biblia'),
         actions: [
-          if (!ocupado && libros.isNotEmpty)
+          if (!widget.soloLectura && !ocupado && libros.isNotEmpty)
             PopupMenuButton<String>(
               onSelected: biblioteca,
               itemBuilder: (_) => const [
@@ -340,8 +343,10 @@ class _BibliaState extends State<BibliaScreen> {
                       child: Stack(
                         alignment: Alignment.bottomLeft,
                         children: [
-                          const Positioned.fill(
-                            child: AppImagen(url: AppPlaceholders.hero),
+                          Positioned.fill(
+                            child: widget.soloLectura
+                                ? const ColoredBox(color: Colors.black54)
+                                : const AppImagen(url: AppPlaceholders.hero),
                           ),
                           Container(
                             width: double.infinity,
@@ -434,12 +439,22 @@ class _BibliaState extends State<BibliaScreen> {
                                 value: version,
                                 items: [
                                   for (final id in {
-                                    ...servicio.catalogo.keys,
+                                    if (!widget.soloLectura)
+                                      ...servicio.catalogo.keys,
                                     version,
                                   })
                                     DropdownMenuItem(
                                       value: id,
-                                      child: Text(id),
+                                      child: Text(
+                                        id == 'NBLA' ||
+                                                (servicio.prefs.getStringList(
+                                                          'versionesDescargadas',
+                                                        ) ??
+                                                        [])
+                                                    .contains(id)
+                                            ? id
+                                            : '$id · ${((servicio.catalogo[id]?['tamanioBytes'] ?? 0) / 1000000).toStringAsFixed(1)} MB',
+                                      ),
                                     ),
                                 ],
                                 onChanged: (id) {
@@ -456,10 +471,15 @@ class _BibliaState extends State<BibliaScreen> {
                     child: ValueListenableBuilder<int>(
                       valueListenable: servicio.cambios,
                       builder: (ctx, _, child) {
-                        final colores = <int,String>{
-                          for (final d in servicio.marcas('resaltados'))
-                            if(d['idVersion']==version && d['libro']==libro+1 && d['capitulo']==cap+1)
-                              d['versiculo'] as int:d['color'] as String,
+                        final colores = <int, String>{
+                          for (final d
+                              in widget.soloLectura
+                                  ? <Datos>[]
+                                  : servicio.marcas('resaltados'))
+                            if (d['idVersion'] == version &&
+                                d['libro'] == libro + 1 &&
+                                d['capitulo'] == cap + 1)
+                              d['versiculo'] as int: d['color'] as String,
                         };
                         return NotificationListener<ScrollEndNotification>(
                           key: ventana,
@@ -474,7 +494,7 @@ class _BibliaState extends State<BibliaScreen> {
                                   colores: colores,
                                   claveDe: (numero) =>
                                       claves.putIfAbsent(numero, GlobalKey.new),
-                                  onTap: editar,
+                                  onTap: widget.soloLectura ? (_) {} : editar,
                                 ),
                                 if (cap + 1 < libros[libro].capitulos.length ||
                                     libro + 1 < libros.length)

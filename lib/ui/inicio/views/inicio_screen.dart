@@ -1,4 +1,5 @@
 import '../../../core/widgets/lista_paginada.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -23,9 +24,12 @@ class InicioScreen extends StatefulWidget {
   @override
   State<InicioScreen> createState() => _InicioScreenState();
 }
+
 class _InicioScreenState extends State<InicioScreen> {
   late var eventos = context.read<ContenidoRepository>().eventosInicio();
-  late var noticiasInicio = context.read<ContenidoRepository>().noticiasInicio();
+  late var noticiasInicio = context
+      .read<ContenidoRepository>()
+      .noticiasInicio();
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -56,7 +60,13 @@ class _InicioScreenState extends State<InicioScreen> {
           FutureBuilder<List<Evento>>(
             future: eventos,
             builder: (context, snap) {
-              if (snap.hasError) return TextButton(onPressed: () => setState(() => eventos = repo.eventosInicio()), child: Text(l10n.reintentar));
+              if (snap.hasError) {
+                return TextButton(
+                  onPressed: () =>
+                      setState(() => eventos = repo.eventosInicio()),
+                  child: Text(l10n.reintentar),
+                );
+              }
               if (!snap.hasData) return const EsqueletoLista();
               final proximos = (snap.data ?? const <Evento>[])
                   .where((e) => e.esProximo)
@@ -71,7 +81,13 @@ class _InicioScreenState extends State<InicioScreen> {
           FutureBuilder<List<Publicacion>>(
             future: noticiasInicio,
             builder: (context, snap) {
-              if (snap.hasError) return TextButton(onPressed: () => setState(() => noticiasInicio = repo.noticiasInicio()), child: Text(l10n.reintentar));
+              if (snap.hasError) {
+                return TextButton(
+                  onPressed: () =>
+                      setState(() => noticiasInicio = repo.noticiasInicio()),
+                  child: Text(l10n.reintentar),
+                );
+              }
               if (!snap.hasData) return const EsqueletoLista();
               final noticias = (snap.data ?? const <Publicacion>[])
                   .take(2)

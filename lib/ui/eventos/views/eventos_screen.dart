@@ -1,3 +1,5 @@
+import '../../../core/widgets/lista_paginada.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -21,21 +23,8 @@ class EventosScreen extends StatefulWidget {
 
 class _EventosScreenState extends State<EventosScreen> {
   String consulta = '';
-  late Future<List<Evento>> datos;
-  int _pestana = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    datos = context.read<ContenidoRepository>().eventos();
-  }
-
-  Future<void> _recargar() async {
-    final carga = context.read<ContenidoRepository>().eventos();
-    setState(() => datos = carga);
-    await carga;
-  }
-
+  int version = 0, _pestana = 0;
+  Future<void> _recargar() async => setState(() => version++);
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -45,7 +34,9 @@ class _EventosScreenState extends State<EventosScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.margenBarra),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSizes.margenBarra,
+            ),
             child: AppCabecera(titulo: l10n.navEventos),
           ),
           const SizedBox(height: 20),
@@ -68,21 +59,13 @@ class _EventosScreenState extends State<EventosScreen> {
           ),
           const SizedBox(height: 16),
           Expanded(
-            child: FutureBuilder<List<Evento>>(
-              future: datos,
-              builder: (context, snap) {
-                if (snap.hasError) {
-                  return Center(
-                    child: TextButton(
-                      onPressed: _recargar,
-                      child: Text(l10n.errorCargarGestion),
-                    ),
-                  );
-                }
-                if (snap.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final todos = snap.data ?? const <Evento>[];
+            child: ListaPaginada<Evento>(
+              primera: () => context.read<ContenidoRepository>().paginaEventos(
+                _pestana != 0,
+              ),
+              key: ValueKey((_pestana, version)),
+              id: (item) => item.id,
+              builder: (context, todos, pie) {
                 final lista =
                     todos
                         .where(
@@ -106,7 +89,12 @@ class _EventosScreenState extends State<EventosScreen> {
                       children: [
                         SizedBox(
                           height: 240,
-                          child: Center(child: Text(l10n.sinContenido)),
+                          child: Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [Text(l10n.sinContenido), pie],
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -121,12 +109,15 @@ class _EventosScreenState extends State<EventosScreen> {
                       AppSizes.paddingPantalla,
                       24,
                     ),
-                    itemCount: lista.length,
+                    itemCount: lista.length + 1,
                     separatorBuilder: (_, _) => const SizedBox(height: 14),
-                    itemBuilder: (_, i) => TarjetaEvento(
-                      evento: lista[i],
-                      onTap: () => context.push('/eventos/${lista[i].id}'),
-                    ),
+                    itemBuilder: (_, i) => i == lista.length
+                        ? pie
+                        : TarjetaEvento(
+                            evento: lista[i],
+                            onTap: () =>
+                                context.push('/eventos/${lista[i].id}'),
+                          ),
                   ),
                 );
               },

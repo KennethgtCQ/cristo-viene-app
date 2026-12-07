@@ -12,7 +12,9 @@ class UsuarioService {
       _firestore.collection('usuarios').doc(uid);
 
   Future<Usuario?> obtener(String uid) async {
-    final snapshot = await _documento(uid).get();
+    final snapshot = await _documento(uid)
+        .get(const GetOptions(source: Source.server))
+        .timeout(const Duration(seconds: 12));
     final datos = snapshot.data();
     if (!snapshot.exists || datos == null) return null;
     return Usuario.fromJson(snapshot.id, datos);

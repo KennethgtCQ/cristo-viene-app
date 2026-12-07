@@ -1,7 +1,7 @@
 {
   "name": "cristoviene-audit-functions",
   "private": true,
-  "scripts": { "build": "tsc" },
+  "scripts": { "build": "tsc", "test:local": "node scripts/pruebas-locales.cjs" },
   "engines": { "node": "22" },
   "main": "lib/index.js",
   "dependencies": {

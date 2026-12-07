@@ -1,6 +1,10 @@
+import 'lista_paginada.dart';
+
 import 'package:flutter/material.dart';
+
 import 'app_icon.dart';
 import '../constants/app_icons.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../data/repositories/contenido_repository.dart';
@@ -24,6 +28,37 @@ class _InteraccionesContenidoState extends State<InteraccionesContenido> {
   bool ocupado = false;
   bool? activa;
   int cambio = 0, nuevos = 0;
+  int? baseReacciones, baseComentarios;
+  @override
+  void initState() {
+    super.initState();
+    cargarTotales();
+  }
+
+  Future<void> cargarTotales() async {
+    try {
+      final datos = await context.read<ContenidoRepository>().estadisticas(
+        widget.coleccion,
+        widget.id,
+      );
+      if (mounted && !ocupado && cambio == 0 && nuevos == 0) {
+        setState(() {
+          baseReacciones =
+              widget.reacciones +
+              (datos[widget.coleccion == 'boletin'
+                          ? 'contadorLikes'
+                          : 'contadorOraciones']
+                      as int? ??
+                  0);
+          baseComentarios =
+              widget.comentarios + (datos['contadorComentarios'] as int? ?? 0);
+        });
+      }
+    } catch (_) {
+      /* La tarjeta conserva los totales disponibles. */
+    }
+  }
+
   Future<void> reaccionar() async {
     if (ocupado) return;
     setState(() => ocupado = true);
@@ -64,10 +99,12 @@ class _InteraccionesContenidoState extends State<InteraccionesContenido> {
                 ? (activa == true ? AppIcons.corazonActivo : AppIcons.corazon)
                 : AppIcons.orar,
             size: 20,
-            color: boletin && activa == true ? null : Theme.of(context).colorScheme.primary,
+            color: boletin && activa == true
+                ? null
+                : Theme.of(context).colorScheme.primary,
           ),
           label: Text(
-            '${boletin ? l.meGustaContenido : l.orarContenido} (${(widget.reacciones + cambio).clamp(0, 1 << 31)})',
+            '${boletin ? l.meGustaContenido : l.orarContenido} (${((baseReacciones ?? widget.reacciones) + cambio).clamp(0, 1 << 31)})',
           ),
         ),
         TextButton.icon(
@@ -84,9 +121,13 @@ class _InteraccionesContenidoState extends State<InteraccionesContenido> {
               ),
             );
           },
-          icon: AppIcon(boletin ? AppIcons.comentario : AppIcons.comentarioOracion, size: 20, color: Theme.of(context).colorScheme.primary),
+          icon: AppIcon(
+            boletin ? AppIcons.comentario : AppIcons.comentarioOracion,
+            size: 20,
+            color: Theme.of(context).colorScheme.primary,
+          ),
           label: Text(
-            '${l.comentariosContenido} (${widget.comentarios + nuevos})',
+            '${l.comentariosContenido} (${(baseComentarios ?? widget.comentarios) + nuevos})',
           ),
         ),
       ],
@@ -109,10 +150,7 @@ class _Comentarios extends StatefulWidget {
 }
 
 class _ComentariosState extends State<_Comentarios> {
-  late Future<List<String>> lista = widget.repo.comentarios(
-    widget.coleccion,
-    widget.id,
-  );
+  final enviados = <Comentario>[];
   final texto = TextEditingController();
   bool enviando = false;
   String? error;
@@ -130,13 +168,11 @@ class _ComentariosState extends State<_Comentarios> {
       error = null;
     });
     try {
-      await widget.repo.comentar(widget.coleccion, widget.id, valor);
+      final id = await widget.repo.comentar(widget.coleccion, widget.id, valor);
       widget.alEnviar();
       if (mounted) {
         texto.clear();
-        setState(
-          () => lista = lista.then((anteriores) => [valor, ...anteriores]),
-        );
+        setState(() => enviados.insert(0, (id: id, texto: valor)));
       }
     } catch (_) {
       if (mounted) {
@@ -158,29 +194,23 @@ class _ComentariosState extends State<_Comentarios> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(
-            child: FutureBuilder<List<String>>(
-              future: lista,
-              builder: (context, s) {
-                if (s.hasError) {
-                  return TextButton(
-                    onPressed: () => setState(
-                      () => lista = widget.repo.comentarios(
-                        widget.coleccion,
-                        widget.id,
-                      ),
-                    ),
-                    child: Text(
-                      AppLocalizations.of(context).errorCargarGestion,
-                    ),
-                  );
-                }
-                if (!s.hasData) return const LinearProgressIndicator();
-                if (s.data!.isEmpty) {
-                  return const Text('Todavía no hay comentarios.');
-                }
+            child: ListaPaginada<Comentario>(
+              primera: () =>
+                  widget.repo.paginaComentarios(widget.coleccion, widget.id),
+              id: (c) => c.id,
+              builder: (context, items, pie) {
+                final lista = {
+                  for (final c in [...enviados, ...items]) c.id: c,
+                };
                 return ListView(
                   shrinkWrap: true,
-                  children: [for (final c in s.data!) ListTile(title: Text(c))],
+                  children: [
+                    if (lista.isEmpty)
+                      const Text('Todavía no hay comentarios.'),
+                    for (final c in lista.values)
+                      ListTile(title: Text(c.texto)),
+                    pie,
+                  ],
                 );
               },
             ),
@@ -203,7 +233,11 @@ class _ComentariosState extends State<_Comentarios> {
         child: Text(AppLocalizations.of(context).cerrar),
       ),
       FilledButton.icon(
-        icon: AppIcon(AppIcons.enviar, size: 18, color: Theme.of(context).colorScheme.onPrimary),
+        icon: AppIcon(
+          AppIcons.enviar,
+          size: 18,
+          color: Theme.of(context).colorScheme.onPrimary,
+        ),
         onPressed: enviando ? null : enviar,
         label: Text(AppLocalizations.of(context).enviar),
       ),

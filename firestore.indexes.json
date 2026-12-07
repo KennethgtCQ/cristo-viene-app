@@ -1,5 +1,6 @@
 {
   "indexes": [
+    {"collectionGroup": "eventos", "queryScope": "COLLECTION", "fields": [{"fieldPath": "activo", "order": "ASCENDING"}, {"fieldPath": "fecha", "order": "DESCENDING"}]},
     {"collectionGroup": "eventos", "queryScope": "COLLECTION", "fields": [{"fieldPath": "activo", "order": "ASCENDING"}, {"fieldPath": "fecha", "order": "ASCENDING"}]},
     {
       "collectionGroup": "eventos",
@@ -154,6 +155,9 @@
     }
   ],
   "fieldOverrides": [
+    {"collectionGroup":"altasPendientes","fieldPath":"expiraEn","ttl":true,"indexes":[]},
+    {"collectionGroup":"otpActivos","fieldPath":"expiraEn","ttl":true,"indexes":[]},
+    {"collectionGroup":"logs","fieldPath":"expiraEn","ttl":true,"indexes":[]},
     { "collectionGroup": "otps", "fieldPath": "expiraEn", "ttl": true, "indexes": [{ "order": "ASCENDING", "queryScope": "COLLECTION" }, { "order": "DESCENDING", "queryScope": "COLLECTION" }, { "arrayConfig": "CONTAINS", "queryScope": "COLLECTION" }] },
     { "collectionGroup": "otpRateLimits", "fieldPath": "expiraEn", "ttl": true, "indexes": [{ "order": "ASCENDING", "queryScope": "COLLECTION" }, { "order": "DESCENDING", "queryScope": "COLLECTION" }, { "arrayConfig": "CONTAINS", "queryScope": "COLLECTION" }] }
   ]

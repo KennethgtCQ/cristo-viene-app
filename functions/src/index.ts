@@ -1,4 +1,4 @@
-import { createHash, randomInt, timingSafeEqual } from "node:crypto";
+import { createHash, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
@@ -103,27 +103,6 @@ async function aplicarLimite(correo: string): Promise<void> {
   }
 }
 
-async function invalidarCodigosPrevios(
-  correo: string,
-  tipo: OtpKind,
-): Promise<void> {
-  const anteriores = await db.collection(OTP_COLLECTION)
-    .where("destino", "==", correo)
-    .where("tipo", "==", tipo)
-    .where("usado", "==", false)
-    .get();
-
-  if (anteriores.empty) return;
-  const batch = db.batch();
-  for (const documento of anteriores.docs) {
-    batch.update(documento.ref, {
-      usado: true,
-      usadoEn: FieldValue.serverTimestamp(),
-    });
-  }
-  await batch.commit();
-}
-
 function validarEstado(estado: OtpState): void {
   switch (estado) {
     case "valido":
@@ -153,7 +132,8 @@ async function validarOtp(
     const snapshot = await tx.get(ref);
     if (!snapshot.exists) return { state: "invalido" };
     const datos = snapshot.data()!;
-    if (datos.tipo !== tipo || datos.usado === true) {
+    const reanudar = tipo === "registro" && datos.registroPendiente === true;
+    if (datos.tipo !== tipo || (datos.usado === true && !reanudar)) {
       return { state: "invalido" };
     }
     if (destinoEsperado != null && datos.destino !== destinoEsperado) {
@@ -182,13 +162,16 @@ async function validarOtp(
       return { state: siguientes >= maxIntentos ? "agotado" : "invalido" };
     }
 
-    if (consumir) {
-      tx.update(ref, { usado: true, usadoEn: FieldValue.serverTimestamp() });
+    const idUsuario = tipo === "registro" ? (datos.idUsuario ?? randomUUID()) : datos.idUsuario;
+    if (consumir && !reanudar) {
+      if (tipo === "registro") tx.set(db.collection("altasPendientes").doc(idUsuario), {correo: datos.destino, expiraEn:Timestamp.fromMillis(Date.now()+86400000)});
+      tx.update(ref, { usado: true, usadoEn: FieldValue.serverTimestamp(),
+        ...(tipo === "registro" ? {registroPendiente:true,idUsuario} : {}) });
     }
     return {
       state: "valido",
       destino: String(datos.destino),
-      idUsuario: typeof datos.idUsuario === "string" ? datos.idUsuario : null,
+      idUsuario: typeof idUsuario === "string" ? idUsuario : null,
     };
   });
 
@@ -225,21 +208,31 @@ export const solicitarOtp = onCall({ secrets: [resendApiKey] }, async (request) 
     }
   }
 
-  await invalidarCodigosPrevios(correo, tipo);
+
   const codigo = String(randomInt(100000, 1000000));
   const expiraEn = Timestamp.fromMillis(Date.now() + OTP_TTL_MS);
-  const otp = await db.collection(OTP_COLLECTION).add({
-    tipo,
-    destino: correo,
-    destinoTipo: "correo",
-    idUsuario,
-    codigoHash: hash(codigo),
-    intentos: 0,
-    maxIntentos: OTP_MAX_ATTEMPTS,
-    usado: false,
-    fechaCreacion: FieldValue.serverTimestamp(),
-    expiraEn,
-    usadoEn: null,
+  const otp = db.collection(OTP_COLLECTION).doc();
+  const actual = db.collection("otpActivos").doc(hash(tipo + ":" + correo));
+  await db.runTransaction(async tx => {
+    const previo = (await tx.get(actual)).data()?.idOtp;
+    if (previo) {
+      const ref = db.collection(OTP_COLLECTION).doc(previo);
+      if ((await tx.get(ref)).exists) tx.update(ref,{usado:true,registroPendiente:false});
+    }
+    tx.set(actual,{idOtp:otp.id,expiraEn});
+    tx.create(otp,{
+      tipo,
+      destino: correo,
+      destinoTipo: "correo",
+      idUsuario,
+      codigoHash: hash(codigo),
+      intentos: 0,
+      maxIntentos: OTP_MAX_ATTEMPTS,
+      usado: false,
+      fechaCreacion: FieldValue.serverTimestamp(),
+      expiraEn,
+      usadoEn: null,
+    });
   });
 
   if (idUsuario != null || tipo === "registro") {
@@ -261,10 +254,16 @@ export const verificarOtp = onCall(async (request) => {
   return { valido: true };
 });
 
-async function crearPerfilSiFalta(uid: string, correo: string) {
+async function crearPerfilSiFalta(uid: string, correo: string, requiereAlta = false) {
   const ref = db.collection("usuarios").doc(uid);
   await db.runTransaction(async (tx) => {
     if ((await tx.get(ref)).exists) return;
+    const alta = db.collection("altasPendientes").doc(uid);
+    if (requiereAlta) {
+      const pendiente = await tx.get(alta);
+      if (pendiente.data()?.correo !== correo) throw new HttpsError("permission-denied", "El perfil no está disponible.");
+      tx.delete(alta);
+    }
     const ahora = FieldValue.serverTimestamp();
     tx.create(ref, {
       nombre: "",
@@ -285,12 +284,6 @@ async function crearPerfilSiFalta(uid: string, correo: string) {
         eventosYActividades: true,
         noticiasYContenido: true,
       },
-      idioma: "es",
-      apariencia: {
-        tema: "sistema",
-        colorAcento: "#D8B24B",
-        tamanoTexto: "normal",
-      },
       seguridad: { twoFactorActivo: false },
       actualizadoEn: ahora,
     });
@@ -300,11 +293,11 @@ async function crearPerfilSiFalta(uid: string, correo: string) {
 export const asegurarPerfilSocial = onCall(async (request) => {
   const sesion = request.auth;
   const proveedor = sesion?.token.firebase.sign_in_provider;
-  if (!sesion || (proveedor !== "google.com" && proveedor !== "apple.com")) {
-    throw new HttpsError("permission-denied", "Se requiere una sesi�n de Google o Apple.");
+  if (!sesion || (proveedor !== "google.com" && proveedor !== "apple.com" && !(proveedor === "password" && sesion.token.email_verified === true))) {
+    throw new HttpsError("permission-denied", "Se requiere una sesión verificada.");
   }
   const correo = normalizarCorreo(sesion.token.email);
-  await crearPerfilSiFalta(sesion.uid, correo);
+  await crearPerfilSiFalta(sesion.uid, correo, proveedor === "password");
   return { idUsuario: sesion.uid };
 });
 
@@ -319,27 +312,19 @@ export const registrarConOtp = onCall(async (request) => {
 
   const verificado = await validarOtp(idOtp, codigo, "registro", true, correo);
 
-  let usuario;
+  const uid = verificado.idUsuario!;
   try {
-    usuario = await auth.createUser({
-      email: verificado.destino,
-      emailVerified: true,
-      password: contrasena,
-    });
+    await auth.createUser({uid,email:verificado.destino,emailVerified:true,password:contrasena});
   } catch (error) {
-    if ((error as { code?: string }).code === "auth/email-already-exists") {
-      throw new HttpsError("already-exists", "No se pudo completar el registro.");
-    }
-    throw new HttpsError("internal", "No se pudo crear la cuenta.");
+    const codigo = (error as {code?: string}).code;
+    if (codigo !== "auth/uid-already-exists" && codigo !== "auth/email-already-exists") throw error;
+    // Solo reanudar la cuenta que este mismo desafío creó.
+    const creada = await auth.getUserByEmail(correo);
+    if (creada.uid !== uid) throw new HttpsError("already-exists","No se pudo completar el registro.");
   }
-
-  try {
-    await crearPerfilSiFalta(usuario.uid, correo);
-  } catch (error) {
-    await auth.deleteUser(usuario.uid);
-    throw new HttpsError("internal", "No se pudo crear el perfil.");
-  }
-  return { idUsuario: usuario.uid };
+  await crearPerfilSiFalta(uid, correo, true);
+  await db.collection(OTP_COLLECTION).doc(idOtp).update({registroPendiente:false});
+  return {idUsuario:uid};
 });
 
 export const cambiarContrasenaConOtp = onCall(async (request) => {

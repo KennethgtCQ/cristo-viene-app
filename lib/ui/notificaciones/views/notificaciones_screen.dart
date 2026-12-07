@@ -1,3 +1,5 @@
+import '../../../core/widgets/lista_paginada.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -28,7 +30,6 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
     TipoNotificacion.anuncio,
     TipoNotificacion.ministerio,
   ];
-  late final avisos = context.read<ContenidoRepository>().notificaciones();
   final leidos = <String>{};
   final guardando = <String>{};
   Future<void> leer(Notificacion n) async {
@@ -88,21 +89,21 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
             ),
             const SizedBox(height: 16),
             Expanded(
-              child: FutureBuilder<List<Notificacion>>(
-                future: avisos,
-                builder: (context, snap) {
-                  if (snap.hasError) {
-                    return Center(child: Text(l10n.errorCargarGestion));
-                  }
-                  if (snap.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
+              child: ListaPaginada<Notificacion>(
+                primera: context.read<ContenidoRepository>().paginaAvisos,
+                id: (item) => item.id,
+                builder: (context, todos, pie) {
                   final filtro = _filtros[_pestana];
-                  final lista = (snap.data ?? const <Notificacion>[])
+                  final lista = todos
                       .where((n) => filtro == null || n.tipo == filtro)
                       .toList();
                   if (lista.isEmpty) {
-                    return Center(child: Text(l10n.sinContenido));
+                    return Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [Text(l10n.sinContenido), pie],
+                      ),
+                    );
                   }
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(
@@ -111,10 +112,11 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
                       AppSizes.paddingPantalla,
                       24,
                     ),
-                    itemCount: lista.length,
+                    itemCount: lista.length + 1,
                     separatorBuilder: (_, _) =>
                         Divider(color: t.divisor, height: 24),
                     itemBuilder: (_, i) {
+                      if (i == lista.length) return pie;
                       final n = lista[i];
                       final leida = n.leida || leidos.contains(n.id);
                       return InkWell(

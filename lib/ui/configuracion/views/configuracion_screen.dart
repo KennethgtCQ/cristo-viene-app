@@ -1,4 +1,5 @@
 import '../../../data/services/biblia/biblia_service.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -146,15 +147,24 @@ class _SincronizarBibliaState extends State<_SincronizarBiblia> {
     } catch (_) {
       mensaje = 'La sincronización quedó incompleta. Tus cambios siguen en el dispositivo. Puedes reintentar.';
     }
-    if(!mounted) return;
+    if (!mounted) return;
     setState(() => ocupado = false);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(mensaje)));
   }
+
   @override
   Widget build(BuildContext context) => ListTile(
     title: const Text('Sincronizar mis datos'),
-    subtitle: const Text('Guarda tus notas, resaltados y progreso bíblico en tu cuenta y recupera la copia guardada.'),
-    trailing: ocupado ? const SizedBox.square(dimension:20,child:CircularProgressIndicator(strokeWidth:2)) : const Icon(Icons.sync),
+    subtitle: const Text(
+      'Guarda tus notas, resaltados y progreso bíblico en tu cuenta y recupera la copia guardada.',
+    ),
+    trailing: ocupado
+        ? const SizedBox.square(
+            dimension: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : const Icon(Icons.sync),
     onTap: ocupado ? null : sincronizar,
   );
 }

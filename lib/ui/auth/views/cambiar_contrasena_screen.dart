@@ -26,6 +26,7 @@ class CambiarContrasenaScreen extends StatefulWidget {
 
 class _CambiarContrasenaScreenState extends State<CambiarContrasenaScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _codigo = TextEditingController();
   final _nueva = TextEditingController();
   final _confirmar = TextEditingController();
 
@@ -39,6 +40,7 @@ class _CambiarContrasenaScreenState extends State<CambiarContrasenaScreen> {
 
   @override
   void dispose() {
+    _codigo.dispose();
     _nueva.dispose();
     _confirmar.dispose();
     super.dispose();
@@ -49,6 +51,7 @@ class _CambiarContrasenaScreenState extends State<CambiarContrasenaScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final vm = context.read<AuthViewModel>();
+    await vm.verificarCodigoRecuperacion(_codigo.text.trim());
     final ok = await vm.cambiarContrasena(_nueva.text);
     if (!ok || !mounted) return;
     messenger.showSnackBar(SnackBar(content: Text(l10n.contrasenaActualizada)));
@@ -75,7 +78,32 @@ class _CambiarContrasenaScreenState extends State<CambiarContrasenaScreen> {
                   titulo: l10n.cambiarContrasena,
                   descripcion: l10n.cambiarContrasenaDesc,
                 ),
-                const SizedBox(height: 70),
+                const SizedBox(height: 32),
+                AppTextField(
+                  hint: 'Código de recuperación',
+                  controller: _codigo,
+                  keyboardType: TextInputType.number,
+                  validator: (v) => RegExp(r'^\d{6}$').hasMatch(v ?? '')
+                      ? null
+                      : l10n.errCodigoIncompleto,
+                ),
+                TextButton(
+                  onPressed: auth.cargando
+                      ? null
+                      : () async {
+                          if (await auth.reenviarCodigo(
+                                FlujoOtp.recuperacion,
+                              ) &&
+                              context.mounted) {
+                            _codigo.clear();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(l10n.codigoReenviado)),
+                            );
+                          }
+                        },
+                  child: const Text('Reenviar código'),
+                ),
+                const SizedBox(height: 16),
                 AppTextField(
                   hint: l10n.nuevaContrasena,
                   controller: _nueva,

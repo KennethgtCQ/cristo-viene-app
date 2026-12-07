@@ -65,6 +65,8 @@ service cloud.firestore {
       }
       match /notificaciones/{idNotificacion} {
         allow read: if propietario(uid);
+        allow update: if propietario(uid) && request.resource.data.leida == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leida']);
         allow write: if false;
       }
       match /invitaciones/{idInvitacion} {
@@ -150,7 +152,7 @@ service cloud.firestore {
           liderMinisterio(idMinisterio)
           && request.resource.data.keys().hasOnly([
             'fecha', 'titulo', 'idLider', 'totalPresentes', 'totalAusentes',
-            'notas', 'fechaCreacion'
+            'notas', 'fechaCreacion', 'registroCompleto'
           ])
           && request.resource.data.fecha is timestamp
           && request.resource.data.titulo is string
@@ -166,7 +168,7 @@ service cloud.firestore {
           && request.resource.data.idLider == request.auth.uid
           && request.resource.data.keys().hasOnly([
             'fecha', 'titulo', 'idLider', 'totalPresentes', 'totalAusentes',
-            'notas', 'fechaCreacion'
+            'notas', 'fechaCreacion', 'registroCompleto'
           ])
           && request.resource.data.fecha is timestamp
           && request.resource.data.titulo is string
@@ -235,6 +237,9 @@ service cloud.firestore {
         allow update, delete: if administrador()
           || (autenticado() && resource.data.idAutor == request.auth.uid);
       }
+      match /estadisticas/totales {
+        allow read: if get(/databases/$(database)/documents/boletin/$(idBoletin)).data.estado == 'publicada' || administrador();
+      }
       match /likes/{uid} {
         allow read: if get(/databases/$(database)/documents/boletin/$(idBoletin)).data.estado == 'publicada' || administrador();
         allow create, delete: if propietario(uid) && get(/databases/$(database)/documents/boletin/$(idBoletin)).data.estado == 'publicada';
@@ -302,6 +307,9 @@ service cloud.firestore {
         allow create: if autenticado() && padreVisible() && request.resource.data.idAutor == request.auth.uid;
         allow update, delete: if administrador()
           || (autenticado() && padreVisible() && resource.data.idAutor == request.auth.uid);
+      }
+      match /estadisticas/totales {
+        allow read: if padreVisible();
       }
       match /oraciones/{uid} {
         allow read: if padreVisible();
@@ -435,7 +443,7 @@ service cloud.firestore {
     match /ofrendas/{idOfrenda} {
       allow read: if administrador()
         || (autenticado() && resource.data.idUsuario == request.auth.uid);
-      allow create: if false; // prepararSinpe registra la intención y el acumulado.
+      allow create: if false; // prepararSinpe registra la intención. Solo una conciliación confirma el ingreso.
       allow update, delete: if false;
     }
     match /versionesBiblia/{idVersion} {

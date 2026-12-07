@@ -1,6 +1,9 @@
+import '../../../core/widgets/lista_paginada.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -22,28 +25,39 @@ class MinisteriosScreen extends StatefulWidget {
 
 class _MinisteriosScreenState extends State<MinisteriosScreen> {
   static const _categorias = ['discipulado', 'nuevas'];
-  String consulta='';
-  late final Future<List<Ministerio>> datos=context.read<ContenidoRepository>().ministerios();
+  String consulta = '';
   int _pestana = 0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    final etiquetas = [l10n.categoriaDiscipulado, l10n.categoriaNuevasGeneraciones];
+    final etiquetas = [
+      l10n.categoriaDiscipulado,
+      l10n.categoriaNuevasGeneraciones,
+    ];
 
     return SafeArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.margenBarra),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSizes.margenBarra,
+            ),
             child: AppCabecera(titulo: l10n.navMinisterios),
           ),
           const SizedBox(height: 20),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.paddingPantalla),
-            child: AppTextField(hint: l10n.buscar, icono: AppIcons.buscar,onChanged:(v)=>setState(()=>consulta=v.trim().toLowerCase())),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSizes.paddingPantalla,
+            ),
+            child: AppTextField(
+              hint: l10n.buscar,
+              icono: AppIcons.buscar,
+              onChanged: (v) =>
+                  setState(() => consulta = v.trim().toLowerCase()),
+            ),
           ),
           const SizedBox(height: 16),
           AppTabs(
@@ -53,23 +67,44 @@ class _MinisteriosScreenState extends State<MinisteriosScreen> {
           ),
           const SizedBox(height: 16),
           Expanded(
-            child: FutureBuilder<List<Ministerio>>(
-              future: datos,
-              builder: (context, snap) {
-                final lista = (snap.data ?? const <Ministerio>[])
-                    .where((m) => (m.categoriaId == _categorias[_pestana] || (_pestana==0 && !_categorias.contains(m.categoriaId))) && m.nombre.toLowerCase().contains(consulta))
+            child: ListaPaginada<Ministerio>(
+              primera: context.read<ContenidoRepository>().paginaMinisterios,
+              id: (item) => item.id,
+              builder: (context, todos, pie) {
+                final lista = todos
+                    .where(
+                      (m) =>
+                          (m.categoriaId == _categorias[_pestana] ||
+                              (_pestana == 0 &&
+                                  !_categorias.contains(m.categoriaId))) &&
+                          m.nombre.toLowerCase().contains(consulta),
+                    )
                     .toList();
-                if (lista.isEmpty) return Center(child: Text(l10n.sinContenido));
+                if (lista.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [Text(l10n.sinContenido), pie],
+                    ),
+                  );
+                }
                 return GridView.builder(
-                  padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 0, AppSizes.paddingPantalla, 24),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSizes.paddingPantalla,
+                    0,
+                    AppSizes.paddingPantalla,
+                    24,
+                  ),
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 260,
                     mainAxisSpacing: 14,
                     crossAxisSpacing: 14,
                     childAspectRatio: 1.35,
                   ),
-                  itemCount: lista.length,
-                  itemBuilder: (_, i) => _TarjetaMinisterio(ministerio: lista[i]),
+                  itemCount: lista.length + 1,
+                  itemBuilder: (_, i) => i == lista.length
+                      ? pie
+                      : _TarjetaMinisterio(ministerio: lista[i]),
                 );
               },
             ),
@@ -97,16 +132,27 @@ class _TarjetaMinisterio extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               AppImagen(url: ministerio.imagenUrl),
-              const DecoratedBox(decoration: BoxDecoration(color: Color(0x66000000))),
+              const DecoratedBox(
+                decoration: BoxDecoration(color: Color(0x66000000)),
+              ),
               Padding(
                 padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(ministerio.nombre,
-                          style: t.cardTitulo.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+                      child: Text(
+                        ministerio.nombre,
+                        style: t.cardTitulo.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                    const AppIcon(AppIcons.flechaDerecha, size: 16, color: Colors.white),
+                    const AppIcon(
+                      AppIcons.flechaDerecha,
+                      size: 16,
+                      color: Colors.white,
+                    ),
                   ],
                 ),
               ),

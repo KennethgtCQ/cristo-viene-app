@@ -9,7 +9,7 @@ test("Una oración mantiene un único aviso y los reintentos conservan los conta
   const db = getFirestore();
   const autor = db.doc("usuarios/autor-contenido");
   const peticion = db.doc("peticionesOracion/prueba-contenido");
-  const resumen = autor.collection("resumen").doc("notificaciones");
+  const aviso = autor.collection("notificaciones").doc("oracion_" + peticion.id);
   const actor = "lector-contenido";
   const hijo = peticion.collection("oraciones").doc(actor);
   const evento = {params:{id:peticion.id,item:actor}};
@@ -19,19 +19,19 @@ test("Una oración mantiene un único aviso y los reintentos conservan los conta
   await hijo.set({});
   await funciones.contarOraciones.run(evento);
   await funciones.contarOraciones.run(evento);
-  assert.equal((await peticion.get()).get("contadorOraciones"),1);
-  assert.equal((await resumen.get()).get("noLeidas"),1);
+  assert.equal((await peticion.collection("estadisticas").doc("totales").get()).get("contadorOraciones"),1);
+  assert.equal((await aviso.get()).get("leida"),false);
   const lectura = {auth:{uid:autor.id}, data:{id:"oracion_" + peticion.id}};
   await funciones.leerNotificacion.run(lectura);
   await funciones.leerNotificacion.run(lectura);
-  assert.equal((await resumen.get()).get("noLeidas"),0);
+  assert.equal((await aviso.get()).get("leida"),true);
   await hijo.delete();
   await funciones.contarOraciones.run(evento);
-  assert.equal((await peticion.get()).get("contadorOraciones"),0);
+  assert.equal((await peticion.collection("estadisticas").doc("totales").get()).get("contadorOraciones"),0);
   await autor.collection("preferencias").doc("config").set({notificaciones:{generales:false}});
   await hijo.set({});
   await funciones.contarOraciones.run(evento);
-  assert.equal((await resumen.get()).get("noLeidas"),0);
+  assert.equal((await aviso.get()).get("leida"),true);
 });
 test("Likes y comentarios conservan el total tras crear, reintentar y borrar", async () => {
   const db = getFirestore();
@@ -47,9 +47,18 @@ test("Likes y comentarios conservan el total tras crear, reintentar y borrar", a
     await hijo.set({});
     await handler.run(evento);
     await handler.run(evento);
-    assert.equal((await padre.get()).get(campo),1);
+    assert.equal((await padre.collection("estadisticas").doc("totales").get()).get(campo),1);
     await hijo.delete();
     await handler.run(evento);
-    assert.equal((await padre.get()).get(campo),0);
+    assert.equal((await padre.collection("estadisticas").doc("totales").get()).get(campo),0);
   }
+});
+
+test("Quitar una reacción anterior conserva la base histórica", async () => {
+  const padre = getFirestore().collection("boletin").doc();
+  await padre.set({contadorLikes:10});
+  await padre.collection("_conteo_likes").doc("anterior").set({contado:true});
+  await funciones.contarLikesBoletin.run({params:{id:padre.id,item:"anterior"}});
+  const delta = await padre.collection("estadisticas").doc("totales").get();
+  assert.equal((await padre.get()).get("contadorLikes")+delta.get("contadorLikes"),9);
 });
