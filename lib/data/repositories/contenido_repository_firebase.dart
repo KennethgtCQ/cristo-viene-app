@@ -1,3 +1,6 @@
+import 'package:flutter/material.dart' show DateUtils;
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
@@ -12,6 +15,47 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
 
   final ContenidoService _contenido;
   final AuthService _auth;
+
+  Future<Pagina<T>> _pagina<T>(Query<Map<String,dynamic>> consulta,
+      T Function(DocumentSnapshot<Map<String,dynamic>>) convertir) async {
+    final docs = (await consulta.limit(20).get()).docs;
+    return Pagina(docs.map(convertir).toList(), docs.length < 20 ? null :
+      () => _pagina(consulta.startAfterDocument(docs.last), convertir));
+  }
+  @override
+  Future<Pagina<Publicacion>> paginaBoletin() => _pagina(FirebaseFirestore.instance.collection('boletin')
+    .where('estado', isEqualTo: 'publicada').orderBy('fechaPublicacion', descending: true), _publicacion);
+  @override
+  Future<Pagina<Peticion>> paginaOraciones() => _pagina(FirebaseFirestore.instance.collection('peticionesOracion')
+    .where('visibilidad', isEqualTo: 'publica')
+    .where(Filter.or(Filter('esAnonima', isEqualTo: false), Filter('idAutor', isNull: true)))
+    .orderBy('fechaActualizacion', descending: true), _peticion);
+  @override
+  Future<List<Publicacion>> noticiasInicio() async =>
+    (await _contenido.publicaciones(limite: 2)).map(_publicacion).toList();
+  @override
+  Future<List<Evento>> eventosInicio() async {
+    final hoy = DateTime.now();
+    final consulta = FirebaseFirestore.instance.collection('eventos').where('activo', isEqualTo: true)
+      .where('fecha', isGreaterThanOrEqualTo: DateTime(hoy.year,hoy.month,hoy.day)).orderBy('fecha');
+    Query<Map<String,dynamic>> pagina = consulta;
+    final candidatos = <Evento>[];
+    while (true) {
+      final docs = (await pagina.limit(12).get()).docs;
+      for (final doc in docs) {
+        final e = _evento(doc);
+        if (candidatos.isNotEmpty && DateUtils.dateOnly(e.inicio).isAfter(DateUtils.dateOnly(candidatos.first.inicio))) {
+          candidatos.sort((a,b) => a.inicio.compareTo(b.inicio));
+          return candidatos.take(1).toList();
+        }
+        if(e.esProximo) candidatos.add(e);
+      }
+      if (docs.length < 12) break;
+      pagina = consulta.startAfterDocument(docs.last);
+    }
+    candidatos.sort((a,b) => a.inicio.compareTo(b.inicio));
+    return candidatos.take(1).toList();
+  }
 
   @override
   Future<List<Evento>> eventos() async =>
@@ -45,13 +89,26 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
 
   @override
   Future<List<Predica>> predicas() async {
-    final resultado = await FirebaseFunctions.instance
-        .httpsCallable(
+    final prefs = await SharedPreferences.getInstance();
+    final clave = 'catalogoPredicas.${_auth.uidActual}';
+    final guardado = prefs.getString(clave);
+    final anterior = guardado == null ? null : jsonDecode(guardado) as Map;
+    List predicas;
+    if (anterior != null && (anterior['vence'] as int) > DateTime.now().millisecondsSinceEpoch) {
+      predicas = anterior['predicas'] as List;
+    } else {
+      try {
+        final respuesta = await FirebaseFunctions.instance.httpsCallable(
           'catalogoPredicasSoundCloud',
           options: HttpsCallableOptions(timeout: const Duration(seconds: 125)),
-        )
-        .call<Map<String, dynamic>>();
-    final predicas = resultado.data['predicas'] as List;
+        ).call<Map<String,dynamic>>();
+        predicas = respuesta.data['predicas'] as List;
+        if (respuesta.data['vence'] is int) await prefs.setString(clave, jsonEncode(respuesta.data));
+      } on FirebaseFunctionsException catch (e) {
+        if (anterior == null || !['unavailable','deadline-exceeded'].contains(e.code)) rethrow;
+        predicas = anterior['predicas'] as List;
+      }
+    }
     return predicas.map((item) {
       final datos = item as Map;
       return Predica(
@@ -84,9 +141,7 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
         datos['publico'] != true) {
       return null;
     }
-    final eventos = (await this.eventos())
-        .where((evento) => evento.idMinisterio == id)
-        .toList();
+    final eventos = (await _contenido.eventos(ministerio: id)).map(_evento).toList()..sort((a,b) => a.inicio.compareTo(b.inicio));
     return _ministerio(doc, eventos);
   }
 

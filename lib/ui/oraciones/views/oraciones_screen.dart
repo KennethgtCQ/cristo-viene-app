@@ -1,3 +1,4 @@
+import '../../../core/widgets/lista_paginada.dart';
 import 'package:flutter/material.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/constants/app_icons.dart';
@@ -25,7 +26,7 @@ class OracionesScreen extends StatefulWidget {
 }
 
 class _OracionesScreenState extends State<OracionesScreen> {
-  late Future<List<Peticion>> _future = context.read<ContenidoRepository>().peticiones();
+  int version = 0;
 
   Future<void> _nueva() async {
     final enviada = await showDialog<bool>(
@@ -34,7 +35,7 @@ class _OracionesScreenState extends State<OracionesScreen> {
     );
     if (enviada == true && mounted) {
       final l10n = AppLocalizations.of(context);
-      setState(() => _future = context.read<ContenidoRepository>().peticiones());
+      setState(() => version++);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.peticionEnviada)));
     }
   }
@@ -55,10 +56,11 @@ class _OracionesScreenState extends State<OracionesScreen> {
               onAtras: () => context.canPop() ? context.pop() : context.go('/inicio'),
             ),
             Expanded(
-              child: FutureBuilder<List<Peticion>>(
-                future: _future,
-                builder: (context, snap) {
-                  final lista = snap.data ?? const <Peticion>[];
+              child: ListaPaginada<Peticion>(
+                key: ValueKey(version),
+                primera: context.read<ContenidoRepository>().paginaOraciones,
+                id: (p) => p.id,
+                builder: (context, lista, pie) {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 8, AppSizes.paddingPantalla, 32),
                     children: [
@@ -97,6 +99,7 @@ class _OracionesScreenState extends State<OracionesScreen> {
                         _TarjetaPeticion(peticion: p, locale: locale),
                         const SizedBox(height: 14),
                       ],
+                      pie,
                     ],
                   );
                 },

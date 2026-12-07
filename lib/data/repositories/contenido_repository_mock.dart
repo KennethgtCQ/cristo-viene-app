@@ -3,6 +3,15 @@ import 'contenido_repository.dart';
 
 /// SOLO DEBUG. Datos de prueba basados en el diseño. El contenido real vendrá de Firestore.
 class ContenidoRepositoryMock implements ContenidoRepository {
+  @override
+  Future<List<Evento>> eventosInicio() => eventos();
+  @override
+  Future<List<Publicacion>> noticiasInicio() async => (await publicaciones()).take(2).toList();
+  @override
+  Future<Pagina<Publicacion>> paginaBoletin() async => Pagina(await publicaciones());
+  @override
+  Future<Pagina<Peticion>> paginaOraciones() async => Pagina(await peticiones());
+
   ContenidoRepositoryMock() {
     _eventos = [
       Evento(id: 'e1', titulo: 'Servicio General', inicio: _dia(2, 17, 30), fin: _dia(2, 19), lugar: 'Templo', imagenUrl: _img('ev1')),

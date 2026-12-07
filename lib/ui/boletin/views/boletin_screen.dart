@@ -1,3 +1,4 @@
+import '../../../core/widgets/lista_paginada.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -28,10 +29,10 @@ class BoletinScreen extends StatelessWidget {
           children: [
             AppEncabezado(titulo: l10n.accesoBoletin, onAtras: () => context.go('/inicio')),
             Expanded(
-              child: FutureBuilder<List<Publicacion>>(
-                future: repo.publicaciones(),
-                builder: (context, snap) {
-                  final todas = snap.data ?? const <Publicacion>[];
+              child: ListaPaginada<Publicacion>(
+                primera: repo.paginaBoletin,
+                id: (p) => p.id,
+                builder: (context, todas, pie) {
                   if (todas.isEmpty) return Center(child: Text(l10n.sinContenido));
                   final destacadas = todas.where((p) => p.destacada).toList();
                   return ListView(
@@ -81,6 +82,7 @@ class BoletinScreen extends StatelessWidget {
                             ),
                           ),
                         ),
+                      pie,
                     ],
                   );
                 },
