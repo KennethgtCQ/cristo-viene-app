@@ -2,6 +2,10 @@ import '../models/contenido.dart';
 
 abstract class ContenidoRepository {
   Future<List<Evento>> eventos();
+  Future<List<Evento>> eventosInicio();
+  Future<List<Publicacion>> noticiasInicio();
+  Future<Pagina<Publicacion>> paginaBoletin();
+  Future<Pagina<Peticion>> paginaOraciones();
   Future<Evento?> evento(String id);
   Future<String?> estadoAsistenciaEvento(String idEvento);
   Future<void> cambiarAsistenciaEvento(String idEvento, String estado);
@@ -21,4 +25,10 @@ abstract class ContenidoRepository {
   Future<List<String>> comentarios(String coleccion, String id);
   Future<void> comentar(String coleccion, String id, String texto);
   Future<List<Notificacion>> notificaciones();
+}
+
+class Pagina<T> {
+  const Pagina(this.items, [this.siguiente]);
+  final List<T> items;
+  final Future<Pagina<T>> Function()? siguiente;
 }
