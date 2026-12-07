@@ -145,6 +145,27 @@ async function catalog() {
 
 // Evita que aperturas simultáneas dupliquen las consultas al mismo catálogo.
 let pendingCatalog: ReturnType<typeof catalog> | undefined;
+let ultimoCatalogo: Awaited<ReturnType<typeof catalog>> | undefined;
+let refrescarDesde = 0;
+
+async function catalogoEnCache() {
+  if (Date.now() < refrescarDesde) {
+    if (ultimoCatalogo) return ultimoCatalogo;
+    throw new HttpsError("unavailable", "SoundCloud está ocupado. Intenta más tarde.");
+  }
+  try {
+    ultimoCatalogo = await catalog();
+    refrescarDesde = Date.now() + 30 * 60_000;
+    return ultimoCatalogo;
+  } catch (error) {
+    if (error instanceof Error && error.message.endsWith("HTTP 429")) {
+      refrescarDesde = Date.now() + 5 * 60_000;
+      logger.warn("SoundCloud limitó las consultas del catálogo");
+      if (ultimoCatalogo) return ultimoCatalogo;
+    }
+    throw error;
+  }
+}
 
 export const catalogoPredicasSoundCloud = onCall({
   region: "us-central1",
@@ -155,7 +176,7 @@ export const catalogoPredicasSoundCloud = onCall({
   if (!auth) throw new HttpsError("unauthenticated", "Inicia sesión para consultar las prédicas.");
   const perfil = await getFirestore().collection("usuarios").doc(auth.uid).get();
   if (perfil.get("activo") !== true) throw new HttpsError("permission-denied", "Perfil inactivo.");
-  pendingCatalog ??= catalog().finally(() => { pendingCatalog = undefined; });
+  pendingCatalog ??= catalogoEnCache().finally(() => { pendingCatalog = undefined; });
   try {
     return {predicas: await pendingCatalog};
   } catch (error) {
