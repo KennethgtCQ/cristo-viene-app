@@ -180,6 +180,7 @@ class EditarPerfilScreen extends StatelessWidget {
                           onTap: () => context.push('/perfil/fecha-nacimiento'),
                         ),
                         FilaPerfil(
+                          mostrarSeparador: false,
                           etiqueta: l10n.generoLabel,
                           valor: genero,
                           onTap: () => context.push('/perfil/genero'),

@@ -7,11 +7,13 @@ import '../../../core/widgets/app_icon.dart';
 class FilaPerfil extends StatelessWidget {
   const FilaPerfil({
     super.key,
+    this.mostrarSeparador = true,
     required this.etiqueta,
     required this.valor,
     required this.onTap,
   });
 
+  final bool mostrarSeparador;
   final String etiqueta;
   final String valor;
   final VoidCallback onTap;
@@ -23,9 +25,11 @@ class FilaPerfil extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: t.divisor, width: 0.5)),
-        ),
+        decoration: mostrarSeparador
+            ? BoxDecoration(
+                border: Border(bottom: BorderSide(color: t.divisor, width: 0.5)),
+              )
+            : null,
         child: Row(
           children: [
             Expanded(

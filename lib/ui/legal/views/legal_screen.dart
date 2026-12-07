@@ -72,7 +72,7 @@ class LegalScreen extends StatelessWidget {
                 ],
               ),
             ),
-            linea,
+            if (i < documento.secciones.length - 1) linea,
           ],
         ],
       );

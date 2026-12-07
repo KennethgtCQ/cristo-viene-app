@@ -111,6 +111,7 @@ class ConfiguracionScreen extends StatelessWidget {
                         ),
                         ItemMenuMas(
                           icono: AppIcons.grupo,
+                          mostrarSeparador: false,
                           etiqueta: l10n.informacionFamiliar,
                           onTap: () => context.push('/configuracion/familia'),
                         ),

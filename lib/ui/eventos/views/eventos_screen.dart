@@ -45,12 +45,7 @@ class _EventosScreenState extends State<EventosScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.paddingPantalla,
-              16,
-              AppSizes.paddingPantalla,
-              0,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSizes.margenBarra),
             child: AppCabecera(titulo: l10n.navEventos),
           ),
           const SizedBox(height: 20),

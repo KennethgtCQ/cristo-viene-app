@@ -180,6 +180,7 @@ class _FamiliaState extends State<FamiliaScreen> {
           ),
           ItemMenuMas(
             icono: AppIcons.campana,
+            mostrarSeparador: false,
             etiqueta: l10n.contactoEmergencia,
             onTap: () => context.push('/configuracion/familia/contacto'),
           ),

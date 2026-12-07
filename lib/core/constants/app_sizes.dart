@@ -1,5 +1,6 @@
 /// Medidas en dp. El diseño base de Figma es de 393 x 852.
 abstract final class AppSizes {
+  static const margenBarra = 16.0;
   static const radio = 15.0;
   static const radioPildora = 50.0;
   static const alturaControl = 50.0;

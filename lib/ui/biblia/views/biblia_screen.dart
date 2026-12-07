@@ -1,6 +1,11 @@
+import '../widgets/lectura_capitulo.dart';
+import '../../../core/theme/app_tokens.dart';
+
 import 'package:go_router/go_router.dart';
+
 import '../../../core/widgets/app_imagen.dart';
 import '../../../core/constants/placeholders.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../data/services/biblia/biblia_service.dart';
@@ -16,7 +21,7 @@ class _BibliaState extends State<BibliaScreen> {
   List<Libro> libros = [];
   String version = 'NBLA';
   int libro = 0, cap = 0, verso = 1;
-  bool indice=true;
+  bool indice = true;
   bool ocupado = true;
   String? error;
   final claves = <int, GlobalKey>{};
@@ -25,16 +30,19 @@ class _BibliaState extends State<BibliaScreen> {
     final area = ventana.currentContext?.findRenderObject() as RenderBox?;
     if (area == null || !area.hasSize) return false;
     final arriba = area.localToGlobal(Offset.zero).dy;
-    for (final v in libros[libro].capitulos[cap]) {
+    final capitulo = libros[libro].capitulos[cap];
+    if (capitulo.isEmpty) return false;
+    var visible = capitulo.first.numero;
+    for (final v in capitulo) {
       final box =
           claves[v.numero]?.currentContext?.findRenderObject() as RenderBox?;
-      if (box != null &&
-          box.hasSize &&
-          box.localToGlobal(Offset(0, box.size.height)).dy > arriba) {
-        verso = v.numero;
-        servicio.prefs.setInt('ultimoVersiculo', verso);
-        break;
-      }
+      if (box == null || !box.hasSize) continue;
+      if (box.localToGlobal(Offset.zero).dy > arriba) break;
+      visible = v.numero;
+    }
+    if (visible != verso) {
+      verso = visible;
+      servicio.prefs.setInt('ultimoVersiculo', visible);
     }
     return false;
   }
@@ -91,7 +99,7 @@ class _BibliaState extends State<BibliaScreen> {
   });
   Future<void> ir(int b, int c, [int v = 1]) async {
     setState(() {
-      indice=false;
+      indice = false;
       libro = b;
       cap = c;
       verso = v;
@@ -293,7 +301,19 @@ class _BibliaState extends State<BibliaScreen> {
     final dia = libros.isEmpty ? null : servicio.diario(libros);
     return Scaffold(
       appBar: AppBar(
-        centerTitle:true,leading:BackButton(onPressed:(){if(!indice){setState(()=>indice=true);}else if(context.canPop()){context.pop();}else{context.go('/inicio');}}),title: const Text('Biblia'),
+        centerTitle: true,
+        leading: BackButton(
+          onPressed: () {
+            if (!indice) {
+              setState(() => indice = true);
+            } else if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/inicio');
+            }
+          },
+        ),
+        title: const Text('Biblia'),
         actions: [
           if (!ocupado && libros.isNotEmpty)
             PopupMenuButton<String>(
@@ -309,127 +329,192 @@ class _BibliaState extends State<BibliaScreen> {
             ),
         ],
       ),
-      body: ocupado
-          ? const Center(child: CircularProgressIndicator())
-          : libros.isEmpty
-          ? Center(
-              child: TextButton(
-                onPressed: iniciar,
-                child: Text(error ?? 'Reintentar'),
-              ),
-            )
-          : indice && dia!=null ? ListView(padding:const EdgeInsets.symmetric(horizontal:24,vertical:8),children:[
-            InkWell(onTap:()=>ir(dia.libro,dia.cap,dia.verso.numero),child:ClipRRect(borderRadius:BorderRadius.circular(18),child:Stack(alignment:Alignment.bottomLeft,children:[
-              const Positioned.fill(child:AppImagen(url:AppPlaceholders.hero)),
-              Container(width:double.infinity,constraints:const BoxConstraints(minHeight:160),alignment:Alignment.bottomLeft,padding:const EdgeInsets.all(18),color:Colors.black54,child:Text('“${dia.verso.texto}”\n${libros[dia.libro].nombre} ${dia.cap+1}:${dia.verso.etiqueta}',style:const TextStyle(color:Colors.white,fontSize:17)))
-            ]))),
-            const SizedBox(height:16),Row(children:[const Expanded(child:Text('Libros')),TextButton(onPressed:()=>ir(libro,cap,verso),child:const Text('Continuar lectura'))]),
-            for(int i=0;i<libros.length;i++)Column(children:[ListTile(contentPadding:EdgeInsets.zero,title:Text(libros[i].nombre),trailing:const Icon(Icons.chevron_right),onTap:()=>ir(i,0)),const Divider(height:1)])
-          ]) : Column(
-              children: [
-                Wrap(
-                  spacing: 10,
-                  children: [
-                    DropdownButton<String>(
-                      value: version,
-                      items: [
-                        for (final id in {...servicio.catalogo.keys, version})
-                          DropdownMenuItem(value: id, child: Text(id)),
-                      ],
-                      onChanged: (id) {
-                        if (id != null) cambiar(id);
-                      },
-                    ),
-                    DropdownButton<int>(
-                      value: libro,
-                      items: [
-                        for (int i = 0; i < libros.length; i++)
-                          DropdownMenuItem(
-                            value: i,
-                            child: Text(libros[i].nombre),
-                          ),
-                      ],
-                      onChanged: (i) {
-                        if (i != null) ir(i, 0);
-                      },
-                    ),
-                    DropdownButton<int>(
-                      value: cap,
-                      items: [
-                        for (int i = 0; i < libros[libro].capitulos.length; i++)
-                          DropdownMenuItem(
-                            value: i,
-                            child: Text('Cap. ${i + 1}'),
-                          ),
-                      ],
-                      onChanged: (i) {
-                        if (i != null) ir(libro, i);
-                      },
-                    ),
-                  ],
+      body: SafeArea(
+        top: false,
+        child: ocupado
+            ? const Center(child: CircularProgressIndicator())
+            : libros.isEmpty
+            ? Center(
+                child: TextButton(
+                  onPressed: iniciar,
+                  child: Text(error ?? 'Reintentar'),
                 ),
-                Expanded(
-                  child: StreamBuilder(
-                    stream: servicio
-                        .marcas('resaltados')
-                        .where('idVersion', isEqualTo: version)
-                        .where('libro', isEqualTo: libro + 1)
-                        .where('capitulo', isEqualTo: cap + 1)
-                        .snapshots(),
-                    builder: (ctx, s) {
-                      final colores = {
-                        for (final d in s.data?.docs ?? [])
-                          d['versiculo']: d['color'],
-                      };
-                      return NotificationListener<ScrollEndNotification>(
-                        key: ventana,
-                        onNotification: guardarPosicion,
-                        child: SingleChildScrollView(
-                          key: ValueKey('$version-$libro-$cap'),
-                          child: Column(
+              )
+            : indice && dia != null
+            ? ListView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                children: [
+                  InkWell(
+                    onTap: () => ir(dia.libro, dia.cap, dia.verso.numero),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: Stack(
+                        alignment: Alignment.bottomLeft,
+                        children: [
+                          const Positioned.fill(
+                            child: AppImagen(url: AppPlaceholders.hero),
+                          ),
+                          Container(
+                            width: double.infinity,
+                            constraints: const BoxConstraints(minHeight: 160),
+                            alignment: Alignment.bottomLeft,
+                            padding: const EdgeInsets.all(18),
+                            color: Colors.black54,
+                            child: Text(
+                              '“${dia.verso.texto}”\n${libros[dia.libro].nombre} ${dia.cap + 1}:${dia.verso.etiqueta}',
+                              style: context.tokens.campo.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      const Expanded(child: Text('Libros')),
+                      TextButton(
+                        onPressed: () => ir(libro, cap, verso),
+                        child: const Text('Continuar lectura'),
+                      ),
+                    ],
+                  ),
+                  for (int i = 0; i < libros.length; i++)
+                    Column(
+                      children: [
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(libros[i].nombre),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => ir(i, 0),
+                        ),
+                        if (i < libros.length - 1) const Divider(height: 1),
+                      ],
+                    ),
+                ],
+              )
+            : Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: context.tokens.campoFondo,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: DropdownButtonHideUnderline(
+                          child: Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 12,
                             children: [
-                              if (dia != null)
-                                ListTile(
-                                  title: const Text('Versículo del día'),
-                                  subtitle: Text(
-                                    '${dia.verso.texto}\n${libros[dia.libro].nombre} ${dia.cap + 1}:${dia.verso.etiqueta}',
-                                  ),
-                                  onTap: () =>
-                                      ir(dia.libro, dia.cap, dia.verso.numero),
-                                ),
-                              for (final v in libros[libro].capitulos[cap])
-                                ListTile(
-                                  key: claves.putIfAbsent(
-                                    v.numero,
-                                    () => GlobalKey(),
-                                  ),
-                                  tileColor: switch (colores[v.numero]) {
-                                    'amarillo' => Colors.amber.withAlpha(65),
-                                    'azul' => Colors.blue.withAlpha(65),
-                                    _ => null,
-                                  },
-                                  leading: Text(v.etiqueta),
-                                  title: Text(v.texto),
-                                  onTap: () => editar(v),
-                                ),
-                              if (cap + 1 < libros[libro].capitulos.length ||
-                                  libro + 1 < libros.length)
-                                TextButton(
-                                  onPressed: () =>
-                                      cap + 1 < libros[libro].capitulos.length
-                                      ? ir(libro, cap + 1)
-                                      : ir(libro + 1, 0),
-                                  child: const Text('Capítulo siguiente'),
-                                ),
+                              DropdownButton<int>(
+                                value: libro,
+                                items: [
+                                  for (int i = 0; i < libros.length; i++)
+                                    DropdownMenuItem(
+                                      value: i,
+                                      child: Text(libros[i].nombre),
+                                    ),
+                                ],
+                                onChanged: (i) {
+                                  if (i != null) ir(i, 0);
+                                },
+                              ),
+                              DropdownButton<int>(
+                                value: cap,
+                                items: [
+                                  for (
+                                    int i = 0;
+                                    i < libros[libro].capitulos.length;
+                                    i++
+                                  )
+                                    DropdownMenuItem(
+                                      value: i,
+                                      child: Text('Cap. ${i + 1}'),
+                                    ),
+                                ],
+                                onChanged: (i) {
+                                  if (i != null) ir(libro, i);
+                                },
+                              ),
+                              DropdownButton<String>(
+                                value: version,
+                                items: [
+                                  for (final id in {
+                                    ...servicio.catalogo.keys,
+                                    version,
+                                  })
+                                    DropdownMenuItem(
+                                      value: id,
+                                      child: Text(id),
+                                    ),
+                                ],
+                                onChanged: (id) {
+                                  if (id != null) cambiar(id);
+                                },
+                              ),
                             ],
                           ),
                         ),
-                      );
-                    },
+                      ),
+                    ),
                   ),
-                ),
-              ],
-            ),
+                  Expanded(
+                    child: StreamBuilder(
+                      stream: servicio
+                          .marcas('resaltados')
+                          .where('idVersion', isEqualTo: version)
+                          .where('libro', isEqualTo: libro + 1)
+                          .where('capitulo', isEqualTo: cap + 1)
+                          .snapshots(),
+                      builder: (ctx, s) {
+                        final colores = <int, String>{
+                          for (final d in s.data?.docs ?? [])
+                            if (d['versiculo'] is int &&
+                                d.data()['color'] is String)
+                              d['versiculo'] as int: d['color'] as String,
+                        };
+                        return NotificationListener<ScrollEndNotification>(
+                          key: ventana,
+                          onNotification: guardarPosicion,
+                          child: SingleChildScrollView(
+                            key: ValueKey('$version-$libro-$cap'),
+                            child: Column(
+                              children: [
+                                LecturaCapitulo(
+                                  key: ValueKey('$version-$libro-$cap'),
+                                  versiculos: libros[libro].capitulos[cap],
+                                  colores: colores,
+                                  claveDe: (numero) =>
+                                      claves.putIfAbsent(numero, GlobalKey.new),
+                                  onTap: editar,
+                                ),
+                                if (cap + 1 < libros[libro].capitulos.length ||
+                                    libro + 1 < libros.length)
+                                  TextButton(
+                                    onPressed: () =>
+                                        cap + 1 < libros[libro].capitulos.length
+                                        ? ir(libro, cap + 1)
+                                        : ir(libro + 1, 0),
+                                    child: const Text('Capítulo siguiente'),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 }

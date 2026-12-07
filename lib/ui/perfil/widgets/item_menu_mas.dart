@@ -8,12 +8,14 @@ import '../../../core/widgets/app_icon.dart';
 class ItemMenuMas extends StatelessWidget {
   const ItemMenuMas({
     super.key,
+    this.mostrarSeparador = true,
     required this.icono,
     required this.etiqueta,
     required this.onTap,
     this.peligro = false,
   });
 
+  final bool mostrarSeparador;
   final String icono;
   final String etiqueta;
   final VoidCallback onTap;
@@ -28,9 +30,11 @@ class ItemMenuMas extends StatelessWidget {
       child: Container(
         height: AppSizes.alturaControl + 10,
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: t.divisor, width: 0.5)),
-        ),
+        decoration: mostrarSeparador
+            ? BoxDecoration(
+                border: Border(bottom: BorderSide(color: t.divisor, width: 0.5)),
+              )
+            : null,
         child: Row(
           children: [
             AppIcon(icono, size: 22, color: color),
