@@ -90,7 +90,8 @@ const _soloSinSesion = {
 /// Reglas de acceso (solo experiencia de usuario). La seguridad real está en
 /// Firestore Rules y Cloud Functions, nunca en el cliente.
 String? _redireccion(AuthViewModel auth, String ruta) {
-  if (auth.inicializando) return ruta == '/splash' ? null : '/splash';
+  if (auth.perfilNoDisponible && ruta == '/biblia') return null;
+  if (auth.perfilNoDisponible || auth.inicializando) return ruta == '/splash' ? null : '/splash';
   if (kDebugMode && ruta == '/dev/componentes') return null;
 
   final usuario = auth.usuario;

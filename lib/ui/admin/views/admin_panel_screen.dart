@@ -1,3 +1,4 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -240,10 +241,30 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
             const SizedBox(height: 20),
             Text(l10n.ofrendas, style: Theme.of(context).textTheme.titleLarge),
             ...vm.ofrendas.map(
-              (o) => _simpleTile(
-                o,
-                '${o.texto('moneda')} ${o.datos['monto'] ?? ''}',
-                o.texto('estado'),
+              (o) => ListTile(
+                title: Text('${o.texto('moneda')} ${o.datos['monto'] ?? ''}'),
+                subtitle: Text(o.texto('estado', 'Registro anterior')),
+                trailing: o.texto('estado') == 'pendiente' ? TextButton(
+                  child: const Text('Conciliar'),
+                  onPressed: vm.guardando ? null : () async {
+                    final confirmado = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+                      title: const Text('¿Verificaste el depósito?'),
+                      content: Text('Confirma únicamente si verificaste el ingreso de ₡${o.datos['monto']} para la operación ${o.id}.'),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+                        TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Confirmar')),
+                      ]));
+                    if (confirmado != true) return;
+                    try {
+                      await vm.operar(() async {
+                        await FirebaseFunctions.instance.httpsCallable('confirmarOfrenda').call({'id': o.id});
+                      });
+                      await vm.cargar(AdminSeccion.finanzas);
+                    } catch (_) {
+                      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo confirmar la ofrenda.')));
+                    }
+                  },
+                ) : null,
               ),
             ),
             if (vm.ofrendas.isEmpty) _empty(l10n.sinDatosAdmin),

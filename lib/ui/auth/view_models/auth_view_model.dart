@@ -12,13 +12,28 @@ enum FlujoOtp { registro, recuperacion }
 /// borran al terminar o cancelar; nunca viajan por la URL de la ruta.
 class AuthViewModel extends ChangeNotifier {
   AuthViewModel(this._repository) {
+    escucharSesion();
+  }
+
+  bool perfilNoDisponible = false;
+  Future<void> reintentarSesion() async {
+    await _sub?.cancel();
+    _inicializando = true;
+    perfilNoDisponible = false;
+    notifyListeners();
+    escucharSesion();
+  }
+
+  void escucharSesion() {
     _sub = _repository.estadoUsuario.listen(
       (u) {
+        perfilNoDisponible = false;
         _usuario = u;
         _inicializando = false;
         notifyListeners();
       },
-      onError: (_) {
+      onError: (Object error) {
+        perfilNoDisponible = error is! AuthException || error.codigo != ErrorAuth.noDisponible;
         _usuario = null;
         _inicializando = false;
         notifyListeners();

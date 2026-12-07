@@ -102,6 +102,6 @@ export const auditarMinisterios = onDocumentWritten("ministerios/{documentId}", 
 export const auditarRoles = onDocumentWritten("roles/{documentId}", registrarCambio("roles"));
 export { solicitarUnionMinisterio } from "./ministerio";
 export { gestionarFamilia } from "./familia";
-export { prepararSinpe } from "./ofrenda";
+export { prepararSinpe, confirmarOfrenda } from "./ofrenda";
 export { catalogoPredicasSoundCloud } from "./soundcloud";
 export * from "./contenido";
