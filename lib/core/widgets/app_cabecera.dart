@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/auth/view_models/auth_view_model.dart';
 import '../constants/app_icons.dart';
+import '../constants/app_sizes.dart';
 import '../theme/app_tokens.dart';
 import 'app_icon.dart';
 import 'app_imagen.dart';
@@ -19,29 +20,32 @@ class AppCabecera extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: kToolbarHeight),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(titulo, style: t.titulo),
-                if (subtitulo != null)
-                  Text(subtitulo!, style: t.subtituloTenue),
-              ],
+    return Padding(
+      padding: EdgeInsets.only(top: AppSizes.margenSuperiorBarra),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kToolbarHeight),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(titulo, style: t.titulo),
+                  if (subtitulo != null)
+                    Text(subtitulo!, style: t.textoBienvenida),
+                ],
+              ),
             ),
-          ),
-          IconButton(
-            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-            tooltip: AppLocalizations.of(context).notificacionesTitulo,
-            onPressed: () => context.push('/notificaciones'),
-            icon: AppIcon(AppIcons.campana, size: 24, color: t.principal),
-          ),
-          const SizedBox(width: 4),
-          _Avatar(onTap: () => context.go('/mas')),
-        ],
+            IconButton(
+              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+              tooltip: AppLocalizations.of(context).notificacionesTitulo,
+              onPressed: () => context.push('/notificaciones'),
+              icon: AppIcon(AppIcons.campana, size: 24, color: t.principal),
+            ),
+            const SizedBox(width: 4),
+            _Avatar(onTap: () => context.go('/mas')),
+          ],
+        ),
       ),
     );
   }

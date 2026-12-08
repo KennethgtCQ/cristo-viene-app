@@ -169,7 +169,7 @@ class _Hero extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     l10n.heroDescripcion,
-                    style: t.subtitulo.copyWith(color: Colors.white),
+                    style: t.textoBienvenida.copyWith(color: Colors.white),
                   ),
                 ],
               ),
@@ -194,6 +194,7 @@ class _AccesosRapidos extends StatelessWidget {
       (AppIcons.oraciones, l10n.accesoOraciones, '/oraciones'),
     ];
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (var i = 0; i < accesos.length; i++) ...[
           if (i > 0) const SizedBox(width: 10),
@@ -224,17 +225,35 @@ class _Acceso extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return AppCard(
-      onTap: () => context.push(ruta),
-      child: AspectRatio(
-        aspectRatio: 1,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AppIcon(icono, size: 28, color: t.principal),
-            const SizedBox(height: 8),
-            Text(etiqueta, style: t.opcion.copyWith(color: t.principal)),
-          ],
+    final radio = BorderRadius.circular(AppSizes.radio);
+    return Semantics(
+      button: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: () => context.push(ruta),
+          borderRadius: radio,
+          child: Column(
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 88),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: Ink(
+                    decoration: BoxDecoration(
+                      color: t.opcionFondo,
+                      borderRadius: radio,
+                    ),
+                    child: Center(
+                      child: AppIcon(icono, size: 30, color: t.opcionTexto),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(etiqueta, textAlign: TextAlign.center, style: t.opcion),
+            ],
+          ),
         ),
       ),
     );

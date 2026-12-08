@@ -47,6 +47,7 @@ abstract final class AppTheme {
         labelSmall: t.lugar,
       ),
       appBarTheme: AppBarTheme(
+        toolbarHeight: kToolbarHeight + 2 * AppSizes.margenSuperiorBarra,
         actionsPadding: const EdgeInsets.only(right: 4),
         backgroundColor: t.fondo,
         foregroundColor: t.principal,

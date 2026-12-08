@@ -1,5 +1,6 @@
 import 'package:cv_app/ui/auth/widgets/encabezado_auth.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:cv_app/core/theme/app_theme.dart';
 import 'package:cv_app/core/widgets/app_bottom_nav.dart';
@@ -9,6 +10,38 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets(
+    'Solo Android nativo amplía las barras',
+    (tester) async {
+      final android =
+          !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.claro(null),
+          home: Scaffold(
+            appBar: AppBar(title: const Text('Inicio')),
+            bottomNavigationBar: AppBottomNav(
+              items: const [
+                AppBottomNavItem(icono: AppIcons.navInicio, etiqueta: 'Inicio'),
+              ],
+              indiceActual: 0,
+              onSeleccion: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(AppBar)).height, android ? 72 : 56);
+      expect(
+        tester.getSize(find.byType(AppBottomNav)).height,
+        android ? 88 : 57,
+      );
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
+
   testWidgets('El enlace responde al puntero y al teclado con un subrayado', (
     tester,
   ) async {
