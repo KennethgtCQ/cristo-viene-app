@@ -33,8 +33,8 @@ class AppBottomNav extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSizes.margenBarra),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: AppSizes.alturaBarraNav,
+            constraints: BoxConstraints(
+              minHeight: AppSizes.androidNativo ? 88 : AppSizes.alturaBarraNav,
             ),
             child: IntrinsicHeight(
               child: Row(

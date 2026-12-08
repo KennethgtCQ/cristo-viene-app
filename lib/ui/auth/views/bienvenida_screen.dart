@@ -90,7 +90,7 @@ class BienvenidaScreen extends StatelessWidget {
                                       const SizedBox(height: 16),
                                       Text(
                                         l10n.bienvenidaSubtitulo,
-                                        style: t.subtitulo.copyWith(
+                                        style: t.textoBienvenida.copyWith(
                                           height: 1.2,
                                           color: AppColors.blanco,
                                         ),

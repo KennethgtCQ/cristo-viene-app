@@ -38,7 +38,8 @@ class AppEncabezado extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(
+      padding: EdgeInsets.only(
+        top: AppSizes.margenSuperiorBarra,
         left: AppSizes.margenBarra - 12,
         right: AppSizes.margenBarra,
       ),

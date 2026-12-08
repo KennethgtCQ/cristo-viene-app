@@ -148,6 +148,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
 
   // ---- Textos generales ----
   TextStyle get titulo => _estilo(24, FontWeight.w700, principal);
+  TextStyle get textoBienvenida => _estilo(14, FontWeight.w300, secundario);
   TextStyle get subtitulo => _estilo(20, FontWeight.w700, principal);
   TextStyle get descripcion => _estilo(16, FontWeight.w400, secundario);
   TextStyle get placeholder => _estilo(16, FontWeight.w400, secundario);
