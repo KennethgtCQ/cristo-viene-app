@@ -245,7 +245,7 @@ class _Acceso extends StatelessWidget {
                       borderRadius: radio,
                     ),
                     child: Center(
-                      child: AppIcon(icono, size: 30, color: t.opcionTexto),
+                      child: AppIcon(icono, size: 40, color: t.opcionTexto),
                     ),
                   ),
                 ),
