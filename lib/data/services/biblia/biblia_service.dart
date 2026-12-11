@@ -14,7 +14,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'cache_io.dart' if (dart.library.js_interop) 'cache_web.dart' as cache;
 
 typedef Datos = Map<String, dynamic>;
-typedef Verso = ({int numero, String etiqueta, String texto});
+
+class Verso {
+  const Verso({
+    required this.numero,
+    required this.etiqueta,
+    required this.texto,
+    this.titulo = '',
+    this.parrafo = false,
+    this.rojos = const [],
+  });
+  final int numero;
+  final String etiqueta, texto, titulo;
+  final bool parrafo;
+  final List<TextRange> rojos;
+}
+
 typedef Libro = ({String nombre, List<List<Verso>> capitulos});
 
 List<Libro> _procesar(Uint8List bytes) {
@@ -30,7 +45,12 @@ List<Libro> _procesar(Uint8List bytes) {
 
 List<Verso> _versos(List items) {
   final versos = <int, Verso>{};
+  var titulo = '';
   for (final i in items) {
+    if (i['type'].toString().startsWith('heading')) {
+      titulo = [if (titulo.isNotEmpty) titulo, ...i['lines']].join(' ');
+      continue;
+    }
     if (i['type'] != 'verse' ||
         i['verse_numbers'].isEmpty ||
         i['lines'].isEmpty) {
@@ -39,11 +59,30 @@ List<Verso> _versos(List items) {
     final n = i['verse_numbers'].first as int;
     final texto = (i['lines'] as List).join(' ');
     final anterior = versos[n];
-    versos[n] = (
+    var posicion = anterior == null ? 0 : anterior.texto.length + 1;
+    final rojos = [...?anterior?.rojos];
+    final lineas = i['rlw_lines'];
+    if (lineas is List) {
+      for (final linea in lineas.whereType<List>()) {
+        for (final parte in linea.whereType<Map>()) {
+          final tramo = parte['text'] as String;
+          if (parte['rl'] == true) {
+            rojos.add(TextRange(start: posicion, end: posicion + tramo.length));
+          }
+          posicion += tramo.length;
+        }
+        posicion++;
+      }
+    }
+    versos[n] = Verso(
+      titulo: anterior?.titulo ?? titulo,
+      parrafo: anterior?.parrafo ?? (i['np'] == true),
+      rojos: rojos,
       numero: n,
       etiqueta: (i['verse_numbers'] as List).join('–'),
       texto: anterior == null ? texto : '${anterior.texto} $texto',
     );
+    titulo = '';
   }
   return versos.values.toList();
 }

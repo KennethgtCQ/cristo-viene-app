@@ -8,6 +8,7 @@ import 'package:cv_app/core/constants/app_icons.dart';
 import 'package:cv_app/ui/biblia/widgets/lectura_capitulo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:cv_app/data/services/biblia/biblia_service.dart';
 
 void main() {
   testWidgets(
@@ -86,8 +87,8 @@ void main() {
         home: Scaffold(
           body: LecturaCapitulo(
             versiculos: const [
-              (numero: 1, etiqueta: '1', texto: 'Al principio.'),
-              (numero: 2, etiqueta: '2', texto: 'Y la luz.'),
+              Verso(numero: 1, etiqueta: '1', texto: 'Al principio.'),
+              Verso(numero: 2, etiqueta: '2', texto: 'Y la luz.'),
             ],
             colores: const {2: 'amarillo'},
             claveDe: (n) => claves.putIfAbsent(n, GlobalKey.new),

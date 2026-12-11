@@ -43,7 +43,19 @@ class _LecturaCapituloState extends State<LecturaCapitulo> {
         'azul' => Colors.blue.withAlpha(65),
         _ => null,
       };
-      if (fragmentos.isNotEmpty) fragmentos.add(const TextSpan(text: ' '));
+      if (fragmentos.isNotEmpty) {
+        fragmentos.add(
+          TextSpan(text: v.parrafo || v.titulo.isNotEmpty ? '\n' : ' '),
+        );
+      }
+      if (v.titulo.isNotEmpty) {
+        fragmentos.add(
+          TextSpan(
+            text: '${v.titulo}\n',
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        );
+      }
       fragmentos.add(
         WidgetSpan(
           alignment: PlaceholderAlignment.baseline,
@@ -58,24 +70,50 @@ class _LecturaCapituloState extends State<LecturaCapitulo> {
           ),
         ),
       );
-      fragmentos.add(
-        TextSpan(
-          text: '\u00a0${v.texto.trim()}',
-          style: TextStyle(backgroundColor: fondo),
-          recognizer: gestos.putIfAbsent(v.numero, TapGestureRecognizer.new)
-            ..onTap = () => widget.onTap(v),
-        ),
-      );
+      final gesto = gestos.putIfAbsent(v.numero, TapGestureRecognizer.new)
+        ..onTap = () => widget.onTap(v);
+      void agregar(String texto, {bool rojo = false}) {
+        fragmentos.add(
+          TextSpan(
+            text: texto,
+            style: TextStyle(
+              backgroundColor: fondo,
+              color: rojo
+                  ? (Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xffef8790)
+                        : const Color(0xff982f40))
+                  : null,
+            ),
+            recognizer: gesto,
+          ),
+        );
+      }
+
+      agregar('\u00a0');
+      var inicio = 0;
+      for (final tramo in v.rojos) {
+        if (tramo.start < inicio || tramo.end > v.texto.length) continue;
+        if (tramo.start > inicio) {
+          agregar(v.texto.substring(inicio, tramo.start));
+        }
+        agregar(v.texto.substring(tramo.start, tramo.end), rojo: true);
+        inicio = tramo.end;
+      }
+      if (inicio < v.texto.length) agregar(v.texto.substring(inicio));
     }
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 680),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
           child: Text.rich(
             TextSpan(children: fragmentos),
-            style: t.campo.copyWith(fontSize: 20, height: 1.55),
+            style: t.campo.copyWith(
+              fontFamily: 'serif',
+              fontSize: 22,
+              height: 1.65,
+            ),
           ),
         ),
       ),
