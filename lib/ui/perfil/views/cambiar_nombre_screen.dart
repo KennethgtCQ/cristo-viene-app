@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../core/widgets/app_icon.dart';
-import '../../../core/constants/app_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_button.dart';
@@ -21,25 +20,40 @@ class CambiarNombreScreen extends StatefulWidget {
 }
 
 class _CambiarNombreScreenState extends State<CambiarNombreScreen> {
-  final _ctrl = TextEditingController();
+  final _formulario = GlobalKey<FormState>();
+  final _nombre = TextEditingController();
+  final _primerApellido = TextEditingController();
+  final _segundoApellido = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    final nombre = context.read<AuthViewModel>().usuario?.nombre ?? '';
-    _ctrl.text = nombre;
+    final usuario = context.read<AuthViewModel>().usuario;
+    _nombre.text = usuario?.nombre ?? '';
+    _primerApellido.text = usuario?.primerApellido ?? '';
+    _segundoApellido.text = usuario?.segundoApellido ?? '';
   }
 
   @override
-  void dispose() { _ctrl.dispose(); super.dispose(); }
+  void dispose() {
+    _nombre.dispose();
+    _primerApellido.dispose();
+    _segundoApellido.dispose();
+    super.dispose();
+  }
 
   Future<void> _guardar() async {
-    final texto = _ctrl.text.trim();
-    if (!esNombreValido(texto)) return;
+    final auth = context.read<AuthViewModel>();
+    if (auth.cargando || _formulario.currentState?.validate() != true) return;
     final l10n = AppLocalizations.of(context);
-    final ok = await context.read<AuthViewModel>().actualizarNombre(texto);
+    final ok = await auth.actualizarNombre(
+      _nombre.text.trim(),
+      _primerApellido.text.trim(),
+      _segundoApellido.text.trim(),
+    );
     if (ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.cambioGuardado)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.cambioGuardado)));
       context.pop();
     }
   }
@@ -53,30 +67,60 @@ class _CambiarNombreScreenState extends State<CambiarNombreScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            AppEncabezado(titulo: l10n.cambiarNombreVisible, onAtras: () => context.canPop() ? context.pop() : context.go('/perfil/editar')),
+            AppEncabezado(
+              titulo: l10n.cambiarNombreVisible,
+              onAtras: () => context.canPop()
+                  ? context.pop()
+                  : context.go('/perfil/editar'),
+            ),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 24, AppSizes.paddingPantalla, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AppTextField(
-                      hint: l10n.nombreVisible,
-                      controller: _ctrl,
-                      textInputAction: TextInputAction.done,
-                      suffix: IconButton(icon: AppIcon(AppIcons.cerrar, size: 18, color: context.tokens.secundario), onPressed: () => _ctrl.clear()),
-                      onSubmitted: (_) => _guardar(),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(l10n.nombreSePuedeCambiar, style: t.lugar),
-                    if (auth.error != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(textoErrorAuth(l10n, auth.error!), style: t.errorTexto),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSizes.paddingPantalla),
+                child: Form(
+                  key: _formulario,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (control, etiqueta, opcional) in [
+                        (_nombre, l10n.nombre, false),
+                        (_primerApellido, l10n.primerApellido, false),
+                        (_segundoApellido, l10n.segundoApellido, true),
+                      ]) ...[
+                        AppTextField(
+                          hint: etiqueta,
+                          mostrarEtiqueta: true,
+                          controller: control,
+                          textInputAction: opcional
+                              ? TextInputAction.done
+                              : TextInputAction.next,
+                          onSubmitted: opcional ? (_) => _guardar() : null,
+                          validator: (valor) {
+                            final texto = valor?.trim() ?? '';
+                            if (opcional && texto.isEmpty) return null;
+                            return esNombreValido(texto)
+                                ? null
+                                : l10n.errCampoRequerido;
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      Text(l10n.nombreSePuedeCambiar, style: t.lugar),
+                      if (auth.error != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            textoErrorAuth(l10n, auth.error!),
+                            style: t.errorTexto,
+                          ),
+                        ),
+                      const SizedBox(height: 24),
+                      AppButton(
+                        texto: l10n.guardar,
+                        cargando: auth.cargando,
+                        onPressed: _guardar,
                       ),
-                    const Spacer(),
-                    AppButton(texto: l10n.guardar, cargando: auth.cargando, onPressed: _guardar),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

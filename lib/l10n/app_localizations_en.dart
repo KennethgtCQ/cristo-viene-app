@@ -1174,10 +1174,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ministerioEdadInvalida => 'Enter a valid age range from 0 to 120.';
 
   @override
-  String get ministerioLogoUrl => 'Logo URL (optional)';
+  String get elegirLogoMinisterio => 'Select logo';
 
   @override
-  String get ministerioUrlHttps => 'Enter a valid HTTPS URL.';
+  String get formatosImagenSubida =>
+      'Choose a JPG, PNG or WebP file up to 12 MB.';
 
   @override
   String get cargarMasPredicas => 'Load more';

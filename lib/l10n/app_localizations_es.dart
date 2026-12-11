@@ -1183,10 +1183,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ingresa un rango válido de 0 a 120 años.';
 
   @override
-  String get ministerioLogoUrl => 'URL del logo (opcional)';
+  String get elegirLogoMinisterio => 'Seleccionar logo';
 
   @override
-  String get ministerioUrlHttps => 'Ingresa una URL HTTPS válida.';
+  String get formatosImagenSubida =>
+      'Selecciona un archivo JPG, PNG o WebP de hasta 12 MB.';
 
   @override
   String get cargarMasPredicas => 'Cargar más';

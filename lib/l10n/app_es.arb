@@ -411,7 +411,7 @@
   "ministerioEdadMinima": "Edad mínima",
   "ministerioEdadMaxima": "Edad máxima",
   "ministerioEdadInvalida": "Ingresa un rango válido de 0 a 120 años.",
-  "ministerioLogoUrl": "URL del logo (opcional)",
-  "ministerioUrlHttps": "Ingresa una URL HTTPS válida.",
+  "elegirLogoMinisterio": "Seleccionar logo",
+  "formatosImagenSubida": "Selecciona un archivo JPG, PNG o WebP de hasta 12 MB.",
   "cargarMasPredicas": "Cargar más"
 }

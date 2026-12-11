@@ -192,8 +192,12 @@ class AuthRepositoryFirebase implements AuthRepository {
   });
 
   @override
-  Future<Usuario> actualizarNombre(String nombre) =>
-      _actualizar({'nombre': nombre.trim()});
+  Future<Usuario> actualizarNombre(String nombre, String primerApellido, String segundoApellido) =>
+      _actualizar({
+        'nombre': nombre.trim(),
+        'primerApellido': primerApellido.trim(),
+        'segundoApellido': segundoApellido.trim(),
+      });
 
   @override
   Future<Usuario> actualizarTelefono(String telefono) =>

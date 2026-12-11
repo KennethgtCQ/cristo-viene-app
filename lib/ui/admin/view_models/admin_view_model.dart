@@ -115,8 +115,12 @@ class AdminViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> guardarMinisterio(String? id, Map<String, dynamic> datos) async {
-    await operar(() => _repository.guardarMinisterio(id: id, datos: datos));
+  Future<void> guardarMinisterio(
+    String? id,
+    Map<String, dynamic> datos, {
+    Map<String, Uint8List> imagenes = const {},
+  }) async {
+    await operar(() => _repository.guardarMinisterio(id: id, datos: datos, imagenes: imagenes));
     ministerios = await _repository.ministerios();
     notifyListeners();
   }
@@ -150,8 +154,12 @@ class AdminViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> guardarEvento(String? id, Map<String, dynamic> datos) async {
-    await operar(() => _repository.guardarEvento(id: id, datos: datos));
+  Future<void> guardarEvento(
+    String? id,
+    Map<String, dynamic> datos, {
+    Uint8List? portada,
+  }) async {
+    await operar(() => _repository.guardarEvento(id: id, datos: datos, portada: portada));
     eventos = await _repository.eventos();
     notifyListeners();
   }

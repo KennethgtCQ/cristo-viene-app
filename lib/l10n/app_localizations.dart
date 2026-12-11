@@ -2342,17 +2342,17 @@ abstract class AppLocalizations {
   /// **'Ingresa un rango válido de 0 a 120 años.'**
   String get ministerioEdadInvalida;
 
-  /// No description provided for @ministerioLogoUrl.
+  /// No description provided for @elegirLogoMinisterio.
   ///
   /// In es, this message translates to:
-  /// **'URL del logo (opcional)'**
-  String get ministerioLogoUrl;
+  /// **'Seleccionar logo'**
+  String get elegirLogoMinisterio;
 
-  /// No description provided for @ministerioUrlHttps.
+  /// No description provided for @formatosImagenSubida.
   ///
   /// In es, this message translates to:
-  /// **'Ingresa una URL HTTPS válida.'**
-  String get ministerioUrlHttps;
+  /// **'Selecciona un archivo JPG, PNG o WebP de hasta 12 MB.'**
+  String get formatosImagenSubida;
 
   /// No description provided for @cargarMasPredicas.
   ///
