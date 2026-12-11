@@ -1,3 +1,4 @@
+import '../../auth/widgets/confirmar_cierre_sesion.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -13,53 +14,6 @@ import '../widgets/item_menu_mas.dart';
 
 class MasScreen extends StatelessWidget {
   const MasScreen({super.key});
-
-  Future<void> _cerrarSesion(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final t = context.tokens;
-    final confirmar = await showDialog<bool>(
-      context: context,
-      builder: (dialogo) => Dialog(
-        backgroundColor: t.tarjetaFondo,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.radio),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l10n.cerrarSesionTitulo,
-                style: t.subtitulo.copyWith(fontWeight: FontWeight.w700),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.cerrarSesionDesc,
-                style: t.descripcion,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              AppButton(
-                texto: l10n.aceptar,
-                onPressed: () => Navigator.of(dialogo).pop(true),
-              ),
-              const SizedBox(height: 10),
-              AppButton(
-                texto: l10n.cancelar,
-                tipo: AppButtonTipo.cerrar,
-                onPressed: () => Navigator.of(dialogo).pop(false),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (confirmar == true && context.mounted) {
-      await context.read<AuthViewModel>().logout();
-    }
-  }
 
   Future<void> _infoApp(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
@@ -201,7 +155,7 @@ class MasScreen extends StatelessWidget {
                   icono: AppIcons.salir,
                   mostrarSeparador: false,
                   etiqueta: l10n.cerrarSesion,
-                  onTap: () => _cerrarSesion(context),
+                  onTap: () => confirmarCierreSesion(context),
                 ),
               ],
             ),

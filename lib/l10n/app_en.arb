@@ -1,4 +1,19 @@
 {
+  "panelFinanzas": "Finances",
+  "panelRevision": "Publications in review",
+  "panelCuenta": "Account",
+  "panelRol": "Role",
+  "panelActiva": "Active",
+  "panelTu": "You",
+  "panelSalir": "Exit",
+  "panelAutor": "Submitted by {autor}",
+  "@panelAutor": {
+    "placeholders": {
+      "autor": {
+        "type": "String"
+      }
+    }
+  },
   "meGustaContenido": "Like",
   "orarContenido": "Pray",
   "comentariosContenido": "Comments",
