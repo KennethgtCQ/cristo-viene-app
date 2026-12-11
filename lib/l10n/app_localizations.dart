@@ -98,6 +98,54 @@ abstract class AppLocalizations {
     Locale('es'),
   ];
 
+  /// No description provided for @panelFinanzas.
+  ///
+  /// In es, this message translates to:
+  /// **'Finanzas'**
+  String get panelFinanzas;
+
+  /// No description provided for @panelRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicaciones en revisión'**
+  String get panelRevision;
+
+  /// No description provided for @panelCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta'**
+  String get panelCuenta;
+
+  /// No description provided for @panelRol.
+  ///
+  /// In es, this message translates to:
+  /// **'Rol'**
+  String get panelRol;
+
+  /// No description provided for @panelActiva.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa'**
+  String get panelActiva;
+
+  /// No description provided for @panelTu.
+  ///
+  /// In es, this message translates to:
+  /// **'Tú'**
+  String get panelTu;
+
+  /// No description provided for @panelSalir.
+  ///
+  /// In es, this message translates to:
+  /// **'Salir'**
+  String get panelSalir;
+
+  /// No description provided for @panelAutor.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviada por {autor}'**
+  String panelAutor(String autor);
+
   /// No description provided for @meGustaContenido.
   ///
   /// In es, this message translates to:

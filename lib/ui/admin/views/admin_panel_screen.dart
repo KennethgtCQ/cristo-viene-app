@@ -1,3 +1,6 @@
+import '../../auth/widgets/confirmar_cierre_sesion.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/lista_paginada.dart';
 import '../../../data/repositories/contenido_repository.dart' show Pagina;
 
@@ -23,7 +26,10 @@ class AdminPanelScreen extends StatelessWidget {
     create: (context) =>
         AdminViewModel(context.read<AdminRepository>())
           ..cargar(AdminSeccion.resumen),
-    child: const _AdminPanelContenido(),
+    child: Theme(
+      data: AppTheme.oscuro(_gold),
+      child: const _AdminPanelContenido(),
+    ),
   );
 }
 
@@ -42,66 +48,199 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     final l10n = AppLocalizations.of(context);
     final vm = context.watch<AdminViewModel>();
     final labels = _labels(l10n);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.adminPanel),
-        leading: IconButton(
-          tooltip: l10n.cancelar,
-          onPressed: () => context.go('/inicio'),
-          icon: const Icon(Icons.arrow_back),
-        ),
-        actions: [
-          IconButton(
-            tooltip: l10n.reintentar,
-            onPressed: () => vm.cargar(_seccion),
-            icon: const Icon(Icons.refresh),
-          ),
+    final wide = MediaQuery.sizeOf(context).width >= 800;
+    final user = context.watch<AuthViewModel>().usuario;
+    final name = user?.nombreCompleto.trim() ?? '';
+    final initial = name.isEmpty ? 'A' : name.characters.first.toUpperCase();
+    final avatar = CircleAvatar(
+      radius: 20,
+      backgroundColor: _raised,
+      child: Text(initial, style: _bold(16, _gold)),
+    );
+    final mobileBrand = Text.rich(
+      TextSpan(
+        children: [
+          const TextSpan(text: 'Cristo'),
+          TextSpan(text: 'Viene', style: _bold(19, _gold)),
         ],
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 800;
-          final sections = AdminSeccion.values;
-          final selected = sections.indexOf(_seccion);
-          return Row(
+      style: _bold(19),
+    );
+    Widget nav(BuildContext navContext) => Material(
+      color: _surface,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
             children: [
-              if (wide)
-                NavigationRail(
-                  selectedIndex: selected,
-                  labelType: NavigationRailLabelType.all,
-                  onDestinationSelected: (index) => _select(sections[index]),
-                  destinations: [
-                    for (final item in sections)
-                      NavigationRailDestination(
-                        icon: Icon(_icon(item)),
-                        label: Text(labels[item]!),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.all(8),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: AppLogo(sobreFondoOscuro: true),
+                      ),
+                    ),
+                  ),
+                  if (!wide)
+                    IconButton.filledTonal(
+                      onPressed: () => Navigator.pop(navContext),
+                      icon: const Icon(Icons.close),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Expanded(
+                child: ListView(
+                  children: [
+                    for (final section in AdminSeccion.values)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: ListTile(
+                          minTileHeight: wide ? 44 : 52,
+                          dense: true,
+                          horizontalTitleGap: 12,
+                          minLeadingWidth: 6,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                          ),
+                          selected: section == _seccion,
+                          selectedColor: _gold,
+                          textColor: _muted,
+                          selectedTileColor: _raised,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          leading: CircleAvatar(
+                            radius: 3,
+                            backgroundColor: section == _seccion
+                                ? _gold
+                                : _muted,
+                          ),
+                          title: Text(
+                            labels[section]!,
+                            style: TextStyle(fontSize: wide ? 14 : 16),
+                          ),
+                          onTap: () {
+                            if (!wide) Navigator.pop(navContext);
+                            _select(section);
+                          },
+                        ),
                       ),
                   ],
                 ),
-              Expanded(
+              ),
+              if (!wide)
+                Row(
+                  children: [
+                    avatar,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(name, style: _bold(16)),
+                          Text(l10n.rolAdmin, style: _detail),
+                        ],
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => confirmarCierreSesion(context),
+                      child: Text(l10n.panelSalir),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final account = PopupMenuButton<String>(
+      tooltip: l10n.panelCuenta,
+      onSelected: (value) {
+        if (value == 'exit') {
+          confirmarCierreSesion(context);
+        } else if (value == 'home') {
+          context.go('/inicio');
+        } else {
+          vm.cargar(_seccion);
+        }
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(value: 'home', child: Text(l10n.navInicio)),
+        PopupMenuItem(value: 'refresh', child: Text(l10n.reintentar)),
+        PopupMenuItem(value: 'exit', child: Text(l10n.panelSalir)),
+      ],
+      child: avatar,
+    );
+    return Scaffold(
+      backgroundColor: _background,
+      drawer: wide
+          ? null
+          : Drawer(
+              width: MediaQuery.sizeOf(context).width,
+              shape: const RoundedRectangleBorder(),
+              child: Builder(builder: nav),
+            ),
+      body: Row(
+        children: [
+          if (wide) SizedBox(width: 232, child: nav(context)),
+          Expanded(
+            child: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  wide ? 40 : 20,
+                  wide ? 32 : 16,
+                  wide ? 40 : 20,
+                  0,
+                ),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (!wide)
-                      SizedBox(
-                        height: 62,
-                        child: ListView(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 18),
+                        child: Row(
                           children: [
-                            for (final item in sections)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                ),
-                                child: ChoiceChip(
-                                  label: Text(labels[item]!),
-                                  selected: item == _seccion,
-                                  onSelected: (_) => _select(item),
-                                ),
+                            Builder(
+                              builder: (ctx) => IconButton.filledTonal(
+                                tooltip: MaterialLocalizations.of(ctx)
+                                    .openAppDrawerTooltip,
+                                onPressed: () => Scaffold.of(ctx).openDrawer(),
+                                icon: const Icon(Icons.menu),
                               ),
+                            ),
+                            const SizedBox(width: 12),
+                            mobileBrand,
+                            const Spacer(),
+                            account,
                           ],
                         ),
                       ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.adminPanel.toUpperCase(),
+                                style: _label,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                labels[_seccion]!,
+                                style: _bold(wide ? 34 : 30),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (wide) account,
+                      ],
+                    ),
+                    SizedBox(height: wide ? 28 : 20),
                     Expanded(
                       child: vm.cargando
                           ? const Center(child: CircularProgressIndicator())
@@ -111,22 +250,24 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(l10n.errorCargarGestion),
-                                  const SizedBox(height: 8),
-                                  FilledButton(
+                                  TextButton(
                                     onPressed: () => vm.cargar(_seccion),
                                     child: Text(l10n.reintentar),
                                   ),
                                 ],
                               ),
                             )
-                          : _contenido(context, vm, constraints.maxWidth),
+                          : LayoutBuilder(
+                              builder: (_, bounds) =>
+                                  _contenido(context, vm, bounds.maxWidth),
+                            ),
                     ),
                   ],
                 ),
               ),
-            ],
-          );
-        },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -141,43 +282,43 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     final p = const EdgeInsets.fromLTRB(20, 16, 20, 28);
     switch (_seccion) {
       case AdminSeccion.resumen:
-        return ListView(
-          padding: p,
-          children: [
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                _metric(l10n.totalUsuarios, vm.totalUsuarios, Icons.people),
-                _metric(
-                  l10n.boletinEnRevision,
-                  vm.publicacionesRevision.length,
-                  Icons.rate_review,
-                ),
-                _metric(
-                  l10n.eventosActivos,
-                  vm.eventos.where((e) => e.booleano('activo', true)).length,
-                  Icons.event,
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            Text(
-              l10n.adminBoletin,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            ...vm.publicacionesRevision.map(
-              (post) => _publicationTile(context, vm, post),
-            ),
-            if (vm.publicacionesRevision.isEmpty) _empty(l10n.sinDatosAdmin),
-          ],
-        );
+        return _summary(context, vm, ancho);
       case AdminSeccion.usuarios:
-        return _paginada(
-          context.read<AdminRepository>().paginaUsuarios,
-          (u) => _userTile(context, vm, u),
-          l10n.sinDatosAdmin,
+        return ListaPaginada<AdminRegistro>(
           key: ValueKey(vm.revisionUsuarios),
+          primera: context.read<AdminRepository>().paginaUsuarios,
+          id: (u) => u.id,
+          builder: (ctx, users, foot) => ListView(
+            children: [
+              _panel([
+                if (ancho >= 600)
+                  Row(
+                    children: [
+                      const SizedBox(width: 52),
+                      Expanded(
+                        flex: 3,
+                        child: Text(
+                          l10n.panelCuenta.toUpperCase(),
+                          style: _label,
+                        ),
+                      ),
+                      Expanded(
+                        flex: 2,
+                        child: Text(l10n.panelRol.toUpperCase(), style: _label),
+                      ),
+                      Text(l10n.panelActiva.toUpperCase(), style: _label),
+                    ],
+                  ),
+                if (users.isEmpty) _empty(l10n.sinDatosAdmin),
+                for (final u in users) ...[
+                  if (ancho >= 600 || u != users.first)
+                    const Divider(color: _raised, height: 1),
+                  _userTile(context, vm, u),
+                ],
+              ]),
+              foot,
+            ],
+          ),
         );
       case AdminSeccion.ministerios:
         return _records(
@@ -445,32 +586,168 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     ],
   );
 
-  Widget _metric(String label, int value, IconData icon) => SizedBox(
-    width: 230,
-    child: Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Row(
-          children: [
-            Icon(icon, size: 28),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$value',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  Text(label),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+  Widget _panel(List<Widget> children) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(
+      color: _surface,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
     ),
   );
+
+  Widget _summary(BuildContext context, AdminViewModel vm, double width) {
+    final l = AppLocalizations.of(context);
+    final mobile = MediaQuery.sizeOf(context).width < 800;
+    final events = vm.eventos.where((e) => e.booleano('activo', true)).toList();
+    Widget metric(
+      String label,
+      int n, {
+      bool accent = false,
+      bool horizontal = false,
+    }) {
+      final caption = Text(label.toUpperCase(), style: _label);
+      final value = Text(
+        '$n',
+        style: _bold(mobile ? 32 : 40, accent ? _gold : Colors.white),
+      );
+      return _panel(
+        horizontal
+            ? [
+                Row(
+                  children: [
+                    Expanded(child: caption),
+                    value,
+                  ],
+                ),
+              ]
+            : [caption, const SizedBox(height: 8), value],
+      );
+    }
+
+    final users = metric(l.adminUsuarios, vm.totalUsuarios, horizontal: mobile);
+    final review = metric(
+      mobile ? l.estadoEnRevision : l.panelRevision,
+      vm.publicacionesRevision.length,
+      accent: true,
+    );
+    final active = metric(l.eventosActivos, events.length);
+    Widget group(String title, List<Widget> rows) => _panel([
+      Text(title, style: _bold(mobile ? 18 : 20)),
+      if (rows.isEmpty) _empty(l.sinDatosAdmin),
+      for (final row in rows) ...[
+        const Divider(height: 16, color: _raised),
+        row,
+      ],
+    ]);
+    final posts = group(l.panelRevision, [
+      for (final post in vm.publicacionesRevision)
+        Builder(
+          builder: (ctx) {
+            final author = post.texto('autorNombre');
+            final info = _recordText(
+              post.texto('titulo', post.id),
+              [
+                post.texto('categoria'),
+                if (author.isNotEmpty) l.panelAutor(author),
+              ].where((s) => s.isNotEmpty).join(' · '),
+            );
+            final approve = FilledButton(
+              onPressed: vm.guardando
+                  ? null
+                  : () => vm.resolverPublicacion(post.id, aprobar: true),
+              child: Text(l.aprobar),
+            );
+            final reject = FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: _raised,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: vm.guardando
+                  ? null
+                  : () => vm.resolverPublicacion(post.id, aprobar: false),
+              child: Text(l.rechazar),
+            );
+            return (width >= 740 ? (width - 20) * 0.6 - 40 : width - 40) < 410
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      info,
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(child: approve),
+                          const SizedBox(width: 10),
+                          Expanded(child: reject),
+                        ],
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: info),
+                      approve,
+                      const SizedBox(width: 10),
+                      reject,
+                    ],
+                  );
+          },
+        ),
+    ]);
+    final list = group(l.eventosActivos, [
+      for (final e in events)
+        Row(
+          children: [
+            Expanded(
+              child: _recordText(
+                e.texto('titulo', e.id),
+                [
+                  e.texto('lugar'),
+                  _formatDate(e.datos['fecha']),
+                  e.texto('horaInicio'),
+                ].where((s) => s.isNotEmpty).join(' · '),
+              ),
+            ),
+            _badge(l.activo),
+          ],
+        ),
+    ]);
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        if (mobile) ...[users, const SizedBox(height: 12)],
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!mobile) ...[Expanded(child: users), const SizedBox(width: 20)],
+            Expanded(child: review),
+            SizedBox(width: mobile ? 12 : 20),
+            Expanded(child: active),
+          ],
+        ),
+        SizedBox(height: mobile ? 20 : 28),
+        if (width >= 740)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(flex: 3, child: posts),
+                const SizedBox(width: 20),
+                Expanded(flex: 2, child: list),
+              ],
+            ),
+          )
+        else ...[
+          posts,
+          const SizedBox(height: 20),
+          list,
+        ],
+      ],
+    );
+  }
 
   Widget _empty(String label) => Padding(
     padding: const EdgeInsets.all(24),
@@ -500,48 +777,96 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
         .trim();
     final role = user.texto('idRol', 'usuario');
     final uidActual = context.read<AuthViewModel>().usuario?.idUsuario;
-    return Card(
-      child: ListTile(
-        title: Text(name.isEmpty ? user.texto('correo', user.id) : name),
-        subtitle: Text('${user.texto('correoElectronico')} · $role'),
-        trailing: user.id == uidActual
-            ? Chip(label: Text(_roleLabel(l10n, role)))
-            : PopupMenuButton<String>(
-                tooltip: l10n.editarPerfil,
-                onSelected: (value) {
-                  if (value == 'toggle') {
-                    vm.actualizarUsuario(
-                      user.id,
-                      role,
-                      !user.booleano('activo', true),
-                    );
-                  } else {
-                    vm.actualizarUsuario(
-                      user.id,
-                      value,
-                      user.booleano('activo', true),
-                    );
-                  }
-                },
-                itemBuilder: (_) => [
-                  for (final item in const [
-                    'usuario',
-                    'lider',
-                    'editor',
-                    'admin',
-                  ])
-                    PopupMenuItem(
-                      value: item,
-                      child: Text(_roleLabel(l10n, item)),
-                    ),
-                  PopupMenuItem(
-                    value: 'toggle',
-                    child: Text(
-                      user.booleano('activo', true)
-                          ? l10n.desactivar
-                          : l10n.activo,
+    final self = user.id == uidActual;
+    final email = user.texto('correoElectronico', user.texto('correo'));
+    final title = name.isEmpty
+        ? user.texto('correoElectronico', user.id)
+        : name;
+    final active = user.booleano('activo', true);
+    final enabled = !self && !vm.guardando;
+    final account = Row(
+      children: [
+        CircleAvatar(
+          backgroundColor: _raised,
+          child: Text(
+            title.characters.isEmpty
+                ? '?'
+                : title.characters.first.toUpperCase(),
+            style: _bold(16, _gold),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 4,
+                children: [
+                  Text(title, style: _bold(16)),
+                  if (self) _badge(l10n.panelTu),
+                ],
+              ),
+              Text(email, style: _detail),
+            ],
+          ),
+        ),
+      ],
+    );
+    final roleControl = self
+        ? Text(_roleLabel(l10n, role))
+        : PopupMenuButton<String>(
+            enabled: enabled,
+            tooltip: l10n.editarPerfil,
+            onSelected: (value) => vm.actualizarUsuario(user.id, value, active),
+            itemBuilder: (_) => [
+              for (final r in ['usuario', 'lider', 'editor', 'admin'])
+                PopupMenuItem(value: r, child: Text(_roleLabel(l10n, r))),
+            ],
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.white24),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(_roleLabel(l10n, role)),
+                  const Icon(Icons.expand_more, size: 16),
+                ],
+              ),
+            ),
+          );
+    final toggle = Switch(
+      value: active,
+      onChanged: enabled
+          ? (value) => vm.actualizarUsuario(user.id, role, value)
+          : null,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: LayoutBuilder(
+        builder: (_, box) => box.maxWidth < 550
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  account,
+                  Row(children: [roleControl, const Spacer(), toggle]),
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(flex: 3, child: account),
+                  Expanded(
+                    flex: 2,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: roleControl,
                     ),
                   ),
+                  toggle,
                 ],
               ),
       ),
@@ -1115,25 +1440,13 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     return null;
   }
 
-  static IconData _icon(AdminSeccion value) => switch (value) {
-    AdminSeccion.resumen => Icons.dashboard_outlined,
-    AdminSeccion.usuarios => Icons.people_outline,
-    AdminSeccion.ministerios => Icons.groups_outlined,
-    AdminSeccion.publicaciones => Icons.article_outlined,
-    AdminSeccion.eventos => Icons.event_outlined,
-    AdminSeccion.finanzas => Icons.volunteer_activism_outlined,
-    AdminSeccion.categorias => Icons.category_outlined,
-    AdminSeccion.auditoria => Icons.manage_search_outlined,
-    AdminSeccion.legal => Icons.policy_outlined,
-  };
-
   static Map<AdminSeccion, String> _labels(AppLocalizations l10n) => {
     AdminSeccion.resumen: l10n.adminResumen,
     AdminSeccion.usuarios: l10n.adminUsuarios,
     AdminSeccion.ministerios: l10n.adminMinisterios,
     AdminSeccion.publicaciones: l10n.adminBoletin,
     AdminSeccion.eventos: l10n.adminEventos,
-    AdminSeccion.finanzas: l10n.adminFinanzas,
+    AdminSeccion.finanzas: l10n.panelFinanzas,
     AdminSeccion.categorias: l10n.adminCategorias,
     AdminSeccion.auditoria: l10n.adminAuditoria,
     AdminSeccion.legal: l10n.adminLegal,
@@ -1161,3 +1474,28 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
         _ => field,
       };
 }
+
+const _background = Color(0xff121212),
+    _surface = Color(0xff1c1c1c),
+    _raised = Color(0xff262626),
+    _muted = Color(0xff9a9a9a),
+    _gold = Color(0xffd8b24b);
+const _label = TextStyle(fontSize: 12, letterSpacing: 1.8, color: _muted);
+const _detail = TextStyle(fontSize: 13, color: _muted);
+TextStyle _bold(double size, [Color color = Colors.white]) =>
+    TextStyle(fontSize: size, fontWeight: FontWeight.w700, color: color);
+Widget _recordText(String title, String detail) => Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    Text(title, style: _bold(16)),
+    Text(detail, style: _detail),
+  ],
+);
+Widget _badge(String text) => Container(
+  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+  decoration: BoxDecoration(
+    color: _raised,
+    borderRadius: BorderRadius.circular(20),
+  ),
+  child: Text(text, style: const TextStyle(fontSize: 12, color: _gold)),
+);

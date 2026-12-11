@@ -10,6 +10,32 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get panelFinanzas => 'Finanzas';
+
+  @override
+  String get panelRevision => 'Publicaciones en revisión';
+
+  @override
+  String get panelCuenta => 'Cuenta';
+
+  @override
+  String get panelRol => 'Rol';
+
+  @override
+  String get panelActiva => 'Activa';
+
+  @override
+  String get panelTu => 'Tú';
+
+  @override
+  String get panelSalir => 'Salir';
+
+  @override
+  String panelAutor(String autor) {
+    return 'Enviada por $autor';
+  }
+
+  @override
   String get meGustaContenido => 'Me gusta';
 
   @override
