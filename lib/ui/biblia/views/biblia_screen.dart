@@ -1,3 +1,10 @@
+import 'package:provider/provider.dart';
+
+import '../../../core/constants/placeholders.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/app_imagen.dart';
+import '../../auth/view_models/auth_view_model.dart';
+import '../../perfil/widgets/avatar_perfil.dart';
 import '../widgets/lectura_capitulo.dart';
 import '../widgets/selectores_biblia.dart';
 
@@ -10,18 +17,20 @@ import 'package:flutter/material.dart';
 import '../../../data/services/biblia/biblia_service.dart';
 
 class BibliaScreen extends StatefulWidget {
-  const BibliaScreen({super.key, this.soloLectura = false});
+  const BibliaScreen({super.key, this.soloLectura = false, this.servicio});
+  final BibliaService? servicio;
   final bool soloLectura;
   @override
   State<BibliaScreen> createState() => _BibliaState();
 }
 
 class _BibliaState extends State<BibliaScreen> {
-  final servicio = BibliaService.instancia;
+  late final servicio = widget.servicio ?? BibliaService.instancia;
   List<Libro> libros = [];
   String version = 'NBLA';
   int libro = 0, cap = 0, verso = 1;
   final recientes = <Pasaje>[];
+  bool portada = true;
   bool ocupado = true;
   String? error;
   final claves = <int, GlobalKey>{};
@@ -99,6 +108,7 @@ class _BibliaState extends State<BibliaScreen> {
   });
   Future<void> ir(int b, int c, [int v = 1]) async {
     setState(() {
+      portada = false;
       final destino = (libro: b, cap: c);
       final anterior = (libro: libro, cap: cap);
       recientes.remove(anterior);
@@ -374,32 +384,45 @@ class _BibliaState extends State<BibliaScreen> {
   @override
   Widget build(BuildContext context) {
     final listo = libros.isNotEmpty && !ocupado;
-    return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(
-          onPressed: () {
-            if (GoRouter.maybeOf(context) == null) {
-              Navigator.of(context).maybePop();
-            } else if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/inicio');
-            }
-          },
-        ),
-        titleSpacing: 0,
-        centerTitle: false,
-        title: !listo
-            ? const Text('Biblia')
-            : Material(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(32),
-                clipBehavior: Clip.antiAlias,
-                child: Row(
+    final dia = portada && listo ? servicio.diario(libros) : null;
+    final usuario = portada && !widget.soloLectura
+        ? context.watch<AuthViewModel?>()?.usuario
+        : null;
+    final estiloSelector = TextButton.styleFrom(
+      foregroundColor: context.tokens.principal,
+      backgroundColor: context.tokens.campoFondo,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+    );
+    return PopScope(
+      canPop: portada,
+      onPopInvokedWithResult: (salio, _) {
+        if (!salio && !portada) setState(() => portada = true);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: BackButton(
+            onPressed: () {
+              if (!portada) {
+                setState(() => portada = true);
+              } else if (GoRouter.maybeOf(context) == null) {
+                Navigator.of(context).maybePop();
+              } else if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/inicio');
+              }
+            },
+          ),
+          titleSpacing: 0,
+          centerTitle: portada,
+          title: portada || !listo
+              ? const Text('Biblia')
+              : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Flexible(
                       child: TextButton(
+                        style: estiloSelector,
                         onPressed: elegirPasaje,
                         child: Text(
                           '${libros[libro].nombre} ${cap + 1}',
@@ -407,128 +430,214 @@ class _BibliaState extends State<BibliaScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(
-                      height: 24,
-                      child: VerticalDivider(
-                        width: 1,
-                        color: Theme.of(context).colorScheme.outlineVariant,
-                      ),
+                    const SizedBox(width: 6),
+                    TextButton(
+                      style: estiloSelector,
+                      onPressed: elegirVersion,
+                      child: Text(version),
                     ),
-                    TextButton(onPressed: elegirVersion, child: Text(version)),
                   ],
                 ),
+          actions: [
+            if (usuario != null)
+              IconButton(
+                tooltip: 'Mi perfil',
+                onPressed: () => context.push('/mas'),
+                icon: AvatarPerfil(
+                  nombre: usuario.nombre,
+                  fotoUrl: usuario.fotoUrl,
+                  radio: 18,
+                  mostrarBorde: false,
+                ),
               ),
-        actions: [
-          if (listo)
-            PopupMenuButton<String>(
-              onSelected: (id) {
-                if (id == 'diario') {
-                  final dia = servicio.diario(libros);
-                  ir(dia.libro, dia.cap, dia.verso.numero);
-                } else {
-                  biblioteca(id);
-                }
-              },
-              itemBuilder: (_) => [
-                const PopupMenuItem(
-                  value: 'diario',
-                  child: Text('Versículo del día'),
-                ),
-                if (!widget.soloLectura) ...const [
-                  PopupMenuItem(value: 'notas', child: Text('Mis notas')),
-                  PopupMenuItem(
-                    value: 'resaltados',
-                    child: Text('Mis resaltados'),
+            if (listo && !portada)
+              PopupMenuButton<String>(
+                onSelected: (id) {
+                  if (id == 'diario') {
+                    final dia = servicio.diario(libros);
+                    ir(dia.libro, dia.cap, dia.verso.numero);
+                  } else {
+                    biblioteca(id);
+                  }
+                },
+                itemBuilder: (_) => [
+                  const PopupMenuItem(
+                    value: 'diario',
+                    child: Text('Versículo del día'),
                   ),
-                  PopupMenuItem(value: 'plan', child: Text('Plan de lectura')),
+                  if (!widget.soloLectura) ...const [
+                    PopupMenuItem(value: 'notas', child: Text('Mis notas')),
+                    PopupMenuItem(
+                      value: 'resaltados',
+                      child: Text('Mis resaltados'),
+                    ),
+                    PopupMenuItem(
+                      value: 'plan',
+                      child: Text('Plan de lectura'),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-        ],
-      ),
-      body: SafeArea(
-        top: false,
-        child: ocupado
-            ? const Center(child: CircularProgressIndicator())
-            : libros.isEmpty
-            ? Center(
-                child: TextButton(
-                  onPressed: iniciar,
-                  child: Text(error ?? 'Reintentar'),
-                ),
-              )
-            : Column(
-                children: [
-                  Expanded(
-                    child: ValueListenableBuilder<int>(
-                      valueListenable: servicio.cambios,
-                      builder: (ctx, _, child) {
-                        final colores = <int, String>{
-                          for (final d
-                              in widget.soloLectura
-                                  ? <Datos>[]
-                                  : servicio.marcas('resaltados'))
-                            if (d['idVersion'] == version &&
-                                d['libro'] == libro + 1 &&
-                                d['capitulo'] == cap + 1)
-                              d['versiculo'] as int: d['color'] as String,
-                        };
-                        return NotificationListener<ScrollEndNotification>(
-                          key: ventana,
-                          onNotification: guardarPosicion,
-                          child: SingleChildScrollView(
-                            key: ValueKey('$version-$libro-$cap'),
-                            child: Column(
+              ),
+          ],
+        ),
+        body: SafeArea(
+          top: false,
+          child: ocupado
+              ? const Center(child: CircularProgressIndicator())
+              : libros.isEmpty
+              ? Center(
+                  child: TextButton(
+                    onPressed: iniciar,
+                    child: Text(error ?? 'Reintentar'),
+                  ),
+                )
+              : dia != null
+              ? Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 720),
+                    child: ListView(
+                      key: const PageStorageKey('portada-biblia'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 8,
+                      ),
+                      children: [
+                        InkWell(
+                          onTap: () => ir(dia.libro, dia.cap, dia.verso.numero),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(18),
+                            child: Stack(
+                              alignment: Alignment.bottomLeft,
                               children: [
-                                LecturaCapitulo(
-                                  key: ValueKey('$version-$libro-$cap'),
-                                  versiculos: libros[libro].capitulos[cap],
-                                  colores: colores,
-                                  claveDe: (numero) =>
-                                      claves.putIfAbsent(numero, GlobalKey.new),
-                                  onTap: widget.soloLectura ? (_) {} : editar,
+                                Positioned.fill(
+                                  child: widget.soloLectura
+                                      ? const ColoredBox(color: Colors.black54)
+                                      : const AppImagen(
+                                          url: AppPlaceholders.hero,
+                                        ),
+                                ),
+                                Container(
+                                  width: double.infinity,
+                                  constraints: const BoxConstraints(
+                                    minHeight: 170,
+                                  ),
+                                  alignment: Alignment.bottomLeft,
+                                  padding: const EdgeInsets.all(18),
+                                  color: Colors.black54,
+                                  child: Text(
+                                    '“${dia.verso.texto}”\n${libros[dia.libro].nombre} ${dia.cap + 1}:${dia.verso.etiqueta}',
+                                    style: context.tokens.titulo.copyWith(
+                                      color: Colors.white,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                        );
-                      },
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 4,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        IconButton.filledTonal(
-                          tooltip: 'Capítulo anterior',
-                          onPressed: cap > 0
-                              ? () => ir(libro, cap - 1)
-                              : libro > 0
-                              ? () => ir(
-                                  libro - 1,
-                                  libros[libro - 1].capitulos.length - 1,
-                                )
-                              : null,
-                          icon: const Icon(Icons.chevron_left),
                         ),
-                        IconButton.filledTonal(
-                          tooltip: 'Capítulo siguiente',
-                          onPressed: cap + 1 < libros[libro].capitulos.length
-                              ? () => ir(libro, cap + 1)
-                              : libro + 1 < libros.length
-                              ? () => ir(libro + 1, 0)
-                              : null,
-                          icon: const Icon(Icons.chevron_right),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            const Expanded(child: Text('Libros')),
+                            TextButton(
+                              onPressed: () => ir(libro, cap, verso),
+                              child: const Text('Continuar lectura'),
+                            ),
+                          ],
                         ),
+                        for (int i = 0; i < libros.length; i++)
+                          Column(
+                            children: [
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(libros[i].nombre),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => ir(i, 0),
+                              ),
+                              if (i < libros.length - 1)
+                                const Divider(height: 1),
+                            ],
+                          ),
                       ],
                     ),
                   ),
-                ],
-              ),
+                )
+              : Column(
+                  children: [
+                    Expanded(
+                      child: ValueListenableBuilder<int>(
+                        valueListenable: servicio.cambios,
+                        builder: (ctx, _, child) {
+                          final colores = <int, String>{
+                            for (final d
+                                in widget.soloLectura
+                                    ? <Datos>[]
+                                    : servicio.marcas('resaltados'))
+                              if (d['idVersion'] == version &&
+                                  d['libro'] == libro + 1 &&
+                                  d['capitulo'] == cap + 1)
+                                d['versiculo'] as int: d['color'] as String,
+                          };
+                          return NotificationListener<ScrollEndNotification>(
+                            key: ventana,
+                            onNotification: guardarPosicion,
+                            child: SingleChildScrollView(
+                              key: ValueKey('$version-$libro-$cap'),
+                              child: Column(
+                                children: [
+                                  LecturaCapitulo(
+                                    key: ValueKey('$version-$libro-$cap'),
+                                    versiculos: libros[libro].capitulos[cap],
+                                    colores: colores,
+                                    claveDe: (numero) => claves.putIfAbsent(
+                                      numero,
+                                      GlobalKey.new,
+                                    ),
+                                    onTap: widget.soloLectura ? (_) {} : editar,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          IconButton.filledTonal(
+                            tooltip: 'Capítulo anterior',
+                            onPressed: cap > 0
+                                ? () => ir(libro, cap - 1)
+                                : libro > 0
+                                ? () => ir(
+                                    libro - 1,
+                                    libros[libro - 1].capitulos.length - 1,
+                                  )
+                                : null,
+                            icon: const Icon(Icons.chevron_left),
+                          ),
+                          IconButton.filledTonal(
+                            tooltip: 'Capítulo siguiente',
+                            onPressed: cap + 1 < libros[libro].capitulos.length
+                                ? () => ir(libro, cap + 1)
+                                : libro + 1 < libros.length
+                                ? () => ir(libro + 1, 0)
+                                : null,
+                            icon: const Icon(Icons.chevron_right),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }
