@@ -111,7 +111,7 @@ class _LecturaCapituloState extends State<LecturaCapitulo> {
             TextSpan(children: fragmentos),
             style: t.campo.copyWith(
               fontFamily: 'serif',
-              fontSize: 22,
+              fontSize: 18,
               height: 1.65,
             ),
           ),

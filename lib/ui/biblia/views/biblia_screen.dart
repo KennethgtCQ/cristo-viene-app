@@ -525,11 +525,23 @@ class _BibliaState extends State<BibliaScreen> {
                                   alignment: Alignment.bottomLeft,
                                   padding: const EdgeInsets.all(18),
                                   color: Colors.black54,
-                                  child: Text(
-                                    '“${dia.verso.texto}”\n${libros[dia.libro].nombre} ${dia.cap + 1}:${dia.verso.etiqueta}',
-                                    style: context.tokens.titulo.copyWith(
-                                      color: Colors.white,
-                                    ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '“${dia.verso.texto}”',
+                                        style: context.tokens.subtitulo
+                                            .copyWith(color: Colors.white),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '${libros[dia.libro].nombre} ${dia.cap + 1}:${dia.verso.etiqueta}',
+                                        style: context.tokens.descripcion
+                                            .copyWith(color: Colors.white),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
