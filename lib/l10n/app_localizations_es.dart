@@ -1171,4 +1171,24 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get crearUsuarioEnAuth =>
       'Las cuentas de usuario se crean con el flujo verificado de registro. Para crear cuentas manualmente, usa Firebase Authentication.';
+
+  @override
+  String get ministerioEdadMinima => 'Edad mínima';
+
+  @override
+  String get ministerioEdadMaxima => 'Edad máxima';
+
+  @override
+  String get ministerioEdadInvalida =>
+      'Ingresa un rango válido de 0 a 120 años.';
+
+  @override
+  String get elegirLogoMinisterio => 'Seleccionar logo';
+
+  @override
+  String get formatosImagenSubida =>
+      'Selecciona un archivo JPG, PNG o WebP de hasta 12 MB.';
+
+  @override
+  String get cargarMasPredicas => 'Cargar más';
 }

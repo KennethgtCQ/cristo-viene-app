@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+
+import '../../../data/services/imagen_subida_service.dart';
+import '../../../core/widgets/app_imagen.dart';
 import '../../auth/widgets/confirmar_cierre_sesion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_logo.dart';
@@ -981,6 +985,15 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     final description = TextEditingController(
       text: ministry?.texto('descripcion') ?? '',
     );
+    final rango = ministry?.datos['rangoEdad'];
+    final minimo = TextEditingController(text: rango is Map ? "${rango['edadMinima'] ?? 0}" : '0');
+    final maximo = TextEditingController(text: rango is Map ? "${rango['edadMaxima'] ?? 120}" : '120');
+    final horario = TextEditingController(text: ministry?.texto('horario') ?? '');
+    final lugar = TextEditingController(text: ministry?.texto('lugar') ?? '');
+    final imagenes = <String, Uint8List>{};
+    final formulario = GlobalKey<FormState>();
+    bool ocupado = false;
+    String? mensaje;
     final leaders = vm.usuarios
         .where((u) => u.texto('idRol') == 'lider')
         .toList();
@@ -990,18 +1003,19 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
         : null;
     final existingLeaderMissing =
         leaderId != null && !leaders.any((leader) => leader.id == leaderId);
-    final result = await showDialog<Map<String, dynamic>>(
+    await showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AdminDialog(
           title: ministry == null
               ? l10n.crearMinisterio
               : l10n.editarMinisterio,
-          content: Column(
+          content: Form(key: formulario, child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
               AppTextField(
+                validator: (valor) => (valor?.trim().isEmpty ?? true) ? l10n.errCampoRequerido : null,
                 controller: name,
                 hint: l10n.nombre,
                 mostrarEtiqueta: true,
@@ -1013,6 +1027,67 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
                 mostrarEtiqueta: true,
               ),
               const SizedBox(height: 12),
+              for (final campo in [
+                (minimo, l10n.ministerioEdadMinima),
+                (maximo, l10n.ministerioEdadMaxima),
+              ]) ...[
+                AppTextField(
+                  controller: campo.$1,
+                  hint: campo.$2,
+                  mostrarEtiqueta: true,
+                  keyboardType: TextInputType.number,
+                  validator: (_) {
+                    final desde = int.tryParse(minimo.text.trim());
+                    final hasta = int.tryParse(maximo.text.trim());
+                    return desde != null && hasta != null && desde >= 0 &&
+                        hasta <= 120 && desde <= hasta ? null : l10n.ministerioEdadInvalida;
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
+              for (final campo in [
+                (horario, l10n.ministerioReuniones),
+                (lugar, l10n.lugar),
+              ]) ...[
+                AppTextField(
+                  controller: campo.$1,
+                  hint: campo.$2,
+                  mostrarEtiqueta: true,
+                ),
+                const SizedBox(height: 12),
+              ],
+              for (final (campo, etiqueta) in [
+                ('imagenFondo', l10n.elegirPortada),
+                ('logo', l10n.elegirLogoMinisterio),
+              ]) ...[
+                if (imagenes[campo] case final bytes?)
+                  Image.memory(bytes, height: 76, fit: BoxFit.contain)
+                else if ((ministry?.texto(campo) ?? '').isNotEmpty)
+                  SizedBox(height: 76, child: AppImagen(url: ministry!.texto(campo), fit: BoxFit.contain)),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.image_outlined),
+                  label: Text(etiqueta),
+                  onPressed: ocupado ? null : () async {
+                    setDialogState(() { ocupado = true; mensaje = null; });
+                    try {
+                      final bytes = await ImagenSubidaService.elegir(logo: campo == 'logo');
+                      if (dialogContext.mounted && bytes != null) {
+                        setDialogState(() => imagenes[campo] = bytes);
+                      }
+                    } catch (error) {
+                      if (dialogContext.mounted) {
+                        setDialogState(() => mensaje = _errorImagen(l10n, error));
+                      }
+                    } finally {
+                      if (dialogContext.mounted) setDialogState(() => ocupado = false);
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
+              Text(l10n.formatosImagenSubida),
+              if (ocupado) const LinearProgressIndicator(),
+              if (mensaje case final error?) Text(error, style: TextStyle(color: Theme.of(dialogContext).colorScheme.error)),
               DropdownButtonFormField<String?>(
                 isExpanded: true,
                 initialValue: leaderId,
@@ -1024,8 +1099,8 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
                   ),
                   if (existingLeaderMissing)
                     DropdownMenuItem<String?>(
-                      value: leaderId,
-                      child: Text(leaderId!),
+                      value: oldLeaderId,
+                      child: Text(oldLeaderId!),
                     ),
                   for (final leader in leaders)
                     DropdownMenuItem<String?>(
@@ -1040,42 +1115,46 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
                 onChanged: (value) => setDialogState(() => leaderId = value),
               ),
             ],
-          ),
-          onSave: () => Navigator.pop(dialogContext, {
-            'nombre': name.text.trim(),
-            'descripcion': description.text.trim(),
-            'idLider': leaderId,
-          }),
+          )),
+          onSave: ocupado ? null : () async {
+            if (formulario.currentState?.validate() != true) return;
+            setDialogState(() { ocupado = true; mensaje = null; });
+            try {
+              await vm.guardarMinisterio(ministry?.id, {
+                'nombre': name.text.trim(),
+                'descripcion': description.text.trim(),
+                'idLider': leaderId,
+                'horario': horario.text.trim(),
+                'lugar': lugar.text.trim(),
+                'rangoEdad': {
+                  'edadMinima': int.parse(minimo.text.trim()),
+                  'edadMaxima': int.parse(maximo.text.trim()),
+                },
+                if (ministry == null) ...{
+                  'detalle': '',
+                  'idCategoria': '',
+                  'activo': true,
+                  'publico': true,
+                },
+              }, imagenes: Map.of(imagenes));
+              if (dialogContext.mounted) Navigator.pop(dialogContext);
+            } catch (_) {
+              if (dialogContext.mounted) {
+                setDialogState(() {
+                  ocupado = false;
+                  mensaje = l10n.errorGuardarGestion;
+                });
+              }
+            }
+          },
         ),
       ),
     );
-    if (result != null &&
-        context.mounted &&
-        (result['nombre'] as String).isNotEmpty) {
-      try {
-        await vm.guardarMinisterio(ministry?.id, {
-          ...result,
-          if (ministry == null) ...{
-            'logo': '',
-            'imagenFondo': '',
-            'horario': '',
-            'lugar': '',
-            'detalle': '',
-            'rangoEdad': {'edadMinima': 0, 'edadMaxima': 120},
-            'idCategoria': '',
-            'activo': true,
-            'publico': true,
-          },
-        });
-      } catch (_) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l10n.errorGuardarGestion)));
-        }
-      }
-    }
     name.dispose();
     description.dispose();
+    for (final campo in [minimo, maximo, horario, lugar]) {
+      campo.dispose();
+    }
   }
 
   Future<void> _categoryDialog(
@@ -1284,14 +1363,13 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     final title = TextEditingController(text: event?.texto('titulo') ?? '');
     final details = TextEditingController(text: event?.texto('texto') ?? '');
     final place = TextEditingController(text: event?.texto('lugar') ?? '');
-    final image = TextEditingController(
-      text: event?.texto('imagenPortada') ?? '',
-    );
+    Uint8List? portada;
+    bool procesando = false;
+    String? errorImagen;
     void liberarControles() {
       title.dispose();
       details.dispose();
       place.dispose();
-      image.dispose();
     }
 
     DateTime date =
@@ -1331,7 +1409,8 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
         horaInicio.hour * 60 + horaInicio.minute;
     final values = await showDialog<List<String>>(
       context: context,
-      builder: (dialogContext) => AdminDialog(
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, refrescar) => AdminDialog(
         title: event == null ? l10n.crearEvento : l10n.editarEvento,
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1355,11 +1434,35 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
               mostrarEtiqueta: true,
             ),
             const SizedBox(height: 12),
-            AppTextField(
-              controller: image,
-              hint: l10n.imagenPortadaUrl,
-              mostrarEtiqueta: true,
+            if (portada case final bytes?)
+              Image.memory(bytes, height: 76, fit: BoxFit.contain)
+            else if ((event?.texto('imagenPortada') ?? '').isNotEmpty)
+              SizedBox(
+                height: 76,
+                child: AppImagen(url: event!.texto('imagenPortada'), fit: BoxFit.contain),
+              ),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.image_outlined),
+              label: Text(l10n.elegirPortada),
+              onPressed: procesando ? null : () async {
+                refrescar(() { procesando = true; errorImagen = null; });
+                try {
+                  final bytes = await ImagenSubidaService.elegir();
+                  if (dialogContext.mounted && bytes != null) {
+                    refrescar(() => portada = bytes);
+                  }
+                } catch (error) {
+                  if (dialogContext.mounted) {
+                    refrescar(() => errorImagen = _errorImagen(l10n, error));
+                  }
+                } finally {
+                  if (dialogContext.mounted) refrescar(() => procesando = false);
+                }
+              },
             ),
+            Text(l10n.formatosImagenSubida),
+            if (procesando) const LinearProgressIndicator(),
+            if (errorImagen case final error?) Text(error),
             const SizedBox(height: 12),
             Text(
               '${_formatDate(date)} · ${_formatoHora(horaInicio)} - ${_formatoHora(horaFin)}',
@@ -1371,16 +1474,16 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
               ),
           ],
         ),
-        onSave: horarioValido
+        onSave: horarioValido && !procesando
             ? () => Navigator.pop(dialogContext, [
                 title.text.trim(),
                 details.text.trim(),
                 place.text.trim(),
-                image.text.trim(),
                 _formatoHora(horaInicio),
                 _formatoHora(horaFin),
               ])
             : null,
+        ),
       ),
     );
     if (values != null && context.mounted && values.first.isNotEmpty) {
@@ -1390,15 +1493,14 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
           'texto': values[1],
           'lugar': values[2],
           'fecha': date,
-          'horaInicio': values[4],
-          'horaFin': values[5],
-          'imagenPortada': values[3],
+          'horaInicio': values[3],
+          'horaFin': values[4],
           'activo': true,
           'idMinisterio': event?.datos['idMinisterio'],
           'idCategoria': event?.datos['idCategoria'],
           'idAutor': event?.texto('idAutor'),
           'contadorAsistentes': event?.entero('contadorAsistentes') ?? 0,
-        });
+        }, portada: portada);
       } catch (_) {
         if (context.mounted) {
           ScaffoldMessenger.of(context)
@@ -1408,6 +1510,13 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     }
     liberarControles();
   }
+
+  String _errorImagen(AppLocalizations l10n, Object error) =>
+      switch (error is FormatException ? error.message : '') {
+        'formato' || 'tamano-original' => l10n.formatosImagenSubida,
+        'tamano-comprimido' => l10n.imagenDemasiadoGrande,
+        _ => l10n.errorProcesarImagen,
+      };
 
   static TimeOfDay _horaEvento(String? valor, int horaPredeterminada) {
     final partes = valor?.split(':') ?? const [];

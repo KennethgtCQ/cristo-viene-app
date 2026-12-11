@@ -177,11 +177,15 @@ class AuthRepositoryMock implements AuthRepository {
   }
 
   @override
-  Future<Usuario> actualizarNombre(String nombre) async {
+  Future<Usuario> actualizarNombre(String nombre, String primerApellido, String segundoApellido) async {
     await _latencia();
     final actual = _actual;
     if (actual == null) throw const AuthException(ErrorAuth.desconocido);
-    return _actualizarUsuario(actual.copyWith(nombre: nombre));
+    return _actualizarUsuario(actual.copyWith(
+      nombre: nombre.trim(),
+      primerApellido: primerApellido.trim(),
+      segundoApellido: segundoApellido.trim(),
+    ));
   }
 
   Future<Usuario> _actualizarUsuario(Usuario nuevo) async {

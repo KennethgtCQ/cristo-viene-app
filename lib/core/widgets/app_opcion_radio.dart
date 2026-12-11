@@ -11,11 +11,13 @@ class AppOpcionRadio extends StatelessWidget {
     required this.texto,
     required this.seleccionada,
     required this.onTap,
+    this.mostrarFondo = true,
   });
 
   final String texto;
   final bool seleccionada;
   final VoidCallback onTap;
+  final bool mostrarFondo;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +26,7 @@ class AppOpcionRadio extends StatelessWidget {
       button: true,
       selected: seleccionada,
       child: Material(
-        color: t.campoFondo,
+        color: mostrarFondo ? t.campoFondo : Colors.transparent,
         borderRadius: BorderRadius.circular(AppSizes.radio),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

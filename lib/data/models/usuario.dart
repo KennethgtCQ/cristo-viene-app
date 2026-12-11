@@ -87,7 +87,11 @@ class Usuario {
         fechaNacimiento: fechaNacimiento ?? this.fechaNacimiento,
       );
 
-  String get nombreCompleto => '$nombre $primerApellido'.trim();
+  String get nombreCompleto => [
+    nombre.trim(),
+    primerApellido.trim(),
+    segundoApellido.trim(),
+  ].where((parte) => parte.isNotEmpty).join(' ');
 
   bool get esAdmin => idRol == 'admin';
   bool get esEditor => idRol == 'editor';

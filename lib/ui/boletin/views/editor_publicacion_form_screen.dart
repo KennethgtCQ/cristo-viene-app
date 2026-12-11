@@ -2,10 +2,8 @@ import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_sizes.dart';
@@ -14,6 +12,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_encabezado.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../data/models/editor_publicacion.dart';
+import '../../../data/services/imagen_subida_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../view_models/editor_view_model.dart';
 
@@ -30,7 +29,7 @@ class _EditorPublicacionFormScreenState
     extends State<EditorPublicacionFormScreen> {
   final _titulo = TextEditingController();
   final _texto = TextEditingController();
-  final _imagen = TextEditingController();
+  String _imagenActual = '';
   Uint8List? _portadaComprimida;
   bool _procesandoPortada = false;
   String? _categoria;
@@ -44,7 +43,7 @@ class _EditorPublicacionFormScreenState
     final p = _publicacion;
     _titulo.text = p?.titulo ?? '';
     _texto.text = p?.texto ?? '';
-    _imagen.text = p?.imagenPortada ?? '';
+    _imagenActual = p?.imagenPortada ?? '';
     _categoria = p?.categoria;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await context.read<EditorViewModel>().cargarCategorias();
@@ -64,7 +63,6 @@ class _EditorPublicacionFormScreenState
   void dispose() {
     _titulo.dispose();
     _texto.dispose();
-    _imagen.dispose();
     super.dispose();
   }
 
@@ -141,13 +139,6 @@ class _EditorPublicacionFormScreenState
                         : null,
                   ),
                   const SizedBox(height: 12),
-                  AppTextField(
-                    hint: l10n.imagenPortadaUrl,
-                    controller: _imagen,
-                    keyboardType: TextInputType.url,
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  const SizedBox(height: 6),
                   OutlinedButton.icon(
                     onPressed:
                         puedeEditar && !_procesandoPortada && !vm.guardando
@@ -161,6 +152,7 @@ class _EditorPublicacionFormScreenState
                         : const Icon(Icons.image_outlined),
                     label: Text(l10n.elegirPortada),
                   ),
+                  Text(l10n.formatosImagenSubida),
                   if (_portadaComprimida != null) ...[
                     const SizedBox(height: 10),
                     ClipRRect(
@@ -172,12 +164,12 @@ class _EditorPublicacionFormScreenState
                         fit: BoxFit.cover,
                       ),
                     ),
-                  ] else if (_imagen.text.startsWith('https://')) ...[
+                  ] else if (_imagenActual.startsWith('https://')) ...[
                     const SizedBox(height: 10),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(AppSizes.radio),
                       child: Image.network(
-                        _imagen.text,
+                        _imagenActual,
                         height: 180,
                         width: double.infinity,
                         fit: BoxFit.cover,
@@ -244,56 +236,26 @@ class _EditorPublicacionFormScreenState
     );
   }
 
-  bool _valido(String? categoria) {
-    if (_titulo.text.trim().isEmpty ||
-        _texto.text.trim().isEmpty ||
-        categoria == null) {
-      return false;
-    }
-    final rawUrl = _imagen.text.trim();
-    if (rawUrl.isEmpty) return true;
-    final uri = Uri.tryParse(rawUrl);
-    return uri != null &&
-        (uri.scheme == 'https' || uri.scheme == 'http') &&
-        uri.host.isNotEmpty;
-  }
+  bool _valido(String? categoria) =>
+      _titulo.text.trim().isNotEmpty &&
+      _texto.text.trim().isNotEmpty &&
+      categoria != null;
 
   Future<void> _seleccionarPortada() async {
     final l10n = AppLocalizations.of(context);
     setState(() => _procesandoPortada = true);
     try {
-      final archivo = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 2000,
-        maxHeight: 1600,
-        imageQuality: 100,
-      );
-      if (archivo == null) return;
-      final original = await archivo.readAsBytes();
-      Uint8List? comprimida;
-      for (final calidad in [88, 80, 72, 64, 56]) {
-        comprimida = await FlutterImageCompress.compressWithList(
-          original,
-          minWidth: 1280,
-          minHeight: 720,
-          quality: calidad,
-          format: CompressFormat.jpeg,
-        );
-        if (comprimida.length <= 500 * 1024) break;
+      final bytes = await ImagenSubidaService.elegir();
+      if (mounted && bytes != null) {
+        setState(() => _portadaComprimida = bytes);
       }
-      if (comprimida == null || comprimida.length > 500 * 1024) {
-        throw StateError('image-too-large');
-      }
-      if (!mounted) return;
-      setState(() => _portadaComprimida = comprimida);
     } catch (error) {
       if (mounted) {
-        _mensaje(
-          context,
-          error is StateError
-              ? l10n.imagenDemasiadoGrande
-              : l10n.errorProcesarImagen,
-        );
+        _mensaje(context, switch (error is FormatException ? error.message : '') {
+          'formato' || 'tamano-original' => l10n.formatosImagenSubida,
+          'tamano-comprimido' => l10n.imagenDemasiadoGrande,
+          _ => l10n.errorProcesarImagen,
+        });
       }
     } finally {
       if (mounted) setState(() => _procesandoPortada = false);
@@ -302,18 +264,18 @@ class _EditorPublicacionFormScreenState
 
   Future<String> _subirPortadaSiHaceFalta() async {
     final bytes = _portadaComprimida;
-    if (bytes == null) return _imagen.text.trim();
+    if (bytes == null) return _imagenActual.trim();
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) throw StateError('Inicia sesión para subir la portada.');
     final referencia = FirebaseStorage.instance.ref().child(
-      'boletin/$uid/${DateTime.now().microsecondsSinceEpoch}.jpg',
+      'boletin/$uid/${DateTime.now().microsecondsSinceEpoch}.png',
     );
     await referencia.putData(
       bytes,
-      SettableMetadata(contentType: 'image/jpeg'),
+      SettableMetadata(contentType: 'image/png'),
     );
     final url = await referencia.getDownloadURL();
-    _imagen.text = url;
+    _imagenActual = url;
     _portadaComprimida = null;
     return url;
   }

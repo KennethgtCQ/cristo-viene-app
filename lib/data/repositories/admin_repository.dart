@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'contenido_repository.dart' show Pagina;
 import '../models/admin_registro.dart';
 
@@ -23,6 +25,7 @@ abstract interface class AdminRepository {
   Future<void> guardarMinisterio({
     String? id,
     required Map<String, dynamic> datos,
+    Map<String, Uint8List> imagenes = const {},
   });
   Future<void> desactivarMinisterio(String id);
   Future<void> resolverPublicacion({
@@ -31,7 +34,7 @@ abstract interface class AdminRepository {
     String motivo = '',
   });
   Future<void> archivarPublicacion(String id);
-  Future<void> guardarEvento({String? id, required Map<String, dynamic> datos});
+  Future<void> guardarEvento({String? id, required Map<String, dynamic> datos, Uint8List? portada});
   Future<void> cancelarEvento(String id);
   Future<void> guardarIniciativa({
     String? id,

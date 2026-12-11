@@ -226,8 +226,8 @@ class AuthViewModel extends ChangeNotifier {
   });
 
   // ---- Actualizar perfil ----
-  Future<bool> actualizarNombre(String nombre) => _ejecutar(() async {
-    _usuario = await _repository.actualizarNombre(nombre);
+  Future<bool> actualizarNombre(String nombre, String primerApellido, String segundoApellido) => _ejecutar(() async {
+    _usuario = await _repository.actualizarNombre(nombre, primerApellido, segundoApellido);
   });
 
   Future<bool> actualizarTelefono(String telefono) => _ejecutar(() async {

@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 
 import 'contenido_repository.dart' show Pagina;
 
@@ -118,7 +121,29 @@ class AdminRepositoryFirebase implements AdminRepository {
   Future<void> guardarMinisterio({
     String? id,
     required Map<String, dynamic> datos,
-  }) => _guardar('ministerios', id, datos);
+    Map<String, Uint8List> imagenes = const {},
+  }) async {
+    final ref = id == null
+        ? _db.collection('ministerios').doc()
+        : _db.collection('ministerios').doc(id);
+    final valores = Map<String, dynamic>.of(datos);
+    final version = _db.collection('ministerios').doc().id;
+    for (final campo in ['imagenFondo', 'logo']) {
+      final bytes = imagenes[campo];
+      if (bytes == null) continue;
+      final archivo = FirebaseStorage.instance.ref(
+        'ministerios/${ref.id}/$campo-$version.png',
+      );
+      await archivo.putData(bytes, SettableMetadata(contentType: 'image/png'));
+      valores[campo] = await archivo.getDownloadURL();
+    }
+    await ref.set({
+      ...valores,
+      'idUsuarioActualizacion': _service.uid,
+      'fechaActualizacion': FieldValue.serverTimestamp(),
+      if (id == null) 'fechaCreacion': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
 
   @override
   Future<void> desactivarMinisterio(String id) async {
@@ -195,12 +220,23 @@ class AdminRepositoryFirebase implements AdminRepository {
   Future<void> guardarEvento({
     String? id,
     required Map<String, dynamic> datos,
+    Uint8List? portada,
   }) async {
     final ref = id == null
         ? _db.collection('eventos').doc()
         : _db.collection('eventos').doc(id);
+    String? portadaUrl;
+    if (portada != null) {
+      final version = _db.collection('eventos').doc().id;
+      final archivo = FirebaseStorage.instance.ref(
+        'eventos/${ref.id}/portada-$version.png',
+      );
+      await archivo.putData(portada, SettableMetadata(contentType: 'image/png'));
+      portadaUrl = await archivo.getDownloadURL();
+    }
     final value = <String, dynamic>{
       ...datos,
+      'imagenPortada': ?portadaUrl,
       'fechaActualizacion': FieldValue.serverTimestamp(),
     };
     if (id == null) {

@@ -59,6 +59,7 @@ class Ministerio {
     required this.reunion,
     required this.lugar,
     required this.imagenUrl,
+    this.logoUrl = '',
     this.eventos = const [],
   });
 
@@ -70,6 +71,7 @@ class Ministerio {
   final String reunion;
   final String lugar;
   final String imagenUrl;
+  final String logoUrl;
   final List<Evento> eventos;
 }
 

@@ -31,7 +31,7 @@ abstract class AuthRepository {
   });
 
   Future<Usuario> completarPerfil(DatosPerfil datos);
-  Future<Usuario> actualizarNombre(String nombre);
+  Future<Usuario> actualizarNombre(String nombre, String primerApellido, String segundoApellido);
   Future<Usuario> actualizarTelefono(String telefono);
   Future<Usuario> actualizarGenero(String genero);
   Future<Usuario> actualizarFechaNacimiento(DateTime fecha);
