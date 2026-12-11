@@ -1,10 +1,9 @@
 import '../widgets/lectura_capitulo.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../widgets/selectores_biblia.dart';
+
+import 'package:flutter/services.dart';
 
 import 'package:go_router/go_router.dart';
-
-import '../../../core/widgets/app_imagen.dart';
-import '../../../core/constants/placeholders.dart';
 
 import 'package:flutter/material.dart';
 
@@ -22,7 +21,7 @@ class _BibliaState extends State<BibliaScreen> {
   List<Libro> libros = [];
   String version = 'NBLA';
   int libro = 0, cap = 0, verso = 1;
-  bool indice = true;
+  final recientes = <Pasaje>[];
   bool ocupado = true;
   String? error;
   final claves = <int, GlobalKey>{};
@@ -100,7 +99,13 @@ class _BibliaState extends State<BibliaScreen> {
   });
   Future<void> ir(int b, int c, [int v = 1]) async {
     setState(() {
-      indice = false;
+      final destino = (libro: b, cap: c);
+      final anterior = (libro: libro, cap: cap);
+      recientes.remove(anterior);
+      recientes.insert(0, anterior);
+      recientes.remove(destino);
+      recientes.insert(0, destino);
+      if (recientes.length > 8) recientes.removeLast();
       libro = b;
       cap = c;
       verso = v;
@@ -133,25 +138,62 @@ class _BibliaState extends State<BibliaScreen> {
     ir(libro, cap, v.numero);
     final accion = await showModalBottomSheet<String>(
       context: context,
-      builder: (ctx) => ListView(
-        shrinkWrap: true,
-        children: [
-          for (final par in {
-            'nota': 'Editar nota',
-            'amarillo': 'Resaltar en amarillo',
-            'azul': 'Resaltar en azul',
-            'sinColor': 'Guardar marcador',
-            '': 'Quitar resaltado o marcador',
-          }.entries)
-            ListTile(
-              title: Text(par.value),
-              onTap: () => Navigator.pop(ctx, par.key),
-            ),
-        ],
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '${libros[libro].nombre} ${cap + 1}:${v.etiqueta} · $version',
+                style: Theme.of(ctx).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final (id, nombre, icono) in [
+                    ('amarillo', 'Amarillo', Icons.circle),
+                    ('azul', 'Azul', Icons.circle),
+                    ('sinColor', 'Guardar', Icons.bookmark_outline),
+                    ('nota', 'Nota', Icons.edit_note),
+                    ('copiar', 'Copiar', Icons.copy),
+                    ('', 'Quitar marca', Icons.format_color_reset),
+                  ])
+                    ActionChip(
+                      avatar: Icon(
+                        icono,
+                        color: id == 'amarillo'
+                            ? Colors.amber
+                            : id == 'azul'
+                            ? Colors.blue
+                            : null,
+                      ),
+                      label: Text(nombre),
+                      onPressed: () => Navigator.pop(ctx, id),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
     if (accion == null || !mounted) return;
     try {
+      if (accion == 'copiar') {
+        await Clipboard.setData(
+          ClipboardData(
+            text:
+                '${v.texto} (${libros[libro].nombre} ${cap + 1}:${v.etiqueta}, $version)',
+          ),
+        );
+        if (mounted) aviso('Versículo copiado.');
+        return;
+      }
       var valor = accion;
       if (accion == 'nota') {
         var texto = servicio.nota(version, libro + 1, cap + 1, v.numero);
@@ -283,17 +325,60 @@ class _BibliaState extends State<BibliaScreen> {
     }
   }
 
+  Future<T?> panel<T>(Widget contenido) => showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    constraints: const BoxConstraints(maxWidth: 640),
+    builder: (_) => FractionallySizedBox(
+      heightFactor: .90,
+      child: SafeArea(top: false, child: contenido),
+    ),
+  );
+
+  Future<void> elegirPasaje() async {
+    final actual = (libro: libro, cap: cap);
+    final elegido = await panel<Pasaje>(
+      SelectorLibros(
+        libros: libros,
+        actual: actual,
+        recientes: {actual, ...recientes}
+            .where(
+              (p) =>
+                  p.libro < libros.length &&
+                  p.cap < libros[p.libro].capitulos.length,
+            )
+            .toList(),
+      ),
+    );
+    if (mounted && elegido != null) await ir(elegido.libro, elegido.cap);
+  }
+
+  Future<void> elegirVersion() async {
+    final id = await panel<String>(
+      SelectorVersiones(
+        catalogo: widget.soloLectura
+            ? {'NBLA': servicio.catalogo['NBLA']}
+            : servicio.catalogo,
+        actual: version,
+        disponibles: {
+          'NBLA',
+          ...?servicio.prefs.getStringList('versionesDescargadas'),
+        },
+      ),
+    );
+    if (mounted && id != null && id != version) await cambiar(id);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final dia = libros.isEmpty ? null : servicio.diario(libros);
+    final listo = libros.isNotEmpty && !ocupado;
     return Scaffold(
       appBar: AppBar(
-        centerTitle: true,
         leading: BackButton(
           onPressed: () {
-            if (!indice) {
-              setState(() => indice = true);
-            } else if (GoRouter.maybeOf(context) == null) {
+            if (GoRouter.maybeOf(context) == null) {
               Navigator.of(context).maybePop();
             } else if (context.canPop()) {
               context.pop();
@@ -302,18 +387,61 @@ class _BibliaState extends State<BibliaScreen> {
             }
           },
         ),
-        title: const Text('Biblia'),
-        actions: [
-          if (!widget.soloLectura && !ocupado && libros.isNotEmpty)
-            PopupMenuButton<String>(
-              onSelected: biblioteca,
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'notas', child: Text('Mis notas')),
-                PopupMenuItem(
-                  value: 'resaltados',
-                  child: Text('Mis resaltados'),
+        titleSpacing: 0,
+        centerTitle: false,
+        title: !listo
+            ? const Text('Biblia')
+            : Material(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(32),
+                clipBehavior: Clip.antiAlias,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: TextButton(
+                        onPressed: elegirPasaje,
+                        child: Text(
+                          '${libros[libro].nombre} ${cap + 1}',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 24,
+                      child: VerticalDivider(
+                        width: 1,
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
+                    ),
+                    TextButton(onPressed: elegirVersion, child: Text(version)),
+                  ],
                 ),
-                PopupMenuItem(value: 'plan', child: Text('Plan de lectura')),
+              ),
+        actions: [
+          if (listo)
+            PopupMenuButton<String>(
+              onSelected: (id) {
+                if (id == 'diario') {
+                  final dia = servicio.diario(libros);
+                  ir(dia.libro, dia.cap, dia.verso.numero);
+                } else {
+                  biblioteca(id);
+                }
+              },
+              itemBuilder: (_) => [
+                const PopupMenuItem(
+                  value: 'diario',
+                  child: Text('Versículo del día'),
+                ),
+                if (!widget.soloLectura) ...const [
+                  PopupMenuItem(value: 'notas', child: Text('Mis notas')),
+                  PopupMenuItem(
+                    value: 'resaltados',
+                    child: Text('Mis resaltados'),
+                  ),
+                  PopupMenuItem(value: 'plan', child: Text('Plan de lectura')),
+                ],
               ],
             ),
         ],
@@ -329,144 +457,8 @@ class _BibliaState extends State<BibliaScreen> {
                   child: Text(error ?? 'Reintentar'),
                 ),
               )
-            : indice && dia != null
-            ? ListView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                children: [
-                  InkWell(
-                    onTap: () => ir(dia.libro, dia.cap, dia.verso.numero),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: Stack(
-                        alignment: Alignment.bottomLeft,
-                        children: [
-                          Positioned.fill(
-                            child: widget.soloLectura
-                                ? const ColoredBox(color: Colors.black54)
-                                : const AppImagen(url: AppPlaceholders.hero),
-                          ),
-                          Container(
-                            width: double.infinity,
-                            constraints: const BoxConstraints(minHeight: 160),
-                            alignment: Alignment.bottomLeft,
-                            padding: const EdgeInsets.all(18),
-                            color: Colors.black54,
-                            child: Text(
-                              '“${dia.verso.texto}”\n${libros[dia.libro].nombre} ${dia.cap + 1}:${dia.verso.etiqueta}',
-                              style: context.tokens.campo.copyWith(
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      const Expanded(child: Text('Libros')),
-                      TextButton(
-                        onPressed: () => ir(libro, cap, verso),
-                        child: const Text('Continuar lectura'),
-                      ),
-                    ],
-                  ),
-                  for (int i = 0; i < libros.length; i++)
-                    Column(
-                      children: [
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(libros[i].nombre),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => ir(i, 0),
-                        ),
-                        if (i < libros.length - 1) const Divider(height: 1),
-                      ],
-                    ),
-                ],
-              )
             : Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: context.tokens.campoFondo,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: DropdownButtonHideUnderline(
-                          child: Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: 12,
-                            children: [
-                              DropdownButton<int>(
-                                value: libro,
-                                items: [
-                                  for (int i = 0; i < libros.length; i++)
-                                    DropdownMenuItem(
-                                      value: i,
-                                      child: Text(libros[i].nombre),
-                                    ),
-                                ],
-                                onChanged: (i) {
-                                  if (i != null) ir(i, 0);
-                                },
-                              ),
-                              DropdownButton<int>(
-                                value: cap,
-                                items: [
-                                  for (
-                                    int i = 0;
-                                    i < libros[libro].capitulos.length;
-                                    i++
-                                  )
-                                    DropdownMenuItem(
-                                      value: i,
-                                      child: Text('Cap. ${i + 1}'),
-                                    ),
-                                ],
-                                onChanged: (i) {
-                                  if (i != null) ir(libro, i);
-                                },
-                              ),
-                              DropdownButton<String>(
-                                value: version,
-                                items: [
-                                  for (final id in {
-                                    if (!widget.soloLectura)
-                                      ...servicio.catalogo.keys,
-                                    version,
-                                  })
-                                    DropdownMenuItem(
-                                      value: id,
-                                      child: Text(
-                                        id == 'NBLA' ||
-                                                (servicio.prefs.getStringList(
-                                                          'versionesDescargadas',
-                                                        ) ??
-                                                        [])
-                                                    .contains(id)
-                                            ? id
-                                            : '$id · ${((servicio.catalogo[id]?['tamanioBytes'] ?? 0) / 1000000).toStringAsFixed(1)} MB',
-                                      ),
-                                    ),
-                                ],
-                                onChanged: (id) {
-                                  if (id != null) cambiar(id);
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                   Expanded(
                     child: ValueListenableBuilder<int>(
                       valueListenable: servicio.cambios,
@@ -496,20 +488,43 @@ class _BibliaState extends State<BibliaScreen> {
                                       claves.putIfAbsent(numero, GlobalKey.new),
                                   onTap: widget.soloLectura ? (_) {} : editar,
                                 ),
-                                if (cap + 1 < libros[libro].capitulos.length ||
-                                    libro + 1 < libros.length)
-                                  TextButton(
-                                    onPressed: () =>
-                                        cap + 1 < libros[libro].capitulos.length
-                                        ? ir(libro, cap + 1)
-                                        : ir(libro + 1, 0),
-                                    child: const Text('Capítulo siguiente'),
-                                  ),
                               ],
                             ),
                           ),
                         );
                       },
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        IconButton.filledTonal(
+                          tooltip: 'Capítulo anterior',
+                          onPressed: cap > 0
+                              ? () => ir(libro, cap - 1)
+                              : libro > 0
+                              ? () => ir(
+                                  libro - 1,
+                                  libros[libro - 1].capitulos.length - 1,
+                                )
+                              : null,
+                          icon: const Icon(Icons.chevron_left),
+                        ),
+                        IconButton.filledTonal(
+                          tooltip: 'Capítulo siguiente',
+                          onPressed: cap + 1 < libros[libro].capitulos.length
+                              ? () => ir(libro, cap + 1)
+                              : libro + 1 < libros.length
+                              ? () => ir(libro + 1, 0)
+                              : null,
+                          icon: const Icon(Icons.chevron_right),
+                        ),
+                      ],
                     ),
                   ),
                 ],
