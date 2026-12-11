@@ -563,55 +563,48 @@ class _BibliaState extends State<BibliaScreen> {
                     ),
                   ),
                 )
-              : Column(
+              : Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Expanded(
-                      child: ValueListenableBuilder<int>(
-                        valueListenable: servicio.cambios,
-                        builder: (ctx, _, child) {
-                          final colores = <int, String>{
-                            for (final d
-                                in widget.soloLectura
-                                    ? <Datos>[]
-                                    : servicio.marcas('resaltados'))
-                              if (d['idVersion'] == version &&
-                                  d['libro'] == libro + 1 &&
-                                  d['capitulo'] == cap + 1)
-                                d['versiculo'] as int: d['color'] as String,
-                          };
-                          return NotificationListener<ScrollEndNotification>(
-                            key: ventana,
-                            onNotification: guardarPosicion,
-                            child: SingleChildScrollView(
+                    ValueListenableBuilder<int>(
+                      valueListenable: servicio.cambios,
+                      builder: (ctx, _, child) {
+                        final colores = <int, String>{
+                          for (final d
+                              in widget.soloLectura
+                                  ? <Datos>[]
+                                  : servicio.marcas('resaltados'))
+                            if (d['idVersion'] == version &&
+                                d['libro'] == libro + 1 &&
+                                d['capitulo'] == cap + 1)
+                              d['versiculo'] as int: d['color'] as String,
+                        };
+                        return NotificationListener<ScrollEndNotification>(
+                          key: ventana,
+                          onNotification: guardarPosicion,
+                          child: SingleChildScrollView(
+                            key: ValueKey('$version-$libro-$cap'),
+                            padding: const EdgeInsets.only(bottom: 80),
+                            child: LecturaCapitulo(
                               key: ValueKey('$version-$libro-$cap'),
-                              child: Column(
-                                children: [
-                                  LecturaCapitulo(
-                                    key: ValueKey('$version-$libro-$cap'),
-                                    versiculos: libros[libro].capitulos[cap],
-                                    colores: colores,
-                                    claveDe: (numero) => claves.putIfAbsent(
-                                      numero,
-                                      GlobalKey.new,
-                                    ),
-                                    onTap: widget.soloLectura ? (_) {} : editar,
-                                  ),
-                                ],
-                              ),
+                              versiculos: libros[libro].capitulos[cap],
+                              colores: colores,
+                              claveDe: (numero) =>
+                                  claves.putIfAbsent(numero, GlobalKey.new),
+                              onTap: widget.soloLectura ? (_) {} : editar,
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        );
+                      },
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 4,
-                      ),
+                    Positioned(
+                      left: 16,
+                      right: 16,
+                      bottom: 16,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          IconButton.filledTonal(
+                          _FlechaCapitulo(
                             tooltip: 'Capítulo anterior',
                             onPressed: cap > 0
                                 ? () => ir(libro, cap - 1)
@@ -623,7 +616,7 @@ class _BibliaState extends State<BibliaScreen> {
                                 : null,
                             icon: const Icon(Icons.chevron_left),
                           ),
-                          IconButton.filledTonal(
+                          _FlechaCapitulo(
                             tooltip: 'Capítulo siguiente',
                             onPressed: cap + 1 < libros[libro].capitulos.length
                                 ? () => ir(libro, cap + 1)
@@ -638,6 +631,39 @@ class _BibliaState extends State<BibliaScreen> {
                   ],
                 ),
         ),
+      ),
+    );
+  }
+}
+
+class _FlechaCapitulo extends StatelessWidget {
+  const _FlechaCapitulo({
+    required this.tooltip,
+    required this.onPressed,
+    required this.icon,
+  });
+
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final Icon icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = context.tokens;
+    final flecha = tema.esOscuro ? Colors.white : Colors.black;
+    return Material(
+      shape: const CircleBorder(),
+      color: tema.esOscuro ? tema.accionSecundariaFondo : Colors.white,
+      elevation: tema.esOscuro ? 0 : 4,
+      shadowColor: Colors.black38,
+      surfaceTintColor: Colors.transparent,
+      child: IconButton(
+        constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+        color: flecha,
+        disabledColor: flecha.withAlpha(96),
+        tooltip: tooltip,
+        onPressed: onPressed,
+        icon: icon,
       ),
     );
   }
