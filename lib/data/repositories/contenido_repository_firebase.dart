@@ -495,6 +495,8 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
   ) {
     final data = doc.data() ?? const <String, dynamic>{};
     final edades = data['rangoEdad'];
+    final portada = _texto(data['imagenFondo']);
+    final logo = _texto(data['logo']);
     return Ministerio(
       id: doc.id,
       nombre: _texto(data['nombre']),
@@ -505,7 +507,8 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
           : '',
       reunion: _texto(data['horario']),
       lugar: _texto(data['lugar']),
-      imagenUrl: _texto(data['imagenFondo'] ?? data['logo']),
+      imagenUrl: portada.isEmpty ? logo : portada,
+      logoUrl: logo,
       eventos: eventos
           .where((evento) => evento.idMinisterio == doc.id)
           .toList(),

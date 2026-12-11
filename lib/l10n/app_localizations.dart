@@ -2323,6 +2323,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Las cuentas de usuario se crean con el flujo verificado de registro. Para crear cuentas manualmente, usa Firebase Authentication.'**
   String get crearUsuarioEnAuth;
+
+  /// No description provided for @ministerioEdadMinima.
+  ///
+  /// In es, this message translates to:
+  /// **'Edad mínima'**
+  String get ministerioEdadMinima;
+
+  /// No description provided for @ministerioEdadMaxima.
+  ///
+  /// In es, this message translates to:
+  /// **'Edad máxima'**
+  String get ministerioEdadMaxima;
+
+  /// No description provided for @ministerioEdadInvalida.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa un rango válido de 0 a 120 años.'**
+  String get ministerioEdadInvalida;
+
+  /// No description provided for @ministerioLogoUrl.
+  ///
+  /// In es, this message translates to:
+  /// **'URL del logo (opcional)'**
+  String get ministerioLogoUrl;
+
+  /// No description provided for @ministerioUrlHttps.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa una URL HTTPS válida.'**
+  String get ministerioUrlHttps;
+
+  /// No description provided for @cargarMasPredicas.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargar más'**
+  String get cargarMasPredicas;
 }
 
 class _AppLocalizationsDelegate

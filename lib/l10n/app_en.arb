@@ -399,5 +399,11 @@
   "confirmarDesactivar": "Do you want to deactivate this record?",
   "sinLogsAdmin": "There are no audit records yet.",
   "legalHostingPendiente": "Legal text is served from Firebase Hosting. The editor and publishing flow will be connected when Hosting is configured.",
-  "crearUsuarioEnAuth": "User accounts are created through the verified registration flow. Create manual accounts from Firebase Authentication."
+  "crearUsuarioEnAuth": "User accounts are created through the verified registration flow. Create manual accounts from Firebase Authentication.",
+  "ministerioEdadMinima": "Minimum age",
+  "ministerioEdadMaxima": "Maximum age",
+  "ministerioEdadInvalida": "Enter a valid age range from 0 to 120.",
+  "ministerioLogoUrl": "Logo URL (optional)",
+  "ministerioUrlHttps": "Enter a valid HTTPS URL.",
+  "cargarMasPredicas": "Load more"
 }

@@ -23,6 +23,8 @@ class PredicasScreen extends StatefulWidget {
 }
 
 class _PredicasScreenState extends State<PredicasScreen> {
+  static const _tamanoPagina = 20;
+  int _visibles = _tamanoPagina;
   String _consulta = '';
   late Future<List<Predica>> _datos = _cargar();
 
@@ -74,7 +76,10 @@ class _PredicasScreenState extends State<PredicasScreen> {
               hint: l10n.buscar,
               icono: AppIcons.buscar,
               onChanged: (valor) =>
-                  setState(() => _consulta = valor.trim().toLowerCase()),
+                  setState(() {
+                    _consulta = valor.trim().toLowerCase();
+                    _visibles = _tamanoPagina;
+                  }),
             ),
           ),
           const SizedBox(height: 12),
@@ -86,7 +91,7 @@ class _PredicasScreenState extends State<PredicasScreen> {
                     copia == null) {
                   return const EsqueletoLista();
                 }
-                if (snapshot.hasError) {
+                if (snapshot.hasError && copia == null) {
                   return Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -114,6 +119,8 @@ class _PredicasScreenState extends State<PredicasScreen> {
                   return Center(child: Text(l10n.sinContenido));
                 }
 
+                final visibles = lista.take(_visibles).toList();
+                final hayMas = visibles.length < lista.length;
                 return ListView.separated(
                   padding: const EdgeInsets.fromLTRB(
                     AppSizes.paddingPantalla,
@@ -121,10 +128,15 @@ class _PredicasScreenState extends State<PredicasScreen> {
                     AppSizes.paddingPantalla,
                     24,
                   ),
-                  itemCount: lista.length,
+                  itemCount: visibles.length + (hayMas ? 1 : 0),
                   separatorBuilder: (_, _) => const SizedBox(height: 14),
                   itemBuilder: (context, i) =>
-                      _TarjetaPredica(predica: lista[i]),
+                      i < visibles.length
+                      ? _TarjetaPredica(predica: visibles[i])
+                      : TextButton(
+                          onPressed: () => setState(() => _visibles += _tamanoPagina),
+                          child: Text(l10n.cargarMasPredicas),
+                        ),
                 );
               },
             ),

@@ -54,12 +54,14 @@ class _CambiarGeneroScreenState extends State<CambiarGeneroScreen> {
                 child: Column(
                   children: [
                     AppOpcionRadio(
+                      mostrarFondo: false,
                       texto: l10n.hombre,
                       seleccionada: _genero == Genero.hombre,
                       onTap: () => setState(() => _genero = Genero.hombre),
                     ),
                     const SizedBox(height: 12),
                     AppOpcionRadio(
+                      mostrarFondo: false,
                       texto: l10n.mujer,
                       seleccionada: _genero == Genero.mujer,
                       onTap: () => setState(() => _genero = Genero.mujer),

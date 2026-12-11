@@ -981,6 +981,22 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     final description = TextEditingController(
       text: ministry?.texto('descripcion') ?? '',
     );
+    final rango = ministry?.datos['rangoEdad'];
+    final minimo = TextEditingController(text: rango is Map ? "${rango['edadMinima'] ?? 0}" : '0');
+    final maximo = TextEditingController(text: rango is Map ? "${rango['edadMaxima'] ?? 120}" : '120');
+    final horario = TextEditingController(text: ministry?.texto('horario') ?? '');
+    final lugar = TextEditingController(text: ministry?.texto('lugar') ?? '');
+    final portada = TextEditingController(text: ministry?.texto('imagenFondo') ?? '');
+    final logo = TextEditingController(text: ministry?.texto('logo') ?? '');
+    final formulario = GlobalKey<FormState>();
+    String? validarUrl(String? valor) {
+      final texto = valor?.trim() ?? '';
+      if (texto.isEmpty) return null;
+      final uri = Uri.tryParse(texto);
+      return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty
+          ? null
+          : l10n.ministerioUrlHttps;
+    }
     final leaders = vm.usuarios
         .where((u) => u.texto('idRol') == 'lider')
         .toList();
@@ -997,7 +1013,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
           title: ministry == null
               ? l10n.crearMinisterio
               : l10n.editarMinisterio,
-          content: Column(
+          content: Form(key: formulario, child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1013,6 +1029,39 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
                 mostrarEtiqueta: true,
               ),
               const SizedBox(height: 12),
+              for (final campo in [
+                (minimo, l10n.ministerioEdadMinima),
+                (maximo, l10n.ministerioEdadMaxima),
+              ]) ...[
+                AppTextField(
+                  controller: campo.$1,
+                  hint: campo.$2,
+                  mostrarEtiqueta: true,
+                  keyboardType: TextInputType.number,
+                  validator: (_) {
+                    final desde = int.tryParse(minimo.text.trim());
+                    final hasta = int.tryParse(maximo.text.trim());
+                    return desde != null && hasta != null && desde >= 0 &&
+                        hasta <= 120 && desde <= hasta ? null : l10n.ministerioEdadInvalida;
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
+              for (final campo in [
+                (horario, l10n.ministerioReuniones, false),
+                (lugar, l10n.lugar, false),
+                (portada, l10n.imagenPortadaUrl, true),
+                (logo, l10n.ministerioLogoUrl, true),
+              ]) ...[
+                AppTextField(
+                  controller: campo.$1,
+                  hint: campo.$2,
+                  mostrarEtiqueta: true,
+                  keyboardType: campo.$3 ? TextInputType.url : TextInputType.text,
+                  validator: campo.$3 ? validarUrl : null,
+                ),
+                const SizedBox(height: 12),
+              ],
               DropdownButtonFormField<String?>(
                 isExpanded: true,
                 initialValue: leaderId,
@@ -1040,12 +1089,23 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
                 onChanged: (value) => setDialogState(() => leaderId = value),
               ),
             ],
-          ),
-          onSave: () => Navigator.pop(dialogContext, {
-            'nombre': name.text.trim(),
-            'descripcion': description.text.trim(),
-            'idLider': leaderId,
-          }),
+          )),
+          onSave: () {
+            if (formulario.currentState?.validate() != true) return;
+            Navigator.pop(dialogContext, {
+              'nombre': name.text.trim(),
+              'descripcion': description.text.trim(),
+              'idLider': leaderId,
+              'horario': horario.text.trim(),
+              'lugar': lugar.text.trim(),
+              'logo': logo.text.trim(),
+              'imagenFondo': portada.text.trim(),
+              'rangoEdad': {
+                'edadMinima': int.parse(minimo.text.trim()),
+                'edadMaxima': int.parse(maximo.text.trim()),
+              },
+            });
+          },
         ),
       ),
     );
@@ -1056,12 +1116,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
         await vm.guardarMinisterio(ministry?.id, {
           ...result,
           if (ministry == null) ...{
-            'logo': '',
-            'imagenFondo': '',
-            'horario': '',
-            'lugar': '',
             'detalle': '',
-            'rangoEdad': {'edadMinima': 0, 'edadMaxima': 120},
             'idCategoria': '',
             'activo': true,
             'publico': true,
@@ -1076,6 +1131,9 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     }
     name.dispose();
     description.dispose();
+    for (final campo in [minimo, maximo, horario, lugar, portada, logo]) {
+      campo.dispose();
+    }
   }
 
   Future<void> _categoryDialog(

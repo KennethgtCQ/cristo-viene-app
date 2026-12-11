@@ -407,5 +407,11 @@
   "confirmarDesactivar": "¿Quieres desactivar este registro?",
   "sinLogsAdmin": "Todavía no hay registros de auditoría.",
   "legalHostingPendiente": "Los textos legales se sirven desde Firebase Hosting. El editor y despliegue de esas versiones se conectarán cuando quede configurado Hosting.",
-  "crearUsuarioEnAuth": "Las cuentas de usuario se crean con el flujo verificado de registro. Para crear cuentas manualmente, usa Firebase Authentication."
+  "crearUsuarioEnAuth": "Las cuentas de usuario se crean con el flujo verificado de registro. Para crear cuentas manualmente, usa Firebase Authentication.",
+  "ministerioEdadMinima": "Edad mínima",
+  "ministerioEdadMaxima": "Edad máxima",
+  "ministerioEdadInvalida": "Ingresa un rango válido de 0 a 120 años.",
+  "ministerioLogoUrl": "URL del logo (opcional)",
+  "ministerioUrlHttps": "Ingresa una URL HTTPS válida.",
+  "cargarMasPredicas": "Cargar más"
 }

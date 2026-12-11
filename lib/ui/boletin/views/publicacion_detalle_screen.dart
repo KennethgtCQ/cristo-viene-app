@@ -35,7 +35,7 @@ class PublicacionDetalleScreen extends StatelessWidget {
                     titulo: '',
                     onAtras: () => context.canPop()
                         ? context.pop()
-                        : context.go('/inicio'),
+                        : context.go('/boletin'),
                   ),
                   const Expanded(child: SizedBox()),
                 ],
@@ -48,7 +48,7 @@ class PublicacionDetalleScreen extends StatelessWidget {
                 AppEncabezado(
                   titulo: '',
                   onAtras: () =>
-                      context.canPop() ? context.pop() : context.go('/inicio'),
+                      context.canPop() ? context.pop() : context.go('/boletin'),
                 ),
                 Expanded(
                   child: ListView(

@@ -31,7 +31,7 @@ class BoletinScreen extends StatelessWidget {
           children: [
             AppEncabezado(
               titulo: l10n.accesoBoletin,
-              onAtras: () => context.go('/inicio'),
+              onAtras: () => context.canPop() ? context.pop() : context.go('/inicio'),
             ),
             Expanded(
               child: ListaPaginada<Publicacion>(

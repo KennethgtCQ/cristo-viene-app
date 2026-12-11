@@ -32,7 +32,7 @@ class MinisterioDetalleScreen extends StatelessWidget {
             if (m == null) {
               return Column(
                 children: [
-                  AppEncabezado(titulo: '', onAtras: () => context.canPop() ? context.pop() : context.go('/inicio')),
+                  AppEncabezado(titulo: '', onAtras: () => context.canPop() ? context.pop() : context.go('/ministerios')),
                   Expanded(child: Center(child: Text(l10n.sinContenido))),
                 ],
               );
@@ -40,7 +40,7 @@ class MinisterioDetalleScreen extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppEncabezado(titulo: m.nombre, onAtras: () => context.canPop() ? context.pop() : context.go('/inicio')),
+                AppEncabezado(titulo: m.nombre, onAtras: () => context.canPop() ? context.pop() : context.go('/ministerios')),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(AppSizes.paddingPantalla, 12, AppSizes.paddingPantalla, 32),
@@ -49,6 +49,14 @@ class MinisterioDetalleScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(AppSizes.radio),
                         child: SizedBox(height: 200, width: double.infinity, child: AppImagen(url: m.imagenUrl)),
                       ),
+                      if (m.logoUrl.isNotEmpty && m.logoUrl != m.imagenUrl)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: SizedBox(
+                            height: 52,
+                            child: AppImagen(url: m.logoUrl, fit: BoxFit.contain),
+                          ),
+                        ),
                       const SizedBox(height: 20),
                       Row(
                         children: [

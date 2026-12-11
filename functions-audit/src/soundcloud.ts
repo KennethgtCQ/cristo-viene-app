@@ -75,7 +75,9 @@ async function api<T>(path: string): Promise<T> {
       retried = true;
       continue;
     }
-    if (!response.ok) throw new Error("SoundCloud API HTTP " + response.status);
+    if (!response.ok) {
+      throw new Error("SoundCloud API HTTP " + response.status + " (" + url.pathname.split("/")[1] + ")");
+    }
     return await response.json() as T;
   }
   throw new Error("Too many SoundCloud API redirects");
@@ -126,7 +128,7 @@ async function catalog() {
   for (const playlist of playlists) {
     if (!playlist.urn || playlist.sharing === "private") continue;
     const tracks = await collection("/playlists/" + encodeURIComponent(playlist.urn) +
-      "/tracks?linked_partitioning=true");
+      "/tracks?linked_partitioning=true&limit=100");
     for (const track of tracks) {
       const permalink = publicPermalink(track.permalink_url);
       if (!track.urn || !track.title || !permalink || track.sharing === "private") continue;
@@ -153,13 +155,23 @@ const obtenerCatalogo = cacheBajoDemanda<Pistas>({
       const [bytes] = await archivoCatalogo().download();
       return JSON.parse(bytes.toString()) as Copia<Pistas>;
     } catch (error) {
-      if ((error as {code?: number}).code === 404) return undefined;
-      throw error;
+      if ((error as {code?: number}).code !== 404) {
+        logger.warn("No se pudo leer la copia de Prédicas en Storage", {
+          codigo: (error as {code?: number}).code,
+        });
+      }
+      return undefined;
     }
   },
   actualizar: catalog,
   async guardar(copia) {
-    await archivoCatalogo().save(JSON.stringify(copia), {contentType:"application/json",resumable:false});
+    try {
+      await archivoCatalogo().save(JSON.stringify(copia), {contentType:"application/json",resumable:false});
+    } catch (error) {
+      logger.warn("No se pudo guardar la copia de Prédicas en Storage", {
+        codigo: (error as {code?: number}).code,
+      });
+    }
   },
 });
 
