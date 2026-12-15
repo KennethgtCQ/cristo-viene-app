@@ -124,22 +124,33 @@ class _MiembrosState extends State<MiembrosFamiliaScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: AppEncabezado(
-                    titulo: l10n.miembrosFamilia,
-                    onAtras: () => context.canPop()
-                        ? context.pop()
-                        : context.go('/configuracion/familia'),
-                  ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(14, AppSizes.margenSuperiorBarra, 17, 0),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: kToolbarHeight),
+                child: Row(
+                  children: [
+                    AppBotonAtras(
+                      onPressed: () => context.canPop()
+                          ? context.pop()
+                          : context.go('/configuracion/familia'),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.miembrosFamilia,
+                        style: t.titulo.copyWith(fontSize: 22),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    AppAgregar(
+                      compacto: true,
+                      tooltip: l10n.agregarMiembro,
+                      onPressed: () => _agregarMiembro(context),
+                    ),
+                  ],
                 ),
-                AppAgregar(
-                  tooltip: l10n.agregarMiembro,
-                  onPressed: () => _agregarMiembro(context),
-                ),
-                const SizedBox(width: 8),
-              ],
+              ),
             ),
             Expanded(
               child: FutureBuilder<List<MiembroFamilia>>(
@@ -151,9 +162,9 @@ class _MiembrosState extends State<MiembrosFamiliaScreen> {
                   }
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(
-                      AppSizes.paddingPantalla,
-                      8,
-                      AppSizes.paddingPantalla,
+                      20,
+                      20,
+                      20,
                       32,
                     ),
                     itemCount: lista.length,
