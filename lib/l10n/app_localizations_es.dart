@@ -94,6 +94,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get correoElectronico => 'Correo electrónico';
 
   @override
+  String get mostrarContrasena => 'Mostrar contraseña';
+
+  @override
+  String get ocultarContrasena => 'Ocultar contraseña';
+
+  @override
   String get contrasena => 'Contraseña';
 
   @override
@@ -316,7 +322,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proximoEvento => 'Próximo evento';
 
   @override
-  String get noticias => 'Noticias';
+  String get noticias => 'Novedades';
 
   @override
   String get buscar => 'Buscar';
@@ -379,7 +385,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Únete en oración por las necesidades de nuestra comunidad. Dios escucha cada petición.';
 
   @override
-  String get agregarPeticion => '+ Agregar petición';
+  String get agregarPeticion => 'Agregar petición';
 
   @override
   String get misPeticionesTitulo => 'Mis peticiones de oración';

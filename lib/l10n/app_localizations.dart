@@ -260,6 +260,18 @@ abstract class AppLocalizations {
   /// **'Correo electrónico'**
   String get correoElectronico;
 
+  /// No description provided for @mostrarContrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar contraseña'**
+  String get mostrarContrasena;
+
+  /// No description provided for @ocultarContrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar contraseña'**
+  String get ocultarContrasena;
+
   /// No description provided for @contrasena.
   ///
   /// In es, this message translates to:
@@ -677,7 +689,7 @@ abstract class AppLocalizations {
   /// No description provided for @noticias.
   ///
   /// In es, this message translates to:
-  /// **'Noticias'**
+  /// **'Novedades'**
   String get noticias;
 
   /// No description provided for @buscar.
@@ -797,7 +809,7 @@ abstract class AppLocalizations {
   /// No description provided for @agregarPeticion.
   ///
   /// In es, this message translates to:
-  /// **'+ Agregar petición'**
+  /// **'Agregar petición'**
   String get agregarPeticion;
 
   /// No description provided for @misPeticionesTitulo.

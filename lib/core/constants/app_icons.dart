@@ -7,6 +7,8 @@ abstract final class AppIcons {
   static const navMinisterios = '$_base/nav_ministerios.svg';
   static const navMas = '$_base/nav_mas.svg';
   static const correo = '$_base/correo.svg';
+  static const mostrar = '$_base/mostrar.svg';
+  static const ocultar = '$_base/ocultar.svg';
   static const candado = '$_base/candado.svg';
   static const google = '$_base/google.svg';
   static const apple = '$_base/apple.svg';

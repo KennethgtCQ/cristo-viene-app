@@ -147,7 +147,6 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
                 Text(l10n.genero, style: t.descripcion),
                 const SizedBox(height: 10),
                 AppOpcionRadio(
-                      mostrarFondo: false,
                   texto: l10n.hombre,
                   seleccionada: _genero == Genero.hombre,
                   onTap: () => setState(() {
@@ -157,7 +156,6 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
                 ),
                 const SizedBox(height: 12),
                 AppOpcionRadio(
-                      mostrarFondo: false,
                   texto: l10n.mujer,
                   seleccionada: _genero == Genero.mujer,
                   onTap: () => setState(() {

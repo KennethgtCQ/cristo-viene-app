@@ -94,6 +94,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get correoElectronico => 'Email';
 
   @override
+  String get mostrarContrasena => 'Show password';
+
+  @override
+  String get ocultarContrasena => 'Hide password';
+
+  @override
   String get contrasena => 'Password';
 
   @override
@@ -380,7 +386,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Join in prayer for our community\'s needs. God hears every request.';
 
   @override
-  String get agregarPeticion => '+ Add request';
+  String get agregarPeticion => 'Add request';
 
   @override
   String get misPeticionesTitulo => 'My prayer requests';
