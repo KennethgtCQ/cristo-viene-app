@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../../../data/services/imagen_subida_service.dart';
+import '../../../core/widgets/app_agregar.dart';
 import '../../../core/widgets/app_imagen.dart';
 import '../../auth/widgets/confirmar_cierre_sesion.dart';
 import '../../../core/theme/app_theme.dart';
@@ -60,15 +61,6 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
       radius: 20,
       backgroundColor: _raised,
       child: Text(initial, style: _bold(16, _gold)),
-    );
-    final mobileBrand = Text.rich(
-      TextSpan(
-        children: [
-          const TextSpan(text: 'Cristo'),
-          TextSpan(text: 'Viene', style: _bold(19, _gold)),
-        ],
-      ),
-      style: _bold(19),
     );
     Widget nav(BuildContext navContext) => Material(
       color: _surface,
@@ -217,8 +209,12 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
                               ),
                             ),
                             const SizedBox(width: 12),
-                            mobileBrand,
-                            const Spacer(),
+                            const Expanded(
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: AppLogo(sobreFondoOscuro: true),
+                              ),
+                            ),
                             account,
                           ],
                         ),
@@ -538,11 +534,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
         alignment: Alignment.centerRight,
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: FilledButton.icon(
-            onPressed: onAdd,
-            icon: const Icon(Icons.add),
-            label: Text(action),
-          ),
+          child: AppAgregar(tooltip: action, onPressed: onAdd),
         ),
       ),
       Expanded(child: _list(context, rows, tile)),
@@ -564,11 +556,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
           Expanded(
             child: Text(title, style: Theme.of(context).textTheme.titleLarge),
           ),
-          TextButton.icon(
-            onPressed: onAdd,
-            icon: const Icon(Icons.add),
-            label: Text(action),
-          ),
+          AppAgregar(tooltip: action, onPressed: onAdd),
         ],
       ),
       ...rows.map(

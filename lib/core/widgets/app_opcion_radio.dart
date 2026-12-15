@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'app_icon.dart';
 import '../constants/app_icons.dart';
 import '../constants/app_sizes.dart';
@@ -11,36 +12,48 @@ class AppOpcionRadio extends StatelessWidget {
     required this.texto,
     required this.seleccionada,
     required this.onTap,
-    this.mostrarFondo = true,
   });
 
   final String texto;
   final bool seleccionada;
   final VoidCallback onTap;
-  final bool mostrarFondo;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Semantics(
-      button: true,
-      selected: seleccionada,
+      checked: seleccionada,
+      inMutuallyExclusiveGroup: true,
       child: Material(
-        color: mostrarFondo ? t.campoFondo : Colors.transparent,
-        borderRadius: BorderRadius.circular(AppSizes.radio),
-        clipBehavior: Clip.antiAlias,
+        type: MaterialType.transparency,
         child: InkWell(
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           onTap: onTap,
           child: Container(
             height: AppSizes.alturaControl,
             padding: const EdgeInsets.symmetric(horizontal: 26),
             child: Row(
               children: [
-                Expanded(child: Text(texto, style: t.campo.copyWith(fontSize: 14))),
-                AppIcon(
-                  seleccionada ? AppIcons.radioElegido : AppIcons.radioLibre,
-                  size: 22,
-                  color: seleccionada ? t.acento : t.terciario,
+                Expanded(
+                  child: Text(texto, style: t.campo.copyWith(fontSize: 14)),
+                ),
+                Builder(
+                  builder: (context) => DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Focus.of(context).hasFocus ? t.campoFondo : null,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: AppIcon(
+                        seleccionada
+                            ? AppIcons.radioElegido
+                            : AppIcons.radioLibre,
+                        size: 22,
+                        color: seleccionada ? t.acento : t.terciario,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),

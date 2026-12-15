@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/app_agregar.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_encabezado.dart';
 import '../../../core/widgets/app_text_field.dart';
@@ -163,9 +164,11 @@ class _MiembrosTab extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(AppSizes.paddingPantalla),
         children: [
-          AppButton(
-            texto: l10n.nuevoMiembroMinisterio,
-            onPressed: () => _agregarMiembro(context, idMinisterio),
+          Center(
+            child: AppAgregar(
+              tooltip: l10n.nuevoMiembroMinisterio,
+              onPressed: () => _agregarMiembro(context, idMinisterio),
+            ),
           ),
           const SizedBox(height: 20),
           _SeccionTitulo(

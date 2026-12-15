@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/app_agregar.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_encabezado.dart';
 import '../../../core/widgets/app_text_field.dart';
@@ -133,16 +134,8 @@ class _MiembrosState extends State<MiembrosFamiliaScreen> {
                         : context.go('/configuracion/familia'),
                   ),
                 ),
-                IconButton(
-                  icon: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: t.campoFondo,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(Icons.add, size: 20, color: t.principal),
-                  ),
+                AppAgregar(
+                  tooltip: l10n.agregarMiembro,
                   onPressed: () => _agregarMiembro(context),
                 ),
                 const SizedBox(width: 8),
