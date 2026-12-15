@@ -80,14 +80,14 @@ class _PredicasScreenState extends State<PredicasScreen> {
                 return ListView.separated(
                   padding: const EdgeInsets.fromLTRB(
                     AppSizes.paddingPantalla,
-                    0,
+                    12,
                     AppSizes.paddingPantalla,
                     24,
                   ),
                   itemCount: lista.length + 1,
                   separatorBuilder: (_, _) => const SizedBox(height: 14),
                   itemBuilder: (context, i) => i < lista.length
-                      ? _TarjetaPredica(predica: lista[i])
+                      ? TarjetaPredica(predica: lista[i])
                       : pie,
                 );
               },
@@ -99,8 +99,8 @@ class _PredicasScreenState extends State<PredicasScreen> {
   }
 }
 
-class _TarjetaPredica extends StatelessWidget {
-  const _TarjetaPredica({required this.predica});
+class TarjetaPredica extends StatelessWidget {
+  const TarjetaPredica({super.key, required this.predica});
   final Predica predica;
 
   @override
@@ -108,57 +108,76 @@ class _TarjetaPredica extends StatelessWidget {
     final t = context.tokens;
     final l10n = AppLocalizations.of(context);
     final portada = predica.imagenUrl;
+    final alternativa = Center(
+      child: AppIcon(AppIcons.navPredicas, size: 28, color: t.secundario),
+    );
     return AppCard(
-      padding: EdgeInsets.zero,
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(10),
-        leading: ClipRRect(
-          borderRadius: BorderRadius.circular(AppSizes.radio),
-          child: SizedBox.square(
-            dimension: 56,
-            child: ColoredBox(
-              color: t.campoFondo,
-              child: portada.isEmpty
-                  ? Center(
-                      child: AppIcon(
-                        AppIcons.navPredicas,
-                        size: 28,
-                        color: t.secundario,
+      padding: const EdgeInsets.fromLTRB(8, 9, 20, 9),
+      onTap: predica.permalink.isEmpty
+          ? null
+          : () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => PredicaDetalleScreen(predica: predica),
+              ),
+            ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox.square(
+              dimension: 72,
+              child: ColoredBox(
+                color: t.campoFondo,
+                child: portada.isEmpty
+                    ? alternativa
+                    : Image.network(
+                        portada,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => alternativa,
                       ),
-                    )
-                  : Image.network(
-                      portada,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Center(
-                        child: AppIcon(
-                          AppIcons.navPredicas,
-                          size: 28,
-                          color: t.secundario,
-                        ),
-                      ),
-                    ),
+              ),
             ),
           ),
-        ),
-        title: Text(predica.titulo, style: t.eventoTitulo),
-        subtitle: Text(
-          [
-            predica.serie,
-            predica.autor,
-            l10n.minutos(predica.minutos),
-          ].where((parte) => parte.isNotEmpty).join(' · '),
-          style: t.cardDetalle,
-        ),
-        trailing: predica.permalink.isEmpty
-            ? null
-            : Icon(Icons.play_arrow_rounded, size: 28, color: t.acento),
-        onTap: predica.permalink.isEmpty
-            ? null
-            : () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => PredicaDetalleScreen(predica: predica),
+          const SizedBox(width: 20),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (predica.serie.isNotEmpty) ...[
+                  Text(
+                    predica.serie,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.legalFecha,
+                  ),
+                  const SizedBox(height: 5),
+                ],
+                Text(
+                  predica.titulo,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.campo,
                 ),
+                const SizedBox(height: 4),
+                Text(l10n.minutos(predica.minutos), style: t.lugar),
+              ],
+            ),
+          ),
+          if (predica.permalink.isNotEmpty) ...[
+            const SizedBox(width: 10),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0xFF606060),
               ),
+              child: SizedBox.square(
+                dimension: 44,
+                child: Center(child: AppIcon(AppIcons.playPredica, size: 12)),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
