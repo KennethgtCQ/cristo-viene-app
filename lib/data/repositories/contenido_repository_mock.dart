@@ -398,9 +398,22 @@ class ContenidoRepositoryMock implements ContenidoRepository {
   }
 
   @override
-  Future<List<Predica>?> predicasGuardadas() async => null;
-  @override
-  Future<List<Predica>> predicas() async => _predicas;
+  Future<Pagina<Predica>> predicas(String consulta) async {
+    final lista =
+        _predicas
+            .where(
+              (p) => '${p.titulo} ${p.serie} ${p.autor}'.toLowerCase().contains(
+                consulta,
+              ),
+            )
+            .toList()
+          ..sort((a, b) => b.fecha.compareTo(a.fecha));
+    Future<Pagina<Predica>> pagina(int inicio) async => Pagina(
+      lista.skip(inicio).take(10).toList(),
+      inicio + 10 < lista.length ? () => pagina(inicio + 10) : null,
+    );
+    return pagina(0);
+  }
 
   @override
   Future<List<Ministerio>> ministerios() async => _ministerios;

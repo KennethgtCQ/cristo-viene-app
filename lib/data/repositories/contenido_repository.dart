@@ -13,8 +13,7 @@ abstract class ContenidoRepository {
   Future<Evento?> evento(String id);
   Future<String?> estadoAsistenciaEvento(String idEvento);
   Future<void> cambiarAsistenciaEvento(String idEvento, String estado);
-  Future<List<Predica>> predicas();
-  Future<List<Predica>?> predicasGuardadas();
+  Future<Pagina<Predica>> predicas(String consulta);
   Future<List<Ministerio>> ministerios();
   Future<Ministerio?> ministerio(String id);
   Future<List<Publicacion>> publicaciones();

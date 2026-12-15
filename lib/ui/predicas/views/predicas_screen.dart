@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../core/widgets/lista_paginada.dart';
 
 import 'package:flutter/material.dart';
@@ -23,36 +25,22 @@ class PredicasScreen extends StatefulWidget {
 }
 
 class _PredicasScreenState extends State<PredicasScreen> {
-  static const _tamanoPagina = 20;
-  int _visibles = _tamanoPagina;
   String _consulta = '';
-  late Future<List<Predica>> _datos = _cargar();
+  Timer? _espera;
 
-  List<Predica>? copia;
+  void _buscar(String valor) {
+    _espera?.cancel();
+    final texto = valor.trim().toLowerCase();
+    if (texto == _consulta) return;
+    _espera = Timer(const Duration(milliseconds: 500), () {
+      setState(() => _consulta = texto);
+    });
+  }
+
   @override
-  void initState() {
-    super.initState();
-    _mostrarGuardadas();
-  }
-
-  Future<void> _mostrarGuardadas() async {
-    try {
-      final datos = await context
-          .read<ContenidoRepository>()
-          .predicasGuardadas();
-      if (mounted && datos != null) {
-        setState(
-          () => copia = datos..sort((a, b) => b.fecha.compareTo(a.fecha)),
-        );
-      }
-    } catch (_) {
-      // La carga principal recupera el catálogo si la copia local no está disponible.
-    }
-  }
-
-  Future<List<Predica>> _cargar() async {
-    final predicas = await context.read<ContenidoRepository>().predicas();
-    return predicas.toList()..sort((a, b) => b.fecha.compareTo(a.fecha));
+  void dispose() {
+    _espera?.cancel();
+    super.dispose();
   }
 
   @override
@@ -75,52 +63,20 @@ class _PredicasScreenState extends State<PredicasScreen> {
             child: AppTextField(
               hint: l10n.buscar,
               icono: AppIcons.buscar,
-              onChanged: (valor) =>
-                  setState(() {
-                    _consulta = valor.trim().toLowerCase();
-                    _visibles = _tamanoPagina;
-                  }),
+              onChanged: _buscar,
             ),
           ),
           const SizedBox(height: 12),
           Expanded(
-            child: FutureBuilder<List<Predica>>(
-              future: _datos,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done &&
-                    copia == null) {
-                  return const EsqueletoLista();
-                }
-                if (snapshot.hasError && copia == null) {
-                  return Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          l10n.errorCargarGestion,
-                          textAlign: TextAlign.center,
-                        ),
-                        TextButton(
-                          onPressed: () => setState(() => _datos = _cargar()),
-                          child: Text(l10n.reintentar),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-                final lista = (snapshot.data ?? copia ?? const <Predica>[])
-                    .where(
-                      (p) => '${p.titulo} ${p.serie} ${p.autor}'
-                          .toLowerCase()
-                          .contains(_consulta),
-                    )
-                    .toList();
+            child: ListaPaginada<Predica>(
+              key: ValueKey(_consulta),
+              primera: () =>
+                  context.read<ContenidoRepository>().predicas(_consulta),
+              id: (p) => p.id,
+              builder: (context, lista, pie) {
                 if (lista.isEmpty) {
                   return Center(child: Text(l10n.sinContenido));
                 }
-
-                final visibles = lista.take(_visibles).toList();
-                final hayMas = visibles.length < lista.length;
                 return ListView.separated(
                   padding: const EdgeInsets.fromLTRB(
                     AppSizes.paddingPantalla,
@@ -128,15 +84,11 @@ class _PredicasScreenState extends State<PredicasScreen> {
                     AppSizes.paddingPantalla,
                     24,
                   ),
-                  itemCount: visibles.length + (hayMas ? 1 : 0),
+                  itemCount: lista.length + 1,
                   separatorBuilder: (_, _) => const SizedBox(height: 14),
-                  itemBuilder: (context, i) =>
-                      i < visibles.length
-                      ? _TarjetaPredica(predica: visibles[i])
-                      : TextButton(
-                          onPressed: () => setState(() => _visibles += _tamanoPagina),
-                          child: Text(l10n.cargarMasPredicas),
-                        ),
+                  itemBuilder: (context, i) => i < lista.length
+                      ? _TarjetaPredica(predica: lista[i])
+                      : pie,
                 );
               },
             ),
