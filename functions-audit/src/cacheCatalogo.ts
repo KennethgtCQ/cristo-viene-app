@@ -1,8 +1,8 @@
-export type Copia<T> = {predicas:T, vence:number};
+export type Copia<T> = {predicas:T, vence:number, parcial?:boolean};
 
 export function cacheBajoDemanda<T>(origen: {
   recuperar(): Promise<Copia<T> | undefined>;
-  actualizar(): Promise<T>;
+  actualizar(anterior: Copia<T> | undefined, marcarParcial: () => void): Promise<T>;
   guardar(copia:Copia<T>): Promise<void>;
 }, ahora = Date.now) {
   let copia: Copia<T> | undefined;
@@ -17,8 +17,15 @@ export function cacheBajoDemanda<T>(origen: {
     try {
       copia ??= await origen.recuperar();
       if (copia && ahora() < copia.vence) return copia;
-      const predicas = await origen.actualizar();
-      const nueva = {predicas, vence: ahora() + 5 * 24 * 60 * 60_000};
+      let parcial = false;
+      const predicas = await origen.actualizar(copia, () => { parcial = true; });
+      if (parcial && copia && !copia.parcial) {
+        reintentarDesde = ahora() + 5 * 60_000;
+        return copia;
+      }
+      const nueva = parcial
+        ? {predicas, vence: ahora() + 5 * 60_000, parcial: true}
+        : {predicas, vence: ahora() + 5 * 24 * 60 * 60_000};
       await origen.guardar(nueva);
       copia = nueva;
       return nueva;

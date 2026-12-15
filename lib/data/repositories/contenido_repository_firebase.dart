@@ -207,15 +207,31 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
   }
 
   @override
-  Future<List<Predica>> predicas() async {
+  Future<Pagina<Predica>> predicas(String consulta) =>
+      _paginaPredicas(consulta, 0);
+
+  Future<Pagina<Predica>> _paginaPredicas(String consulta, int inicio) async {
+    final usuario = _auth.uidActual;
     final prefs = await SharedPreferences.getInstance();
-    final clave = 'catalogoPredicas.${_auth.uidActual}';
-    final anterior = await _catalogoGuardado(prefs, clave);
-    List predicas;
-    if (anterior != null &&
-        (anterior['vence'] as int) > DateTime.now().millisecondsSinceEpoch) {
-      predicas = anterior['predicas'] as List;
-    } else {
+    final prefijo = consulta.isEmpty ? 'paginaPredicas' : 'busquedaPredicas';
+    final clave = '$prefijo.$usuario.$inicio';
+    final guardado = prefs.getString(clave);
+    Map? datos;
+    if (guardado != null) {
+      try {
+        final copia = jsonDecode(guardado);
+        if (copia is Map &&
+            copia['vence'] is num &&
+            copia['predicas'] is List &&
+            copia['consulta'] == consulta) {
+          datos = copia;
+        }
+      } on FormatException {
+        await prefs.remove(clave);
+      }
+    }
+    if (datos == null ||
+        datos['vence'] <= DateTime.now().millisecondsSinceEpoch) {
       try {
         final respuesta = await FirebaseFunctions.instance
             .httpsCallable(
@@ -224,50 +240,34 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
                 timeout: const Duration(seconds: 125),
               ),
             )
-            .call<Map<String, dynamic>>();
-        predicas = respuesta.data['predicas'] as List;
-        if (respuesta.data['vence'] is int) {
-          await prefs.setString(clave, jsonEncode(respuesta.data));
+            .call<Map<String, dynamic>>({
+              'inicio': inicio,
+              'consulta': consulta,
+            });
+        datos = respuesta.data;
+        await prefs.setString(
+          clave,
+          jsonEncode({...respuesta.data, 'consulta': consulta}),
+        );
+        if (inicio == 0 &&
+            consulta.isEmpty &&
+            prefs.containsKey('catalogoPredicas.$usuario')) {
+          await prefs.remove('catalogoPredicas.$usuario');
         }
       } on FirebaseFunctionsException catch (e) {
-        if (anterior == null ||
+        if (datos == null ||
             !['unavailable', 'deadline-exceeded'].contains(e.code)) {
           rethrow;
         }
-        predicas = anterior['predicas'] as List;
       }
     }
-    return _decodificarPredicas(predicas);
-  }
-
-  Future<Map?> _catalogoGuardado(SharedPreferences prefs, String clave) async {
-    Map? anterior;
-    final guardado = prefs.getString(clave);
-    if (guardado != null) {
-      try {
-        final datos = jsonDecode(guardado);
-        if (datos is Map &&
-            datos['vence'] is int &&
-            datos['predicas'] is List) {
-          anterior = datos;
-        }
-      } on FormatException {
-        await prefs.remove(clave);
-      }
-    }
-    return anterior;
-  }
-
-  @override
-  Future<List<Predica>?> predicasGuardadas() async {
-    final prefs = await SharedPreferences.getInstance();
-    final catalogo = await _catalogoGuardado(
-      prefs,
-      'catalogoPredicas.${_auth.uidActual}',
+    final lista = _decodificarPredicas(datos['predicas'] as List);
+    return Pagina(
+      lista,
+      datos['hayMas'] == true && lista.isNotEmpty
+          ? () => _paginaPredicas(consulta, inicio + lista.length)
+          : null,
     );
-    return catalogo == null
-        ? null
-        : _decodificarPredicas(catalogo['predicas'] as List);
   }
 
   List<Predica> _decodificarPredicas(List predicas) {

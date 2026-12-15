@@ -16,6 +16,8 @@ const tokenUrl = "https://secure.soundcloud.com/oauth/token";
 
 type Token = {value: string; expiresAt: number};
 type SoundCloudResource = {
+  tracks?: SoundCloudResource[];
+  track_count?: number;
   urn?: string;
   kind?: string;
   sharing?: string;
@@ -106,7 +108,13 @@ function publicPermalink(value?: string): string | undefined {
   return undefined;
 }
 
-async function catalog() {
+type Pistas = Array<{
+  id: string; serie: string; titulo: string; autor: string; minutos: number;
+  fecha: string | null; imagenUrl: string; permalink: string;
+}>;
+
+async function catalog(anterior: Copia<Pistas> | undefined, marcarParcial: () => void) {
+  const inicio = Date.now();
   const source = publicPermalink(sourceUrl.value().trim());
   if (!source) throw new HttpsError("failed-precondition", "Configura un perfil o playlist público de SoundCloud.");
 
@@ -117,23 +125,53 @@ async function catalog() {
   let playlists: SoundCloudResource[];
   if (resolved.kind === "user") {
     playlists = await collection("/users/" + encodeURIComponent(resolved.urn) +
-      "/playlists?show_tracks=false&linked_partitioning=true&limit=100");
+      "/playlists?show_tracks=true&linked_partitioning=true&limit=10");
   } else if (resolved.kind === "playlist" && resolved.sharing !== "private") {
     playlists = [resolved];
   } else {
     throw new HttpsError("failed-precondition", "Usa un perfil o playlist público de SoundCloud.");
   }
 
-  const result = [];
+  const result: Pistas = [];
+  const pendientes: SoundCloudResource[] = [];
   for (const playlist of playlists) {
     if (!playlist.urn || playlist.sharing === "private") continue;
-    const tracks = await collection("/playlists/" + encodeURIComponent(playlist.urn) +
-      "/tracks?linked_partitioning=true&limit=100");
+    const tracks = playlist.tracks;
+    if (tracks && tracks.length === playlist.track_count &&
+        tracks.every(t => t.urn && t.title && t.permalink_url)) {
+      result.push(...pistasPublicas(playlist, tracks));
+      continue;
+    }
+    const previas = anterior?.parcial
+      ? anterior.predicas.filter(p => p.id.startsWith(playlist.urn + "/"))
+      : [];
+    if (previas.length && previas.length === playlist.track_count) result.push(...previas);
+    else pendientes.push(playlist);
+  }
+  for (const playlist of pendientes) {
+    try {
+      if (Date.now() - inicio > 90_000) throw new Error("Tiempo de actualización agotado");
+      const tracks = await collection("/playlists/" + encodeURIComponent(playlist.urn!) +
+        "/tracks?linked_partitioning=true&limit=100");
+      result.push(...pistasPublicas(playlist, tracks));
+    } catch (error) {
+      if (!result.length) throw error;
+      logger.warn("Catálogo parcial de Prédicas", {cantidad: result.length,
+        motivo: error instanceof Error ? error.message : "Error inesperado"});
+      marcarParcial();
+      break;
+    }
+  }
+  logger.info("Prédicas procesadas", {listas: playlists.length, consultasAdicionales: pendientes.length, cantidad: result.length});
+  return result;
+
+  function pistasPublicas(playlist: SoundCloudResource, tracks: SoundCloudResource[]) {
+    const pistas = [];
     for (const track of tracks) {
       const permalink = publicPermalink(track.permalink_url);
       if (!track.urn || !track.title || !permalink || track.sharing === "private") continue;
       const timestamp = Date.parse(track.created_at ?? "");
-      result.push({
+      pistas.push({
         id: playlist.urn + "/" + track.urn,
         serie: playlist.title ?? "",
         titulo: track.title,
@@ -144,11 +182,10 @@ async function catalog() {
         permalink,
       });
     }
+    return pistas;
   }
-  return result;
 }
 
-type Pistas = Awaited<ReturnType<typeof catalog>>;
 const obtenerCatalogo = cacheBajoDemanda<Pistas>({
   async recuperar() {
     try {
@@ -185,12 +222,26 @@ export const catalogoPredicasSoundCloud = onCall({
   maxInstances: 1,
   timeoutSeconds: 120,
   secrets: [clientSecret],
-}, async ({auth}) => {
+}, async ({auth, data}) => {
   if (!auth) throw new HttpsError("unauthenticated", "Inicia sesión para consultar las prédicas.");
+  const inicio = data?.inicio ?? 0;
+  const consulta = data?.consulta ?? "";
+  if (!Number.isSafeInteger(inicio) || inicio < 0 || typeof consulta !== "string" || consulta.length > 300) {
+    throw new HttpsError("invalid-argument", "Página o búsqueda inválida.");
+  }
   const perfil = await getFirestore().collection("usuarios").doc(auth.uid).get();
   if (perfil.get("activo") !== true) throw new HttpsError("permission-denied", "Perfil inactivo.");
   try {
-    return await obtenerCatalogo();
+    const copia = await obtenerCatalogo();
+    const texto = consulta.trim().toLowerCase();
+    const lista = copia.predicas.filter(p => !texto ||
+      [p.titulo, p.serie, p.autor].join(" ").toLowerCase().includes(texto));
+    lista.sort((a, b) => (b.fecha ?? "").localeCompare(a.fecha ?? "") || a.id.localeCompare(b.id));
+    return {
+      predicas: lista.slice(inicio, inicio + 10),
+      hayMas: inicio + 10 < lista.length,
+      vence: copia.vence,
+    };
   } catch (error) {
     if (error instanceof HttpsError) throw error;
     logger.error("Error consultando SoundCloud", {
