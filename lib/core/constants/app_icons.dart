@@ -3,6 +3,9 @@ abstract final class AppIcons {
 
   static const navInicio = '$_base/nav_inicio.svg';
   static const navEventos = '$_base/nav_eventos.svg';
+  static const pausa = '$_base/pausa.svg';
+  static const retroceder10 = '$_base/retroceder_10.svg';
+  static const adelantar10 = '$_base/adelantar_10.svg';
   static const playPredica = '$_base/play_predica.svg';
   static const navPredicas = '$_base/nav_predicas.svg';
   static const navMinisterios = '$_base/nav_ministerios.svg';

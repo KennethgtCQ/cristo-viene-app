@@ -223,14 +223,12 @@ export const catalogoPredicasSoundCloud = onCall({
   timeoutSeconds: 120,
   secrets: [clientSecret],
 }, async ({auth, data}) => {
-  if (!auth) throw new HttpsError("unauthenticated", "Inicia sesión para consultar las prédicas.");
+  await validarPerfil(auth?.uid);
   const inicio = data?.inicio ?? 0;
   const consulta = data?.consulta ?? "";
   if (!Number.isSafeInteger(inicio) || inicio < 0 || typeof consulta !== "string" || consulta.length > 300) {
     throw new HttpsError("invalid-argument", "Página o búsqueda inválida.");
   }
-  const perfil = await getFirestore().collection("usuarios").doc(auth.uid).get();
-  if (perfil.get("activo") !== true) throw new HttpsError("permission-denied", "Perfil inactivo.");
   try {
     const copia = await obtenerCatalogo();
     const texto = consulta.trim().toLowerCase();
@@ -248,5 +246,45 @@ export const catalogoPredicasSoundCloud = onCall({
       motivo: error instanceof Error ? error.message : "Error inesperado",
     });
     throw new HttpsError("unavailable", "No se pudo consultar SoundCloud.");
+  }
+});
+
+async function validarPerfil(uid?: string) {
+  if (!uid) throw new HttpsError("unauthenticated", "Inicia sesión para consultar las prédicas.");
+  const perfil = await getFirestore().collection("usuarios").doc(uid).get();
+  if (perfil.get("activo") !== true) throw new HttpsError("permission-denied", "Perfil inactivo.");
+}
+
+export const audioPredicaSoundCloud = onCall({
+  region: "us-central1",
+  maxInstances: 1,
+  timeoutSeconds: 120,
+  secrets: [clientSecret],
+}, async ({auth, data}) => {
+  await validarPerfil(auth?.uid);
+  const id = data?.id;
+  if (typeof id !== "string" || !id || id.length > 256) {
+    throw new HttpsError("invalid-argument", "Falta la prédica.");
+  }
+  try {
+    const copia = await obtenerCatalogo();
+    const pista = copia.predicas.find(p => p.id === id);
+    if (!pista) throw new HttpsError("not-found", "Prédica fuera del catálogo.");
+    const urn = pista.id.split("/").pop()!;
+    const audio = await api<{hls_aac_160_url?: string; hls_aac_96_url?: string}>(
+      "/tracks/" + encodeURIComponent(urn) + "/streams"
+    );
+    const url = audio.hls_aac_160_url || audio.hls_aac_96_url;
+    if (!url || !url.startsWith("https://")) {
+      throw new HttpsError("failed-precondition", "Audio no disponible para reproducción.");
+    }
+    return {url};
+  } catch (error) {
+    if (error instanceof HttpsError) throw error;
+    logger.warn("No se pudo abrir la pista", {
+      motivo: error instanceof Error && error.message.startsWith("SoundCloud API HTTP")
+        ? error.message : "Error de reproducción",
+    });
+    throw new HttpsError("unavailable", "No se pudo consultar el audio.");
   }
 });
