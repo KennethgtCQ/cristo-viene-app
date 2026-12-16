@@ -16,6 +16,7 @@ import '../data/repositories/ministerio_gestion_repository.dart';
 import '../data/repositories/editor_repository.dart';
 import '../ui/auth/view_models/auth_view_model.dart';
 import '../ui/auth/views/acceso_denegado_screen.dart';
+import '../ui/auth/views/autorizacion_parental_screen.dart';
 import '../ui/auth/views/bienvenida_screen.dart';
 import '../ui/auth/views/cambiar_contrasena_screen.dart';
 import '../ui/auth/views/completar_perfil_screen.dart';
@@ -84,6 +85,7 @@ const _soloSinSesion = {
   '/recuperar/codigo',
   '/recuperar/nueva',
   '/completar-perfil',
+  '/registro/autorizacion',
   '/acceso-denegado',
 };
 
@@ -111,6 +113,11 @@ String? _redireccion(AuthViewModel auth, String ruta) {
       return auth.hayRecuperacionPendiente ? null : '/recuperar';
     }
     return '/bienvenida';
+  }
+
+  if (usuario.registroPendiente) {
+    final permitida = ruta == '/registro/autorizacion' || ruta.startsWith('/legal/');
+    return permitida ? null : '/registro/autorizacion';
   }
 
   // ---- Con sesión: perfil incompleto ----
@@ -157,6 +164,10 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
     GoRoute(
       path: '/registro/codigo',
       builder: (_, _) => const OtpScreen(flujo: FlujoOtp.registro),
+    ),
+    GoRoute(
+      path: '/registro/autorizacion',
+      builder: (_, _) => const AutorizacionParentalScreen(),
     ),
     GoRoute(
       path: '/recuperar',

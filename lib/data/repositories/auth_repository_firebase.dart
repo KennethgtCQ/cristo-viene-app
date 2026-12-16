@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/errors/error_auth.dart';
 import '../models/datos_perfil.dart';
@@ -64,7 +65,8 @@ class AuthRepositoryFirebase implements AuthRepository {
     try {
       perfil = await _usuarios.obtener(user.uid);
     } on FirebaseException catch (error) {
-      // Las reglas exigen un perfil activo incluso para leer el propio perfil.
+      // Los perfiles suspendidos siguen sin acceso. Un registro pendiente
+      // solo puede consultar su propio documento para ver su estado.
       if (error.code != 'permission-denied') rethrow;
       if (!puedeReparar) {
         await _auth.cerrarSesion();
@@ -90,7 +92,7 @@ class AuthRepositoryFirebase implements AuthRepository {
       }
     }
     if (perfil == null) throw const AuthException(ErrorAuth.registroFallido);
-    if (!perfil.activo) {
+    if (!perfil.activo && !perfil.registroPendiente) {
       await _auth.cerrarSesion();
       throw const AuthException(ErrorAuth.noDisponible);
     }
@@ -183,13 +185,52 @@ class AuthRepositoryFirebase implements AuthRepository {
   }
 
   @override
-  Future<Usuario> completarPerfil(DatosPerfil datos) => _actualizar({
-    'nombre': datos.nombre.trim(),
-    'primerApellido': datos.primerApellido.trim(),
-    'segundoApellido': datos.segundoApellido.trim(),
-    'genero': datos.genero.id,
-    'fechaNacimiento': datos.fechaNacimiento,
-  });
+  Future<Usuario> completarPerfil(DatosPerfil datos) async {
+    final perfil = await consultarRegistro();
+    if (perfil.fechaNacimiento == null) {
+      await actualizarFechaNacimiento(datos.fechaNacimiento);
+    }
+    return _actualizar({
+      'nombre': datos.nombre.trim(),
+      'primerApellido': datos.primerApellido.trim(),
+      'segundoApellido': datos.segundoApellido.trim(),
+      'genero': datos.genero.id,
+    });
+  }
+
+  @override
+  Future<Usuario> registrarEdad(DateTime fecha) =>
+      _operarRegistro('registrarEdad', {'fecha': _fechaCivil(fecha)});
+
+  @override
+  Future<Usuario> enviarAutorizacionParental(String correo) =>
+      _operarRegistro('enviarAutorizacionParental', {'correo': correo});
+
+  @override
+  Future<Usuario> consultarRegistro() async {
+    final uid = _auth.uidActual;
+    if (uid == null) throw const AuthException(ErrorAuth.credencialesInvalidas);
+    try {
+      final perfil = await _usuarios.obtener(uid);
+      if (perfil == null) throw const AuthException(ErrorAuth.registroFallido);
+      return perfil;
+    } catch (error) {
+      throw _mapearError(error);
+    }
+  }
+
+  String _fechaCivil(DateTime fecha) => DateFormat('yyyy-MM-dd', 'en').format(fecha);
+
+  Future<Usuario> _operarRegistro(String funcion, Map<String, String> datos) async {
+    try {
+      await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable(funcion)
+          .call(datos);
+      return await consultarRegistro();
+    } catch (error) {
+      throw _mapearError(error);
+    }
+  }
 
   @override
   Future<Usuario> actualizarNombre(String nombre, String primerApellido, String segundoApellido) =>
@@ -209,7 +250,7 @@ class AuthRepositoryFirebase implements AuthRepository {
 
   @override
   Future<Usuario> actualizarFechaNacimiento(DateTime fecha) =>
-      _actualizar({'fechaNacimiento': fecha});
+      _operarRegistro('actualizarNacimiento', {'fecha': _fechaCivil(fecha)});
 
   Future<Usuario> _actualizar(Map<String, dynamic> cambios) async {
     final uid = _auth.uidActual;
@@ -238,6 +279,14 @@ class AuthRepositoryFirebase implements AuthRepository {
       };
     }
     if (error is FirebaseFunctionsException) {
+      switch (error.details) {
+        case 'edad-minima':
+          return const AuthException(ErrorAuth.edadMinima);
+        case 'correo-responsable':
+          return const AuthException(ErrorAuth.correoResponsable);
+        case 'revision-fecha':
+          return const AuthException(ErrorAuth.revisionFecha);
+      }
       return switch (error.code) {
         'invalid-argument' ||
         'unauthenticated' => const AuthException(ErrorAuth.codigoInvalido),

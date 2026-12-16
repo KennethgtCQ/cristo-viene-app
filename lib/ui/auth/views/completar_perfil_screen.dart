@@ -42,6 +42,7 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
   @override
   void initState() {
     super.initState();
+    _fecha = context.read<AuthViewModel>().usuario?.fechaNacimiento;
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => context.read<AuthViewModel>().limpiarError(),
     );
@@ -176,7 +177,7 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
                   borderRadius: BorderRadius.circular(AppSizes.radio),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    onTap: _elegirFecha,
+                    onTap: auth.usuario?.fechaNacimiento == null ? _elegirFecha : null,
                     child: Container(
                       height: AppSizes.alturaControl,
                       padding: const EdgeInsets.symmetric(horizontal: 26),

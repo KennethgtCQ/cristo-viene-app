@@ -26,6 +26,7 @@ class Usuario {
     this.activo = true,
     this.genero,
     this.fechaNacimiento,
+    this.estadoRegistro,
   });
 
   final String idUsuario;
@@ -39,6 +40,7 @@ class Usuario {
   final bool activo;
   final Genero? genero;
   final DateTime? fechaNacimiento;
+  final String? estadoRegistro;
 
   factory Usuario.fromJson(String id, Map<String, dynamic> json) => Usuario(
         idUsuario: id,
@@ -52,6 +54,7 @@ class Usuario {
         activo: json['activo'] ?? true,
         genero: Genero.fromId(json['genero']),
         fechaNacimiento: _aFecha(json['fechaNacimiento']),
+        estadoRegistro: json['estadoRegistro'] as String?,
       );
 
   /// Solo campos que el cliente puede enviar. idRol y activo nunca se
@@ -72,6 +75,8 @@ class Usuario {
     String? fotoUrl,
     Genero? genero,
     DateTime? fechaNacimiento,
+    String? estadoRegistro,
+    bool? activo,
   }) =>
       Usuario(
         idUsuario: idUsuario,
@@ -82,9 +87,10 @@ class Usuario {
         telefono: telefono ?? this.telefono,
         fotoUrl: fotoUrl ?? this.fotoUrl,
         idRol: idRol,
-        activo: activo,
+        activo: activo ?? this.activo,
         genero: genero ?? this.genero,
         fechaNacimiento: fechaNacimiento ?? this.fechaNacimiento,
+        estadoRegistro: estadoRegistro ?? this.estadoRegistro,
       );
 
   String get nombreCompleto => [
@@ -96,6 +102,13 @@ class Usuario {
   bool get esAdmin => idRol == 'admin';
   bool get esEditor => idRol == 'editor';
   bool get esLider => idRol == 'lider';
+
+  bool get requiereEdad => estadoRegistro == 'edad' ||
+      (estadoRegistro == null && activo && idRol == 'usuario' && fechaNacimiento == null);
+
+  bool get registroPendiente => requiereEdad || const {
+    'responsable', 'correo', 'revision', 'rechazado',
+  }.contains(estadoRegistro);
 
   /// El perfil está completo cuando tiene nombre, primer apellido, género y
   /// fecha de nacimiento. Si no, la app obliga a completarlo.

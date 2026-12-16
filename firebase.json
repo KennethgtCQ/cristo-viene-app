@@ -29,6 +29,13 @@
     ],
     "rewrites": [
       {
+        "source": "/autorizar-registro",
+        "function": {
+          "functionId": "responderAutorizacionParental",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

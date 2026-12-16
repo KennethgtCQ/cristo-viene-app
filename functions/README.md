@@ -29,3 +29,21 @@ solo se usan en la función de envío. El cliente nunca puede leer `/otps` ni
 `/otpRateLimits`; las funciones usan Admin SDK y aplican límites de solicitudes,
 expiración e intentos. La validación de expiración se hace en cada llamada; TTL
 solo limpia documentos caducados y su activación puede tardar varias horas.
+
+## Autorización de registros de 13 a 17 años
+
+El enlace para la persona responsable abre `/autorizar-registro` en Firebase
+Hosting. Por defecto usa el sitio `<project-id>.web.app`. Si se usa otro dominio,
+asigna su origen HTTPS a `AUTORIZACION_PARENTAL_ORIGEN` y verifica que sirva el
+rewrite de `firebase.json`. El envío reutiliza el secreto y el remitente de Resend.
+
+Despliega las Cloud Functions de la base `default`, las reglas de Firestore y
+Hosting al publicar la versión de la app que incluye este flujo. Las versiones
+anteriores no incluyen la pantalla para activar un registro nuevo. Prueba el
+enlace y la recepción en un correo de prueba antes de abrir el registro.
+
+Para limpiar solicitudes sin responder y límites de envío, configura TTL en
+`expiraEn` para `autorizacionesParentales` y `limitesAutorizacionParental`. Los
+enlaces vencen a las 48 horas independientemente de TTL. Cuando el responsable
+autoriza, se conserva el texto aceptado y el resultado de la verificación de la
+iglesia según el plazo que defina la Asociación.

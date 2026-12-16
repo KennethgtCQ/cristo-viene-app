@@ -6,6 +6,7 @@ import '../../../data/repositories/admin_repository.dart';
 enum AdminSeccion {
   resumen,
   usuarios,
+  autorizaciones,
   ministerios,
   publicaciones,
   eventos,
@@ -51,6 +52,7 @@ class AdminViewModel extends ChangeNotifier {
           eventos = datos.$3;
           break;
         case AdminSeccion.usuarios:
+        case AdminSeccion.autorizaciones:
           break;
         case AdminSeccion.ministerios:
           ministerios = await _repository.ministerios();

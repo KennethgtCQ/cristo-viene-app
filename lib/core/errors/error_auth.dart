@@ -9,6 +9,9 @@ enum ErrorAuth {
   sinConexion,
   noDisponible,
   registroFallido,
+  edadMinima,
+  correoResponsable,
+  revisionFecha,
   desconocido,
 }
 

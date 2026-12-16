@@ -9,5 +9,8 @@ String textoErrorAuth(AppLocalizations l10n, ErrorAuth error) => switch (error) 
       ErrorAuth.sinConexion => l10n.errSinConexion,
       ErrorAuth.noDisponible => l10n.errNoDisponible,
       ErrorAuth.registroFallido => l10n.errRegistro,
+      ErrorAuth.edadMinima => l10n.registroEdadMinima,
+      ErrorAuth.correoResponsable => l10n.registroCorreoDistinto,
+      ErrorAuth.revisionFecha => l10n.registroRevisionFecha,
       ErrorAuth.desconocido => l10n.errDesconocido,
     };

@@ -5,7 +5,7 @@ import { getAuth } from "firebase-admin/auth";
 import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { setGlobalOptions } from "firebase-functions/v2";
-import { defineSecret, defineString } from "firebase-functions/params";
+import { resendApiKey, resendFromEmail } from "./configCorreo";
 
 initializeApp();
 setGlobalOptions({ region: "us-central1", maxInstances: 10 });
@@ -17,8 +17,6 @@ const OTP_RATE_WINDOW_MS = 15 * 60 * 1000;
 const OTP_RATE_MAX = 3;
 const OTP_MAX_ATTEMPTS = 5;
 const OTP_COLLECTION = "otps";
-const resendApiKey = defineSecret("RESEND_API_KEY");
-const resendFromEmail = defineString("RESEND_FROM_EMAIL");
 
 type OtpKind = "registro" | "recuperacion";
 type OtpState = "valido" | "invalido" | "expirado" | "agotado";
@@ -272,7 +270,8 @@ async function crearPerfilSiFalta(uid: string, correo: string, requiereAlta = fa
       telefono: "",
       fotoUrl: "",
       idRol: "usuario",
-      activo: true,
+      activo: false,
+      estadoRegistro: "edad",
       fechaRegistro: ahora,
       fechaActualizacion: ahora,
     });
@@ -345,4 +344,13 @@ export const cambiarContrasenaConOtp = onCall(async (request) => {
   });
   return { cambiado: true };
 });
+
+export {
+  actualizarNacimiento,
+  enviarAutorizacionParental,
+  listarAutorizacionesParentales,
+  registrarEdad,
+  responderAutorizacionParental,
+  revisarAutorizacionParental,
+} from "./autorizacionParental";
 

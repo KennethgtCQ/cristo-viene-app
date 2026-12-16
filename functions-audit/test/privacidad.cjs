@@ -23,6 +23,9 @@ test("Permisos de peticiones, autorias y sesiones desactivadas", async () => {
     for (const uid of ["autor","otro","admin"]) {
       batch.set(db.doc("usuarios/" + uid), {activo:true,idRol:uid === "admin" ? "admin" : "usuario"});
     }
+    batch.set(db.doc("usuarios/pendiente"), {activo:false, idRol:"usuario", estadoRegistro:"revision"});
+    batch.set(db.doc("usuarios/pendiente/preferencias/config"), {notificaciones:{}});
+    batch.set(db.doc("autorizacionesParentales/pendiente"), {estado:"revision"});
     for (const [id, visibilidad, esAnonima, idAutor] of [
       ["privada","privada",false,"autor"], ["publica","publica",false,"autor"],
       ["anonima","publica",true,null], ["antigua","publica",true,"autor"]]) {
@@ -47,6 +50,17 @@ test("Permisos de peticiones, autorias y sesiones desactivadas", async () => {
     await check("peticionesOracion/privada/comentarios/c","admin",200);
     await check("peticionesOracion/privada/comentarios/c","autor",200);
     await check("autoriasPeticiones/anonima","autor",200);
+    await check("usuarios/pendiente","pendiente",200);
+    await check("usuarios/pendiente","otro",403);
+    await check("usuarios/pendiente/preferencias/config","pendiente",403);
+    await check("autorizacionesParentales/pendiente","pendiente",403);
+    await check("autorizacionesParentales/pendiente","admin",403);
+    const activarPendiente = await fetch(root + "usuarios/pendiente?updateMask.fieldPaths=activo", {
+      method: "PATCH",
+      headers: {...headers("admin"), "Content-Type": "application/json"},
+      body: JSON.stringify({fields: {activo: {booleanValue: true}}}),
+    });
+    assert.equal(activarPendiente.status, 403, await activarPendiente.text());
     const field = (fieldPath, value) => ({fieldFilter: {
       field: {fieldPath}, op: "EQUAL", value,
     }});
