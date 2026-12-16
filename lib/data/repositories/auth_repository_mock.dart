@@ -127,6 +127,8 @@ class AuthRepositoryMock implements AuthRepository {
       primerApellido: '',
       correoElectronico: correoNorm,
       idRol: 'usuario',
+      activo: false,
+      estadoRegistro: 'edad',
     );
     _cuentas[correoNorm] = (contrasena: contrasena, usuario: usuario);
     _emitir(usuario);
@@ -154,6 +156,33 @@ class AuthRepositoryMock implements AuthRepository {
       );
     }
     _otps.remove(idOtp); // un solo uso
+  }
+
+  @override
+  Future<Usuario> consultarRegistro() async =>
+      _actual ?? (throw const AuthException(ErrorAuth.credencialesInvalidas));
+
+  @override
+  Future<Usuario> registrarEdad(DateTime fecha) async {
+    final actual = await consultarRegistro();
+    final hoy = DateTime.now();
+    final aniversario = DateTime(hoy.year, fecha.month, fecha.day);
+    final edad = hoy.year - fecha.year - (hoy.isBefore(aniversario) ? 1 : 0);
+    if (edad < 13) throw const AuthException(ErrorAuth.edadMinima);
+    return _actualizarUsuario(actual.copyWith(
+      fechaNacimiento: fecha,
+      activo: edad >= 18,
+      estadoRegistro: edad >= 18 ? 'adulto' : 'responsable',
+    ));
+  }
+
+  @override
+  Future<Usuario> enviarAutorizacionParental(String correo) async {
+    final actual = await consultarRegistro();
+    if (correo == actual.correoElectronico) {
+      throw const AuthException(ErrorAuth.correoResponsable);
+    }
+    return _actualizarUsuario(actual.copyWith(estadoRegistro: 'correo'));
   }
 
   @override

@@ -43,13 +43,17 @@ service cloud.firestore {
     match /usuarios/{uid} {
       // Las cuentas y perfiles iniciales los crea la Cloud Function de registro.
       allow read: if propietario(uid) || administrador();
+      allow get: if request.auth != null && request.auth.uid == uid
+        && resource.data.get('estadoRegistro', '') in ['edad', 'responsable', 'correo', 'revision', 'rechazado'];
       allow create: if false;
       allow update: if (propietario(uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'nombre', 'primerApellido', 'segundoApellido', 'telefono', 'fotoUrl',
-            'genero', 'fechaNacimiento', 'fechaActualizacion'
-          ])) || administrador();
-      allow delete: if administrador();
+            'genero', 'fechaActualizacion'
+          ])) || (administrador()
+            && resource.data.get('estadoRegistro', '') in ['', 'adulto', 'aprobado']
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['estadoRegistro', 'fechaNacimiento']));
+      allow delete: if administrador() && resource.data.get('estadoRegistro', '') in ['', 'adulto', 'aprobado'];
 
       match /preferencias/{docId} {
         allow read, create, update: if propietario(uid);
@@ -424,6 +428,12 @@ service cloud.firestore {
       }
     }
     match /otps/{idOtp} {
+      allow read, write: if false;
+    }
+    match /autorizacionesParentales/{uid} {
+      allow read, write: if false;
+    }
+    match /limitesAutorizacionParental/{id} {
       allow read, write: if false;
     }
     match /otpRateLimits/{idDestino} {

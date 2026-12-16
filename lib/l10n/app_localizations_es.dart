@@ -31,6 +31,78 @@ class AppLocalizationsEs extends AppLocalizations {
   String get panelSalir => 'Salir';
 
   @override
+  String get registroAutorizacion => 'Autorización del responsable';
+
+  @override
+  String get registroAutorizaciones => 'Autorizaciones de registro';
+
+  @override
+  String get registroEdadMinima =>
+      'Debes tener al menos 13 años para registrarte.';
+
+  @override
+  String get registroExplicaEdad =>
+      'Usamos tu fecha de nacimiento para comprobar la edad mínima y saber si tu madre, padre o representante legal debe autorizar tu registro.';
+
+  @override
+  String get registroExplicaAutorizacion =>
+      'Ingresa el correo de tu madre, padre o representante legal. Le enviaremos una solicitud para que decida si autoriza tu registro.';
+
+  @override
+  String get registroCorreoResponsable => 'Correo del responsable';
+
+  @override
+  String get registroCorreoDistinto =>
+      'Escribe un correo válido, diferente al de tu cuenta.';
+
+  @override
+  String get registroEnviar => 'Enviar solicitud';
+
+  @override
+  String get registroReenviar => 'Enviar un enlace nuevo';
+
+  @override
+  String get registroConsultar => 'Consultar estado';
+
+  @override
+  String get registroEsperaCorreo =>
+      'Tu cuenta está pendiente. Pide a tu responsable que revise su correo y comparte con esa persona el correo de tu cuenta que aparece abajo. Lo necesitará para responder.';
+
+  @override
+  String get registroEsperaRevision =>
+      'La iglesia recibió la autorización. Tu cuenta se activará cuando confirme que la persona puede representarte y apruebe el registro.';
+
+  @override
+  String get registroRechazado =>
+      'Tu solicitud fue rechazada y tu cuenta sigue pendiente. Puedes enviar otra solicitud a tu responsable.';
+
+  @override
+  String get registroRevisionFecha =>
+      'Para corregir esta fecha, escribe a admin@cristovienecr.com.';
+
+  @override
+  String get registroVerificarResponsable => 'Verificar al responsable';
+
+  @override
+  String get registroVerificarInstruccion =>
+      'Aprueba solo después de confirmar que esta persona es la madre, el padre o el representante legal. Registra cómo lo comprobaste.';
+
+  @override
+  String get registroAprobarPresencial => 'Aprobar tras verificar en persona';
+
+  @override
+  String get registroAprobarContacto =>
+      'Aprobar tras verificar por contacto conocido';
+
+  @override
+  String get registroSinAutorizaciones =>
+      'No hay autorizaciones pendientes de revisión.';
+
+  @override
+  String get registroErrorRevision =>
+      'No se pudo guardar la decisión. Actualiza la lista y vuelve a intentarlo.';
+
+  @override
   String panelAutor(String autor) {
     return 'Enviada por $autor';
   }

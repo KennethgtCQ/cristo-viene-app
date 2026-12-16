@@ -140,6 +140,126 @@ abstract class AppLocalizations {
   /// **'Salir'**
   String get panelSalir;
 
+  /// No description provided for @registroAutorizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Autorización del responsable'**
+  String get registroAutorizacion;
+
+  /// No description provided for @registroAutorizaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Autorizaciones de registro'**
+  String get registroAutorizaciones;
+
+  /// No description provided for @registroEdadMinima.
+  ///
+  /// In es, this message translates to:
+  /// **'Debes tener al menos 13 años para registrarte.'**
+  String get registroEdadMinima;
+
+  /// No description provided for @registroExplicaEdad.
+  ///
+  /// In es, this message translates to:
+  /// **'Usamos tu fecha de nacimiento para comprobar la edad mínima y saber si tu madre, padre o representante legal debe autorizar tu registro.'**
+  String get registroExplicaEdad;
+
+  /// No description provided for @registroExplicaAutorizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el correo de tu madre, padre o representante legal. Le enviaremos una solicitud para que decida si autoriza tu registro.'**
+  String get registroExplicaAutorizacion;
+
+  /// No description provided for @registroCorreoResponsable.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo del responsable'**
+  String get registroCorreoResponsable;
+
+  /// No description provided for @registroCorreoDistinto.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un correo válido, diferente al de tu cuenta.'**
+  String get registroCorreoDistinto;
+
+  /// No description provided for @registroEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar solicitud'**
+  String get registroEnviar;
+
+  /// No description provided for @registroReenviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar un enlace nuevo'**
+  String get registroReenviar;
+
+  /// No description provided for @registroConsultar.
+  ///
+  /// In es, this message translates to:
+  /// **'Consultar estado'**
+  String get registroConsultar;
+
+  /// No description provided for @registroEsperaCorreo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está pendiente. Pide a tu responsable que revise su correo y comparte con esa persona el correo de tu cuenta que aparece abajo. Lo necesitará para responder.'**
+  String get registroEsperaCorreo;
+
+  /// No description provided for @registroEsperaRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'La iglesia recibió la autorización. Tu cuenta se activará cuando confirme que la persona puede representarte y apruebe el registro.'**
+  String get registroEsperaRevision;
+
+  /// No description provided for @registroRechazado.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu solicitud fue rechazada y tu cuenta sigue pendiente. Puedes enviar otra solicitud a tu responsable.'**
+  String get registroRechazado;
+
+  /// No description provided for @registroRevisionFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Para corregir esta fecha, escribe a admin@cristovienecr.com.'**
+  String get registroRevisionFecha;
+
+  /// No description provided for @registroVerificarResponsable.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificar al responsable'**
+  String get registroVerificarResponsable;
+
+  /// No description provided for @registroVerificarInstruccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Aprueba solo después de confirmar que esta persona es la madre, el padre o el representante legal. Registra cómo lo comprobaste.'**
+  String get registroVerificarInstruccion;
+
+  /// No description provided for @registroAprobarPresencial.
+  ///
+  /// In es, this message translates to:
+  /// **'Aprobar tras verificar en persona'**
+  String get registroAprobarPresencial;
+
+  /// No description provided for @registroAprobarContacto.
+  ///
+  /// In es, this message translates to:
+  /// **'Aprobar tras verificar por contacto conocido'**
+  String get registroAprobarContacto;
+
+  /// No description provided for @registroSinAutorizaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay autorizaciones pendientes de revisión.'**
+  String get registroSinAutorizaciones;
+
+  /// No description provided for @registroErrorRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la decisión. Actualiza la lista y vuelve a intentarlo.'**
+  String get registroErrorRevision;
+
   /// No description provided for @panelAutor.
   ///
   /// In es, this message translates to:

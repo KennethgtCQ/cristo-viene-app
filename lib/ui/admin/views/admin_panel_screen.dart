@@ -20,6 +20,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/view_models/auth_view_model.dart';
 import '../view_models/admin_view_model.dart';
 import '../widgets/admin_dialog.dart';
+import 'autorizaciones_parentales_panel.dart';
 
 typedef _EditarRegistroAdmin = Future<void> Function(AdminRegistro registro);
 
@@ -320,6 +321,8 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
             ],
           ),
         );
+      case AdminSeccion.autorizaciones:
+        return const AutorizacionesParentalesPanel();
       case AdminSeccion.ministerios:
         return _records(
           context,
@@ -775,7 +778,9 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
         ? user.texto('correoElectronico', user.id)
         : name;
     final active = user.booleano('activo', true);
-    final enabled = !self && !vm.guardando;
+    final estadoRegistro = user.texto('estadoRegistro');
+    final enabled = !self && !vm.guardando &&
+        const {'', 'adulto', 'aprobado'}.contains(estadoRegistro);
     final account = Row(
       children: [
         CircleAvatar(
@@ -1540,6 +1545,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
   static Map<AdminSeccion, String> _labels(AppLocalizations l10n) => {
     AdminSeccion.resumen: l10n.adminResumen,
     AdminSeccion.usuarios: l10n.adminUsuarios,
+    AdminSeccion.autorizaciones: l10n.registroAutorizaciones,
     AdminSeccion.ministerios: l10n.adminMinisterios,
     AdminSeccion.publicaciones: l10n.adminBoletin,
     AdminSeccion.eventos: l10n.adminEventos,

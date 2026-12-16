@@ -90,6 +90,29 @@ class AdminRepositoryFirebase implements AdminRepository {
   @override
   Future<Pagina<AdminRegistro>> paginaUsuarios() =>
       _pagina(_db.collection('usuarios').orderBy('nombre'));
+
+  @override
+  Future<List<AdminRegistro>> autorizacionesParentales() async {
+    final respuesta = await FirebaseFunctions.instanceFor(region: 'us-central1')
+        .httpsCallable('listarAutorizacionesParentales')
+        .call<List<dynamic>>();
+    return respuesta.data.map((item) {
+      final datos = Map<String, dynamic>.from(item as Map);
+      return AdminRegistro(id: datos['id'] as String, datos: datos);
+    }).toList();
+  }
+
+  @override
+  Future<void> revisarAutorizacionParental(AdminRegistro solicitud, {required bool aprobar, String? metodo}) async {
+    await FirebaseFunctions.instanceFor(region: 'us-central1')
+        .httpsCallable('revisarAutorizacionParental')
+        .call({
+          'id': solicitud.id,
+          'idSolicitud': solicitud.texto('idSolicitud'),
+          'aprobar': aprobar,
+          'metodo': metodo,
+        });
+  }
   @override
   Future<Pagina<AdminRegistro>> paginaOfrendas() =>
       _pagina(_db.collection('ofrendas').orderBy('fecha', descending: true));

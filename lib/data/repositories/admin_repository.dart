@@ -13,6 +13,8 @@ abstract interface class AdminRepository {
   Future<List<AdminRegistro>> bancos();
   Future<Pagina<AdminRegistro>> paginaOfrendas();
   Future<Pagina<AdminRegistro>> paginaUsuarios();
+  Future<List<AdminRegistro>> autorizacionesParentales();
+  Future<void> revisarAutorizacionParental(AdminRegistro solicitud, {required bool aprobar, String? metodo});
   Future<int> totalUsuarios();
   Future<void> confirmarOfrenda(String id);
   Future<List<AdminRegistro>> categorias();

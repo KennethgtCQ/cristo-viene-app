@@ -225,6 +225,18 @@ class AuthViewModel extends ChangeNotifier {
     _usuario = await _repository.completarPerfil(datos);
   });
 
+  Future<bool> registrarEdad(DateTime fecha) => _ejecutar(() async {
+    _usuario = await _repository.registrarEdad(fecha);
+  });
+
+  Future<bool> enviarAutorizacionParental(String correo) => _ejecutar(() async {
+    _usuario = await _repository.enviarAutorizacionParental(_normalizar(correo));
+  });
+
+  Future<bool> consultarRegistro() => _ejecutar(() async {
+    _usuario = await _repository.consultarRegistro();
+  });
+
   // ---- Actualizar perfil ----
   Future<bool> actualizarNombre(String nombre, String primerApellido, String segundoApellido) => _ejecutar(() async {
     _usuario = await _repository.actualizarNombre(nombre, primerApellido, segundoApellido);
