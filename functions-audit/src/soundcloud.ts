@@ -255,6 +255,30 @@ async function validarPerfil(uid?: string) {
   if (perfil.get("activo") !== true) throw new HttpsError("permission-denied", "Perfil inactivo.");
 }
 
+// Los enlaces de la API todavía requieren OAuth. Solo el CDN recibe al reproductor.
+async function resolverAudio(enlace: string) {
+  let url = new URL(enlace);
+  for (let salto = 0; salto < 5; salto++) {
+    if (url.protocol !== "https:") break;
+    if (url.origin !== apiOrigin) {
+      logger.info("Destino de audio", {host: url.hostname, saltos: salto});
+      return url.href;
+    }
+    const token = await accessToken();
+    const respuesta = await fetch(url, {
+      headers: {Authorization: "OAuth " + token.value},
+      redirect: "manual",
+      signal: AbortSignal.timeout(10_000),
+    });
+    const destino = respuesta.headers.get("location");
+    if (!destino || respuesta.status < 300 || respuesta.status >= 400) {
+      throw new Error("SoundCloud API HTTP " + respuesta.status + " (stream)");
+    }
+    url = new URL(destino, url);
+  }
+  throw new Error("Invalid SoundCloud stream");
+}
+
 export const audioPredicaSoundCloud = onCall({
   region: "us-central1",
   maxInstances: 1,
@@ -278,7 +302,7 @@ export const audioPredicaSoundCloud = onCall({
     if (!url || !url.startsWith("https://")) {
       throw new HttpsError("failed-precondition", "Audio no disponible para reproducción.");
     }
-    return {url};
+    return {url: await resolverAudio(url)};
   } catch (error) {
     if (error instanceof HttpsError) throw error;
     logger.warn("No se pudo abrir la pista", {
