@@ -9,6 +9,7 @@ import '../../../core/constants/app_icons.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../data/models/contenido.dart';
+import '../../../data/services/audio_predicas.dart';
 import '../../../l10n/app_localizations.dart';
 import '../widgets/reproductor_soundcloud.dart';
 
@@ -24,6 +25,7 @@ class _PredicaDetalleScreenState extends State<PredicaDetalleScreen> {
   final audio = AudioPlayer();
   @override
   void dispose() {
+    AudioPredicas.instancia?.desconectar(audio);
     audio.dispose();
     super.dispose();
   }
@@ -123,7 +125,7 @@ class _PredicaDetalleScreenState extends State<PredicaDetalleScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        ReproductorSoundCloud(id: predica.id, audio: audio),
+                        ReproductorSoundCloud(predica: predica, audio: audio),
                         TextButton(
                           onPressed: () async {
                             try {

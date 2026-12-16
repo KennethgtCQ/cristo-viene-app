@@ -3,6 +3,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'app.dart';
+import 'data/services/audio_predicas.dart';
 import 'core/theme/app_theme.dart';
 import 'ui/biblia/views/biblia_screen.dart';
 import 'config/dependencies.dart';
@@ -60,6 +61,7 @@ class _ArranqueState extends State<_Arranque> {
 }
 
 Future<Widget> iniciar() async {
+  await AudioPredicas.iniciar();
   final firebaseOptions = DefaultFirebaseOptions.currentPlatform;
   if (firebaseOptions != null && Firebase.apps.isEmpty) {
     await Firebase.initializeApp(options: firebaseOptions);

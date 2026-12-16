@@ -4,6 +4,8 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../../data/models/contenido.dart';
+import '../../../data/services/audio_predicas.dart';
 import '../../../core/constants/app_icons.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_icon.dart';
@@ -12,10 +14,10 @@ class ReproductorSoundCloud extends StatefulWidget {
   const ReproductorSoundCloud({
     super.key,
     required this.audio,
-    required this.id,
+    required this.predica,
   });
   final AudioPlayer audio;
-  final String id;
+  final Predica predica;
   @override
   State<ReproductorSoundCloud> createState() => _ReproductorSoundCloudState();
 }
@@ -68,7 +70,9 @@ class _ReproductorSoundCloudState extends State<ReproductorSoundCloud> {
                 timeout: const Duration(seconds: 125),
               ),
             )
-            .call<Map<String, dynamic>>({'id': widget.id});
+            .call<Map<String, dynamic>>({'id': widget.predica.id});
+        if (!mounted) return;
+        await AudioPredicas.instancia?.configurarSesion();
         if (!mounted) return;
         final url = Uri.parse(respuesta.data['url'] as String);
         await audio
@@ -76,6 +80,8 @@ class _ReproductorSoundCloudState extends State<ReproductorSoundCloud> {
             .timeout(const Duration(seconds: 30));
         if (!mounted || fallo) return;
         await audio.setSpeed(velocidades[velocidad]);
+        if (!mounted) return;
+        AudioPredicas.instancia?.conectar(audio, widget.predica);
       } else if (audio.processingState == ProcessingState.completed) {
         await audio.seek(Duration.zero);
       }
