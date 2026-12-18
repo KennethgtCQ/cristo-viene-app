@@ -2,7 +2,13 @@ import 'package:flutter/material.dart';
 import '../theme/app_tokens.dart';
 
 class AppLogo extends StatelessWidget {
-  const AppLogo({super.key, this.ancho = 116, this.sobreFondoOscuro});
+  const AppLogo({
+    super.key,
+    this.ancho = anchoPredeterminado,
+    this.sobreFondoOscuro,
+  });
+
+  static const double anchoPredeterminado = 116;
 
   final double ancho;
   final bool? sobreFondoOscuro;

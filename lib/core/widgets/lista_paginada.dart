@@ -53,8 +53,11 @@ class _ListaPaginadaState<T> extends State<ListaPaginada<T>> {
 
   @override
   Widget build(BuildContext context) {
+    if (items.isEmpty && cargando) {
+      return const Center(child: AppCarga());
+    }
     final pie = cargando
-        ? const AppCarga()
+        ? const AppCarga(tamano: 52)
         : siguiente == null
         ? const SizedBox.shrink()
         : TextButton(
@@ -64,7 +67,7 @@ class _ListaPaginadaState<T> extends State<ListaPaginada<T>> {
             onPressed: cargar,
             child: Text(error ? 'Reintentar' : 'Cargar más'),
           );
-    if (items.isEmpty && (error || cargando)) return Center(child: pie);
+    if (items.isEmpty && error) return Center(child: pie);
     return NotificationListener<ScrollUpdateNotification>(
       onNotification: (evento) {
         if (widget.porScroll &&

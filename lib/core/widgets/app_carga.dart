@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import 'app_logo.dart';
 
 class AppCarga extends StatefulWidget {
-  const AppCarga({super.key, this.tamano = 52, this.sobreFondoOscuro});
+  const AppCarga({
+    super.key,
+    this.tamano = AppLogo.anchoPredeterminado,
+    this.sobreFondoOscuro,
+  });
 
   final double tamano;
   final bool? sobreFondoOscuro;
@@ -41,6 +45,7 @@ class _AppCargaState extends State<AppCarga>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
+      _pulso.stop();
       _pulso.value = 1;
     } else if (!_pulso.isAnimating) {
       // Evita un parpadeo indefinido si la red tarda en responder.

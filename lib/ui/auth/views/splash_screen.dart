@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
 import '../view_models/auth_view_model.dart';
-import '../../../core/widgets/app_logo.dart';
+import '../../../core/widgets/app_carga.dart';
 
 /// Se muestra mientras se resuelve si hay una sesión abierta.
 class SplashScreen extends StatelessWidget {
@@ -29,7 +29,7 @@ class SplashScreen extends StatelessWidget {
                   ),
                 ],
               )
-            : const AppLogo(),
+            : const AppCarga(),
       ),
     );
   }
