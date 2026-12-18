@@ -1,5 +1,8 @@
 {
   "indexes": [
+    {"collectionGroup": "peticionesOracion", "queryScope": "COLLECTION", "fields": [{"fieldPath": "visibilidad", "order": "ASCENDING"}, {"fieldPath": "idAutor", "order": "ASCENDING"}, {"fieldPath": "fechaCreacion", "order": "DESCENDING"}]},
+    {"collectionGroup": "peticionesOracion", "queryScope": "COLLECTION", "fields": [{"fieldPath": "visibilidad", "order": "ASCENDING"}, {"fieldPath": "esAnonima", "order": "ASCENDING"}, {"fieldPath": "fechaCreacion", "order": "DESCENDING"}]},
+    {"collectionGroup": "peticionesOracion", "queryScope": "COLLECTION", "fields": [{"fieldPath": "visibilidad", "order": "ASCENDING"}, {"fieldPath": "fechaCreacion", "order": "DESCENDING"}]},
     {"collectionGroup": "eventos", "queryScope": "COLLECTION", "fields": [{"fieldPath": "activo", "order": "ASCENDING"}, {"fieldPath": "fecha", "order": "DESCENDING"}]},
     {"collectionGroup": "eventos", "queryScope": "COLLECTION", "fields": [{"fieldPath": "activo", "order": "ASCENDING"}, {"fieldPath": "fecha", "order": "ASCENDING"}]},
     {

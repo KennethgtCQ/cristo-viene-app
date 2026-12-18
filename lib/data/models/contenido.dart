@@ -113,8 +113,8 @@ class Peticion {
     required this.oraciones,
     required this.comentarios,
     this.titulo = '',
-    this.activa = true,
-  });
+    bool activa = true,
+  }) : _activa = activa;
 
   final String id;
   final String autor;
@@ -124,7 +124,10 @@ class Peticion {
   final int oraciones;
   final int comentarios;
   final String titulo;
-  final bool activa;
+  static const vigencia = Duration(days: 14);
+  final bool _activa;
+  bool get activa =>
+      _activa && DateTime.now().isBefore(fecha.toUtc().add(vigencia));
 }
 
 class Notificacion {

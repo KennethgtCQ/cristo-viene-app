@@ -466,13 +466,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get misPeticionesDescripcion =>
-      'Your requests matter too. God hears you.';
+      'Your requests are archived after 14 days and deleted one year later.';
 
   @override
   String get activas => 'Active';
 
   @override
-  String get inactivas => 'Inactive';
+  String get inactivas => 'Archived';
 
   @override
   String get solicitudOracion => 'Prayer request';

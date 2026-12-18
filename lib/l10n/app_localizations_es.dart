@@ -464,13 +464,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get misPeticionesDescripcion =>
-      'Tus peticiones también importan. Dios te escucha.';
+      'Tus peticiones se archivan a los 14 días y se eliminan un año después.';
 
   @override
   String get activas => 'Activas';
 
   @override
-  String get inactivas => 'Inactivas';
+  String get inactivas => 'Archivadas';
 
   @override
   String get solicitudOracion => 'Solicitud de oración';

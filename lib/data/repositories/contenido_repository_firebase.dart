@@ -121,19 +121,8 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
     _publicacion,
   );
   @override
-  Future<Pagina<Peticion>> paginaOraciones() => _pagina(
-    FirebaseFirestore.instance
-        .collection('peticionesOracion')
-        .where('visibilidad', isEqualTo: 'publica')
-        .where(
-          Filter.or(
-            Filter('esAnonima', isEqualTo: false),
-            Filter('idAutor', isNull: true),
-          ),
-        )
-        .orderBy('fechaActualizacion', descending: true),
-    _peticion,
-  );
+  Future<Pagina<Peticion>> paginaOraciones() =>
+      _pagina(_contenido.peticionesActivas(), _peticion);
   final _noticiasInicio = _CacheInicio<Publicacion>();
   final _eventosInicio = _CacheInicio<Evento>();
   @override
@@ -537,6 +526,7 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
     final anonima = data['esAnonima'] == true;
     return Peticion(
       id: doc.id,
+      activa: data['visibilidad'] != 'archivada',
       autor: anonima ? '' : _texto(data['autorNombre']),
       anonima: anonima,
       texto: _texto(data['texto']),
