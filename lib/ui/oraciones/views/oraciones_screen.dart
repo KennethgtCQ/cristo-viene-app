@@ -1,4 +1,3 @@
-import '../../../core/widgets/app_agregar.dart';
 import '../../../core/widgets/lista_paginada.dart';
 
 import 'package:flutter/material.dart';
@@ -126,11 +125,9 @@ class _OracionesScreenState extends State<OracionesScreen> {
                             style: t.subtituloTenue,
                           ),
                           const SizedBox(height: 18),
-                          Center(
-                            child: AppAgregar(
-                              tooltip: l10n.agregarPeticion,
-                              onPressed: _nueva,
-                            ),
+                          AppButton(
+                            texto: l10n.agregarPeticion,
+                            onPressed: _nueva,
                           ),
                           const SizedBox(height: 12),
                           AppButton(

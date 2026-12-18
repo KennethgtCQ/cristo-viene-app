@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../models/contenido.dart';
+
 /// Consultas de contenido público y peticiones del usuario autenticado.
 class ContenidoService {
   ContenidoService(this._firestore);
@@ -97,21 +99,25 @@ class ContenidoService {
   Future<DocumentSnapshot<Map<String, dynamic>>> publicacion(String id) =>
       _firestore.collection('boletin').doc(id).get();
 
+  Query<Map<String, dynamic>> peticionesActivas() => _firestore
+      .collection('peticionesOracion')
+      .where('visibilidad', isEqualTo: 'publica')
+      .where(
+        Filter.or(
+          Filter('esAnonima', isEqualTo: false),
+          Filter('idAutor', isNull: true),
+        ),
+      )
+      .where(
+        'fechaCreacion',
+        isGreaterThan: Timestamp.fromDate(
+          DateTime.now().toUtc().subtract(Peticion.vigencia),
+        ),
+      )
+      .orderBy('fechaCreacion', descending: true);
+
   Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>>
-  peticiones() async =>
-      (await _firestore
-              .collection('peticionesOracion')
-              .where('visibilidad', isEqualTo: 'publica')
-              .where(
-                Filter.or(
-                  Filter('esAnonima', isEqualTo: false),
-                  Filter('idAutor', isNull: true),
-                ),
-              )
-              .orderBy('fechaActualizacion', descending: true)
-              .limit(50)
-              .get())
-          .docs;
+  peticiones() async => (await peticionesActivas().limit(50).get()).docs;
 
   Future<List<DocumentSnapshot<Map<String, dynamic>>>> misPeticiones(
     String uid,

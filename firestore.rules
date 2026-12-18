@@ -272,6 +272,12 @@ service cloud.firestore {
       function padreVisible() {
         return visible(get(/databases/$(database)/documents/peticionesOracion/$(idOracion)).data);
       }
+      function vigente(p) {
+        return p.visibilidad != 'archivada' && p.fechaCreacion + duration.value(14, 'd') > request.time;
+      }
+      function padreVigente() {
+        return vigente(get(/databases/$(database)/documents/peticionesOracion/$(idOracion)).data);
+      }
       allow read: if visible(resource.data);
       allow create: if autenticado()
         && request.resource.data.keys().hasOnly([
@@ -294,12 +300,13 @@ service cloud.firestore {
             && request.resource.data.autorFotoUrl == get(
               /databases/$(database)/documents/usuarios/$(request.auth.uid)
             ).data.fotoUrl)
+        && request.resource.data.fechaCreacion == request.time
         && request.resource.data.idTipo in ['oracion', 'agradecimiento']
         && request.resource.data.visibilidad in ['publica', 'privada']
         && request.resource.data.contadorComentarios == 0
         && request.resource.data.contadorOraciones == 0;
       allow update: if administrador()
-        || (esAutor(resource.data)
+        || (esAutor(resource.data) && vigente(resource.data)
           && request.resource.data.idAutor == resource.data.idAutor
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'titulo', 'texto', 'fechaActualizacion'
@@ -308,16 +315,16 @@ service cloud.firestore {
         && !existsAfter(/databases/$(database)/documents/autoriasPeticiones/$(idOracion));
       match /comentarios/{idComentario} {
         allow read: if padreVisible();
-        allow create: if autenticado() && padreVisible() && request.resource.data.idAutor == request.auth.uid;
+        allow create: if autenticado() && padreVisible() && padreVigente() && request.resource.data.idAutor == request.auth.uid;
         allow update, delete: if administrador()
-          || (autenticado() && padreVisible() && resource.data.idAutor == request.auth.uid);
+          || (autenticado() && padreVisible() && padreVigente() && resource.data.idAutor == request.auth.uid);
       }
       match /estadisticas/totales {
         allow read: if padreVisible();
       }
       match /oraciones/{uid} {
         allow read: if padreVisible();
-        allow create, delete: if propietario(uid) && padreVisible();
+        allow create, delete: if propietario(uid) && padreVisible() && padreVigente();
       }
     }
 

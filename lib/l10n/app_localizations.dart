@@ -941,7 +941,7 @@ abstract class AppLocalizations {
   /// No description provided for @misPeticionesDescripcion.
   ///
   /// In es, this message translates to:
-  /// **'Tus peticiones también importan. Dios te escucha.'**
+  /// **'Tus peticiones se archivan a los 14 días y se eliminan un año después.'**
   String get misPeticionesDescripcion;
 
   /// No description provided for @activas.
@@ -953,7 +953,7 @@ abstract class AppLocalizations {
   /// No description provided for @inactivas.
   ///
   /// In es, this message translates to:
-  /// **'Inactivas'**
+  /// **'Archivadas'**
   String get inactivas;
 
   /// No description provided for @solicitudOracion.

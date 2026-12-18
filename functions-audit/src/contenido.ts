@@ -13,6 +13,7 @@ function observar(coleccion: string, hijos: string, contador: string) {
       const estadisticas = padre.collection("estadisticas").doc("totales");
       const [actual, contado, entidad] = await tx.getAll(hijo, marca, padre);
       if (actual.exists === contado.exists || !entidad.exists) return;
+      if (coleccion === "peticionesOracion" && entidad.get("visibilidad") === "archivada") return;
       if (actual.exists && hijos === "oraciones") {
         const autor = entidad.get("idAutor") ??
           (await tx.get(db.collection("autoriasPeticiones").doc(padre.id))).data()?.uid;
