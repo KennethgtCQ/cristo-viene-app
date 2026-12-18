@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_carga.dart';
 import 'dart:typed_data';
 
 import '../../../data/services/imagen_subida_service.dart';
@@ -244,7 +245,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
                     SizedBox(height: wide ? 28 : 20),
                     Expanded(
                       child: vm.cargando
-                          ? const Center(child: CircularProgressIndicator())
+                          ? const Center(child: AppCarga())
                           : vm.error != null
                           ? Center(
                               child: Column(
@@ -1079,7 +1080,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
                 const SizedBox(height: 12),
               ],
               Text(l10n.formatosImagenSubida),
-              if (ocupado) const LinearProgressIndicator(),
+              if (ocupado) const AppCarga(),
               if (mensaje case final error?) Text(error, style: TextStyle(color: Theme.of(dialogContext).colorScheme.error)),
               DropdownButtonFormField<String?>(
                 isExpanded: true,
@@ -1454,7 +1455,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
               },
             ),
             Text(l10n.formatosImagenSubida),
-            if (procesando) const LinearProgressIndicator(),
+            if (procesando) const AppCarga(),
             if (errorImagen case final error?) Text(error),
             const SizedBox(height: 12),
             Text(

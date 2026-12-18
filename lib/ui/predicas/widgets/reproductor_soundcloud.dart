@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_carga.dart';
 import 'dart:async';
 
 import 'package:cloud_functions/cloud_functions.dart';
@@ -242,9 +243,7 @@ class _ReproductorSoundCloudState extends State<ReproductorSoundCloud> {
                               ),
                               onPressed: ocupado ? null : _alternar,
                               icon: ocupado
-                                  ? CircularProgressIndicator(
-                                      color: t.sobreAcento,
-                                    )
+                                  ? AppCarga(tamano: 36, sobreFondoOscuro: t.sobreAcento == Colors.white)
                                   : activo
                                   ? AppIcon(
                                       AppIcons.pausa,
@@ -307,7 +306,7 @@ class _ReproductorSoundCloudState extends State<ReproductorSoundCloud> {
                         ),
                       ),
                       if (proceso == ProcessingState.buffering && !fallo)
-                        LinearProgressIndicator(color: t.acento),
+                        const AppCarga(tamano: 28),
                       if (fallo)
                         Text(
                           ingles ? 'Audio unavailable. Tap play to retry.' : 'No se pudo cargar el audio. Pulsa reproducir para reintentar.',

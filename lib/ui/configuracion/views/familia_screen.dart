@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_carga.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -84,7 +85,7 @@ class _FamiliaState extends State<FamiliaScreen> {
                             child: Text(l10n.reintentar),
                           );
                         }
-                        if (!s.hasData) return const LinearProgressIndicator();
+                        if (!s.hasData) return const AppCarga();
                         final (familias, invitaciones) = s.data!;
                         final id = familias.contains(elegida)
                             ? elegida

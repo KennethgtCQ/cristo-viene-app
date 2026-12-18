@@ -1,3 +1,4 @@
+import 'app_carga.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_tokens.dart';
@@ -16,7 +17,10 @@ class AppImagen extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: url,
       fit: fit,
-      placeholder: (_, _) => relleno,
+      placeholder: (_, _) => ColoredBox(
+        color: context.tokens.campoFondo,
+        child: const AppCarga(tamano: 32),
+      ),
       errorWidget: (_, _, _) => relleno,
     );
   }

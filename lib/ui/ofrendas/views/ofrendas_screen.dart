@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_carga.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/services.dart';
@@ -152,7 +153,7 @@ class _OfrendasScreenState extends State<OfrendasScreen> {
                       onPressed: () => setState(() => catalogo = cargar()),
                       child: Text(AppLocalizations.of(context).reintentar),
                     )
-                  : const CircularProgressIndicator(),
+                  : const AppCarga(),
             ),
           );
         }
