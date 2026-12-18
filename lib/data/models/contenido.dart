@@ -65,7 +65,7 @@ class Ministerio {
 
   final String id;
   final String nombre;
-  final String categoriaId; // 'discipulado' | 'nuevas'
+  final String categoriaId;
   final String descripcion;
   final String edades;
   final String reunion;

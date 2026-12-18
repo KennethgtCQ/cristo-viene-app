@@ -52,13 +52,9 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
   }
 
   @override
-  Future<Pagina<Ministerio>> paginaMinisterios() => _pagina(
-    FirebaseFirestore.instance
-        .collection('ministerios')
-        .where('activo', isEqualTo: true)
-        .where('publico', isEqualTo: true),
-    (doc) => _ministerio(doc, const []),
-  );
+  Future<Map<String, String>> categoriasMinisterios() =>
+      _contenido.categoriasMinisterios();
+
   @override
   Future<Pagina<Notificacion>> paginaAvisos() => _pagina(
     FirebaseFirestore.instance

@@ -6,6 +6,7 @@ import '../models/admin_registro.dart';
 abstract interface class AdminRepository {
   Future<List<AdminRegistro>> usuarios();
   Future<List<AdminRegistro>> ministerios();
+  Future<Map<String, String>> categoriasMinisterios();
   Future<List<AdminRegistro>> publicacionesRevision();
   Future<List<AdminRegistro>> publicacionesPublicadas();
   Future<List<AdminRegistro>> eventos();

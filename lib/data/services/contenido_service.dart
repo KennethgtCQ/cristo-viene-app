@@ -8,6 +8,27 @@ class ContenidoService {
 
   final FirebaseFirestore _firestore;
 
+  Future<Map<String, String>> categoriasMinisterios() async {
+    final resultado = await _firestore
+        .collection('categorias')
+        .where('tipo', isEqualTo: 'ministerio')
+        .get();
+    final categorias = <MapEntry<String, String>>[];
+    for (final doc in resultado.docs) {
+      final datos = doc.data();
+      final nombre = datos['nombre'];
+      if (datos['activo'] != false &&
+          nombre is String &&
+          nombre.trim().isNotEmpty) {
+        categorias.add(MapEntry(doc.id, nombre.trim()));
+      }
+    }
+    categorias.sort(
+      (a, b) => a.value.toLowerCase().compareTo(b.value.toLowerCase()),
+    );
+    return Map.fromEntries(categorias);
+  }
+
   Future<DocumentSnapshot<Map<String, dynamic>>> evento(String id) =>
       _firestore.collection('eventos').doc(id).get();
 

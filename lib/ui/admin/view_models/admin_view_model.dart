@@ -34,6 +34,7 @@ class AdminViewModel extends ChangeNotifier {
   Future<void> confirmarOfrenda(String id) =>
       operar(() => _repository.confirmarOfrenda(id));
   List<AdminRegistro> categorias = const [];
+  Map<String, String> categoriasMinisterios = const {};
 
   Future<void> cargar(AdminSeccion seccion) async {
     cargando = true;
@@ -55,8 +56,14 @@ class AdminViewModel extends ChangeNotifier {
         case AdminSeccion.autorizaciones:
           break;
         case AdminSeccion.ministerios:
-          ministerios = await _repository.ministerios();
-          usuarios = await _repository.usuarios();
+          final directorio = await (
+            _repository.ministerios(),
+            _repository.usuarios(),
+            _repository.categoriasMinisterios(),
+          ).wait;
+          ministerios = directorio.$1;
+          usuarios = directorio.$2;
+          categoriasMinisterios = directorio.$3;
           break;
         case AdminSeccion.publicaciones:
           final resultado = await Future.wait([

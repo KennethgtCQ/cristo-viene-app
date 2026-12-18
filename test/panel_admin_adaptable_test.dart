@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:cv_app/core/theme/app_theme.dart';
 import 'package:cv_app/data/models/admin_registro.dart';
 import 'package:cv_app/data/repositories/admin_repository.dart';
 import 'package:cv_app/data/repositories/auth_repository_mock.dart';
@@ -10,6 +13,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 class _Datos extends Fake implements AdminRepository {
+  String categoria = '';
+
+  @override
+  Future<List<AdminRegistro>> usuarios() async => [];
+
+  @override
+  Future<List<AdminRegistro>> ministerios() async => [
+    AdminRegistro(id: 'm', datos: {'nombre': 'Coro', 'idCategoria': categoria}),
+  ];
+
+  @override
+  Future<Map<String, String>> categoriasMinisterios() async => {'c1': 'Música'};
+
+  @override
+  Future<void> guardarMinisterio({
+    String? id,
+    required Map<String, dynamic> datos,
+    Map<String, Uint8List> imagenes = const {},
+  }) async {
+    categoria = datos['idCategoria'] as String;
+  }
+
   @override
   Future<int> totalUsuarios() async => 128;
 
@@ -64,6 +89,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
+            theme: AppTheme.claro(null),
             locale: const Locale('es'),
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -86,6 +112,20 @@ void main() {
       expect(find.text('Raquel'), findsOneWidget);
       expect(find.byType(Switch), findsOneWidget);
       expect(tester.takeException(), isNull);
+      if (ancho >= 800) {
+        await tester.tap(find.widgetWithText(ListTile, 'Ministerios'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.edit_outlined));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Sin categoría').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Música').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Guardar'));
+        await tester.pumpAndSettle();
+        expect(find.text('Música'), findsOneWidget);
+        expect(find.text('Sin categoría'), findsNothing);
+      }
     });
   }
 }

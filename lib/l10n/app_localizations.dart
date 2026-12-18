@@ -2090,6 +2090,12 @@ abstract class AppLocalizations {
   /// **'Categoría'**
   String get categoriaBoletin;
 
+  /// No description provided for @sinCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin categoría'**
+  String get sinCategoria;
+
   /// No description provided for @categoriaGeneral.
   ///
   /// In es, this message translates to:

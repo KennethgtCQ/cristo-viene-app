@@ -1062,6 +1062,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get categoriaBoletin => 'Categoría';
 
   @override
+  String get sinCategoria => 'Sin categoría';
+
+  @override
   String get categoriaGeneral => 'General';
 
   @override
