@@ -1055,6 +1055,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriaBoletin => 'Category';
 
   @override
+  String get sinCategoria => 'Uncategorized';
+
+  @override
   String get categoriaGeneral => 'General';
 
   @override

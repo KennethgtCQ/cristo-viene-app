@@ -9,6 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/admin_registro.dart';
 import '../services/admin_service.dart';
+import '../services/contenido_service.dart';
 import 'admin_repository.dart';
 
 class AdminRepositoryFirebase implements AdminRepository {
@@ -36,6 +37,9 @@ class AdminRepositoryFirebase implements AdminRepository {
   @override
   Future<List<AdminRegistro>> usuarios() =>
       _load('usuarios', orderBy: 'nombre');
+  @override
+  Future<Map<String, String>> categoriasMinisterios() =>
+      ContenidoService(_db).categoriasMinisterios();
   @override
   Future<List<AdminRegistro>> ministerios() =>
       _load('ministerios', orderBy: 'nombre');

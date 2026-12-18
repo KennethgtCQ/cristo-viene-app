@@ -360,6 +360,7 @@
   "motivoRechazo": "Reason for rejection",
   "imagenPortadaUrl": "Cover image URL (optional)",
   "categoriaBoletin": "Category",
+  "sinCategoria": "Uncategorized",
   "categoriaGeneral": "General",
   "cambioEnRevision": "The change request was sent for review.",
   "publicacionGuardada": "Draft saved.",

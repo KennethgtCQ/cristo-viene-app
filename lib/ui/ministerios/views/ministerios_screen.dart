@@ -1,4 +1,4 @@
-import '../../../core/widgets/lista_paginada.dart';
+import '../../../core/widgets/app_carga.dart';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -24,18 +24,24 @@ class MinisteriosScreen extends StatefulWidget {
 }
 
 class _MinisteriosScreenState extends State<MinisteriosScreen> {
-  static const _categorias = ['discipulado', 'nuevas'];
   String consulta = '';
-  int _pestana = 0;
+  String? seleccion;
+  late Future<(List<Ministerio>, Map<String, String>)> carga = cargar();
+
+  Future<(List<Ministerio>, Map<String, String>)> cargar() {
+    final repo = context.read<ContenidoRepository>();
+    return (repo.ministerios(), repo.categoriasMinisterios()).wait;
+  }
+
+  Future<void> actualizar() async {
+    setState(() => carga = cargar());
+    // FutureBuilder presenta el error y permite reintentar.
+    await carga.then<void>((_) {}, onError: (_) {});
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-
-    final etiquetas = [
-      l10n.categoriaDiscipulado,
-      l10n.categoriaNuevasGeneraciones,
-    ];
 
     return SafeArea(
       child: Column(
@@ -60,52 +66,89 @@ class _MinisteriosScreenState extends State<MinisteriosScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          AppTabs(
-            etiquetas: etiquetas,
-            seleccionada: _pestana,
-            onSeleccion: (i) => setState(() => _pestana = i),
-          ),
-          const SizedBox(height: 16),
           Expanded(
-            child: ListaPaginada<Ministerio>(
-              cargaDePantalla: true,
-              primera: context.read<ContenidoRepository>().paginaMinisterios,
-              id: (item) => item.id,
-              builder: (context, todos, pie) {
-                final lista = todos
-                    .where(
-                      (m) =>
-                          (m.categoriaId == _categorias[_pestana] ||
-                              (_pestana == 0 &&
-                                  !_categorias.contains(m.categoriaId))) &&
-                          m.nombre.toLowerCase().contains(consulta),
-                    )
-                    .toList();
-                if (lista.isEmpty) {
+            child: FutureBuilder(
+              future: carga,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
                   return Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [Text(l10n.sinContenido), pie],
+                    child: TextButton(
+                      onPressed: actualizar,
+                      child: Text(l10n.reintentar),
                     ),
                   );
                 }
-                return GridView.builder(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSizes.paddingPantalla,
-                    0,
-                    AppSizes.paddingPantalla,
-                    24,
-                  ),
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 260,
-                    mainAxisSpacing: 14,
-                    crossAxisSpacing: 14,
-                    childAspectRatio: 1.35,
-                  ),
-                  itemCount: lista.length + 1,
-                  itemBuilder: (_, i) => i == lista.length
-                      ? pie
-                      : _TarjetaMinisterio(ministerio: lista[i]),
+                if (!snapshot.hasData) {
+                  return const Center(child: AppCarga.pantalla());
+                }
+                final (todos, categorias) = snapshot.requireData;
+                final grupos = <String, List<Ministerio>>{};
+                for (final ministerio in todos) {
+                  final id = categorias.containsKey(ministerio.categoriaId)
+                      ? ministerio.categoriaId
+                      : '';
+                  (grupos[id] ??= []).add(ministerio);
+                }
+                final opciones = {
+                  for (final id in categorias.keys)
+                    if (grupos.containsKey(id)) id: categorias[id]!,
+                  if (grupos.containsKey('')) '': l10n.sinCategoria,
+                };
+                final ids = opciones.keys.toList();
+                final actual = opciones.containsKey(seleccion)
+                    ? seleccion
+                    : ids.firstOrNull;
+                final lista = (grupos[actual] ?? const <Ministerio>[])
+                    .where((m) => m.nombre.toLowerCase().contains(consulta))
+                    .toList();
+                return Column(
+                  children: [
+                    if (actual != null) ...[
+                      AppTabs(
+                        etiquetas: opciones.values.toList(),
+                        seleccionada: ids.indexOf(actual),
+                        onSeleccion: (i) => setState(() => seleccion = ids[i]),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    Expanded(
+                      child: RefreshIndicator(
+                        onRefresh: actualizar,
+                        child: CustomScrollView(
+                          key: ValueKey((actual, consulta)),
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          slivers: [
+                            if (lista.isEmpty)
+                              SliverFillRemaining(
+                                hasScrollBody: false,
+                                child: Center(child: Text(l10n.sinContenido)),
+                              )
+                            else
+                              SliverPadding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppSizes.paddingPantalla,
+                                  0,
+                                  AppSizes.paddingPantalla,
+                                  24,
+                                ),
+                                sliver: SliverGrid.builder(
+                                  gridDelegate:
+                                      const SliverGridDelegateWithMaxCrossAxisExtent(
+                                        maxCrossAxisExtent: 260,
+                                        mainAxisSpacing: 14,
+                                        crossAxisSpacing: 14,
+                                        childAspectRatio: 1.35,
+                                      ),
+                                  itemCount: lista.length,
+                                  itemBuilder: (_, i) =>
+                                      _TarjetaMinisterio(ministerio: lista[i]),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 );
               },
             ),

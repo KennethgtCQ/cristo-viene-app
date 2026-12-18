@@ -368,6 +368,7 @@
   "motivoRechazo": "Motivo del rechazo",
   "imagenPortadaUrl": "URL de imagen de portada (opcional)",
   "categoriaBoletin": "Categoría",
+  "sinCategoria": "Sin categoría",
   "categoriaGeneral": "General",
   "cambioEnRevision": "La solicitud de cambio se envió a revisión.",
   "publicacionGuardada": "El borrador se guardó.",

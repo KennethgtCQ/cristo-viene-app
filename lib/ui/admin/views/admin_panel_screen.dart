@@ -878,7 +878,11 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
   ) => Card(
     child: ListTile(
       title: Text(ministry.texto('nombre', ministry.id)),
-      subtitle: Text(ministry.texto('descripcion')),
+      subtitle: Text([
+        vm.categoriasMinisterios[ministry.texto('idCategoria')] ??
+            AppLocalizations.of(context).sinCategoria,
+        if (ministry.texto('descripcion').isNotEmpty) ministry.texto('descripcion'),
+      ].join(' · ')),
       trailing: Wrap(
         children: [
           IconButton(
@@ -991,13 +995,16 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     final leaders = vm.usuarios
         .where((u) => u.texto('idRol') == 'lider')
         .toList();
+    final categorias = vm.categoriasMinisterios;
+    final anterior = ministry?.texto('idCategoria') ?? '';
+    var categoriaId = categorias.containsKey(anterior) ? anterior : '';
     final oldLeaderId = ministry?.texto('idLider');
     String? leaderId = oldLeaderId != null && oldLeaderId.isNotEmpty
         ? oldLeaderId
         : null;
     final existingLeaderMissing =
         leaderId != null && !leaders.any((leader) => leader.id == leaderId);
-    await showDialog<void>(
+    final dialogo = DialogRoute<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AdminDialog(
@@ -1019,6 +1026,21 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
                 controller: description,
                 hint: l10n.descripcion,
                 mostrarEtiqueta: true,
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                isExpanded: true,
+                initialValue: categoriaId,
+                decoration: InputDecoration(labelText: l10n.categoriaBoletin),
+                items: [
+                  DropdownMenuItem(value: '', child: Text(l10n.sinCategoria)),
+                  for (final categoria in categorias.entries)
+                    DropdownMenuItem(
+                      value: categoria.key,
+                      child: Text(categoria.value, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: ocupado ? null : (valor) => categoriaId = valor ?? '',
               ),
               const SizedBox(height: 12),
               for (final campo in [
@@ -1118,6 +1140,8 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
                 'nombre': name.text.trim(),
                 'descripcion': description.text.trim(),
                 'idLider': leaderId,
+                if (ministry == null || categoriaId.isNotEmpty || categorias.containsKey(anterior))
+                  'idCategoria': categoriaId,
                 'horario': horario.text.trim(),
                 'lugar': lugar.text.trim(),
                 'rangoEdad': {
@@ -1126,7 +1150,6 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
                 },
                 if (ministry == null) ...{
                   'detalle': '',
-                  'idCategoria': '',
                   'activo': true,
                   'publico': true,
                 },
@@ -1144,6 +1167,8 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
         ),
       ),
     );
+    await Navigator.of(context, rootNavigator: true).push(dialogo);
+    await dialogo.completed;
     name.dispose();
     description.dispose();
     for (final campo in [minimo, maximo, horario, lugar]) {
@@ -1162,7 +1187,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     String type = allowed.contains(category?.texto('tipo'))
         ? category!.texto('tipo')
         : 'boletin';
-    final values = await showDialog<Map<String, String>>(
+    final dialogo = DialogRoute<Map<String, String>>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AdminDialog(
@@ -1207,6 +1232,8 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
         ),
       ),
     );
+    final values = await Navigator.of(context, rootNavigator: true).push(dialogo);
+    await dialogo.completed;
     if (values != null && values['nombre']!.isNotEmpty && context.mounted) {
       try {
         await vm.guardarCategoria(category?.id, {

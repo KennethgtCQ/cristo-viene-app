@@ -5,7 +5,7 @@ abstract class ContenidoRepository {
   Future<List<Evento>> eventosInicio();
   Future<List<Publicacion>> noticiasInicio();
   Future<Pagina<Evento>> paginaEventos(bool pasados);
-  Future<Pagina<Ministerio>> paginaMinisterios();
+  Future<Map<String, String>> categoriasMinisterios();
   Future<Pagina<Notificacion>> paginaAvisos();
   Future<Pagina<Peticion>> paginaPropias();
   Future<Pagina<Publicacion>> paginaBoletin();

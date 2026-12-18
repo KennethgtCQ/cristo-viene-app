@@ -12,8 +12,10 @@ class ContenidoRepositoryMock implements ContenidoRepository {
   Future<Pagina<Evento>> paginaEventos(bool pasados) async =>
       Pagina(await eventos());
   @override
-  Future<Pagina<Ministerio>> paginaMinisterios() async =>
-      Pagina(await ministerios());
+  Future<Map<String, String>> categoriasMinisterios() async => const {
+    'discipulado': 'Discipulado',
+    'nuevas': 'Nuevas generaciones',
+  };
   @override
   Future<Pagina<Notificacion>> paginaAvisos() async =>
       Pagina(await notificaciones());
