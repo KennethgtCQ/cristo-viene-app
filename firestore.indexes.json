@@ -155,6 +155,8 @@
     }
   ],
   "fieldOverrides": [
+    {"collectionGroup":"autorizacionesParentales","fieldPath":"expiraEn","ttl":true,"indexes":[]},
+    {"collectionGroup":"limitesAutorizacionParental","fieldPath":"expiraEn","ttl":true,"indexes":[]},
     {"collectionGroup":"altasPendientes","fieldPath":"expiraEn","ttl":true,"indexes":[]},
     {"collectionGroup":"otpActivos","fieldPath":"expiraEn","ttl":true,"indexes":[]},
     {"collectionGroup":"logs","fieldPath":"expiraEn","ttl":true,"indexes":[]},
