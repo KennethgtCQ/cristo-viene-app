@@ -68,6 +68,7 @@ class _MinisteriosScreenState extends State<MinisteriosScreen> {
           const SizedBox(height: 16),
           Expanded(
             child: ListaPaginada<Ministerio>(
+              cargaDePantalla: true,
               primera: context.read<ContenidoRepository>().paginaMinisterios,
               id: (item) => item.id,
               builder: (context, todos, pie) {

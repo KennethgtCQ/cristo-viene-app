@@ -70,6 +70,7 @@ class _PredicasScreenState extends State<PredicasScreen> {
           const SizedBox(height: 12),
           Expanded(
             child: ListaPaginada<Predica>(
+              cargaDePantalla: true,
               key: ValueKey(_consulta),
               primera: () =>
                   context.read<ContenidoRepository>().predicas(_consulta),

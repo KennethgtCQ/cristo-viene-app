@@ -484,7 +484,7 @@ class _BibliaState extends State<BibliaScreen> {
         body: SafeArea(
           top: false,
           child: ocupado
-              ? const Center(child: AppCarga())
+              ? const Center(child: AppCarga.pantalla())
               : libros.isEmpty
               ? Center(
                   child: TextButton(

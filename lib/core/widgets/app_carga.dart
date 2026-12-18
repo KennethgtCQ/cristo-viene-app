@@ -5,9 +5,13 @@ import 'app_logo.dart';
 class AppCarga extends StatefulWidget {
   const AppCarga({
     super.key,
-    this.tamano = AppLogo.anchoPredeterminado,
+    this.tamano = 52,
     this.sobreFondoOscuro,
   });
+
+  const AppCarga.pantalla({super.key})
+    : tamano = AppLogo.anchoPredeterminado,
+      sobreFondoOscuro = null;
 
   final double tamano;
   final bool? sobreFondoOscuro;

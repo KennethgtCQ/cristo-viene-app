@@ -61,6 +61,7 @@ class _MisPeticionesScreenState extends State<MisPeticionesScreen> {
             const SizedBox(height: 16),
             Expanded(
               child: ListaPaginada<Peticion>(
+                cargaDePantalla: true,
                 primera: repo.paginaPropias,
                 id: (item) => item.id,
                 builder: (context, todos, pie) {

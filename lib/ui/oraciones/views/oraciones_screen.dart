@@ -63,6 +63,7 @@ class _OracionesScreenState extends State<OracionesScreen> {
             ),
             Expanded(
               child: ListaPaginada<Peticion>(
+                cargaDePantalla: true,
                 key: ValueKey(version),
                 primera: context.read<ContenidoRepository>().paginaOraciones,
                 id: (p) => p.id,

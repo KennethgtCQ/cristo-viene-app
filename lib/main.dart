@@ -53,7 +53,7 @@ class _ArranqueState extends State<_Arranque> {
                           ),
                         ],
                       )
-                    : const AppCarga(),
+                    : const AppCarga.pantalla(),
               ),
             ),
           ),

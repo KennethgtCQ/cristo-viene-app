@@ -55,7 +55,7 @@ class _PanelLiderContenido extends StatelessWidget {
             ),
             Expanded(
               child: vm.cargando && vm.ministerios.isEmpty
-                  ? const Center(child: AppCarga())
+                  ? const Center(child: AppCarga.pantalla())
                   : vm.error != null && vm.ministerios.isEmpty
                   ? _ErrorPanel(onRetry: vm.cargarMinisterios)
                   : vm.ministerios.isEmpty

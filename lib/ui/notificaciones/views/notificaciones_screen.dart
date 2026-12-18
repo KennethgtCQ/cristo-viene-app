@@ -90,6 +90,7 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
             const SizedBox(height: 16),
             Expanded(
               child: ListaPaginada<Notificacion>(
+                cargaDePantalla: true,
                 primera: context.read<ContenidoRepository>().paginaAvisos,
                 id: (item) => item.id,
                 builder: (context, todos, pie) {

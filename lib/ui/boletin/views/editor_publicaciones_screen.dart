@@ -110,7 +110,7 @@ class _EditorPublicacionesContenidoState
             const SizedBox(height: 12),
             Expanded(
               child: vm.cargando && vm.publicaciones.isEmpty
-                  ? const Center(child: AppCarga())
+                  ? const Center(child: AppCarga.pantalla())
                   : vm.error != null && vm.publicaciones.isEmpty
                   ? Center(
                       child: Padding(

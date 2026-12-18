@@ -7,11 +7,13 @@ class ListaPaginada<T> extends StatefulWidget {
   const ListaPaginada({
     super.key,
     this.porScroll = false,
+    this.cargaDePantalla = false,
     required this.primera,
     required this.id,
     required this.builder,
   });
   final bool porScroll;
+  final bool cargaDePantalla;
   final Future<Pagina<T>> Function() primera;
   final String Function(T) id;
   final Widget Function(BuildContext, List<T>, Widget) builder;
@@ -53,11 +55,11 @@ class _ListaPaginadaState<T> extends State<ListaPaginada<T>> {
 
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty && cargando) {
-      return const Center(child: AppCarga());
+    if (widget.cargaDePantalla && items.isEmpty && cargando) {
+      return const Center(child: AppCarga.pantalla());
     }
     final pie = cargando
-        ? const AppCarga(tamano: 52)
+        ? const AppCarga()
         : siguiente == null
         ? const SizedBox.shrink()
         : TextButton(
@@ -67,7 +69,7 @@ class _ListaPaginadaState<T> extends State<ListaPaginada<T>> {
             onPressed: cargar,
             child: Text(error ? 'Reintentar' : 'Cargar más'),
           );
-    if (items.isEmpty && error) return Center(child: pie);
+    if (items.isEmpty && (error || cargando)) return Center(child: pie);
     return NotificationListener<ScrollUpdateNotification>(
       onNotification: (evento) {
         if (widget.porScroll &&

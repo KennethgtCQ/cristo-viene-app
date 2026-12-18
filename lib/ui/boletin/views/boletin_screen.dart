@@ -35,6 +35,7 @@ class BoletinScreen extends StatelessWidget {
             ),
             Expanded(
               child: ListaPaginada<Publicacion>(
+                cargaDePantalla: true,
                 porScroll: true,
                 primera: repo.paginaBoletin,
                 id: (p) => p.id,

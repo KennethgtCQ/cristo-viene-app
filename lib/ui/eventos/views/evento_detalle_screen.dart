@@ -94,7 +94,7 @@ class _EventoDetalleScreenState extends State<EventoDetalleScreen> {
                     return Center(child: Text(l10n.errorCargarGestion));
                   }
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: AppCarga());
+                    return const Center(child: AppCarga.pantalla());
                   }
                   final evento = snapshot.data;
                   if (evento == null) {

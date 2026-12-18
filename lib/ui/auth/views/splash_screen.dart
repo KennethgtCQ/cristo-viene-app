@@ -29,7 +29,7 @@ class SplashScreen extends StatelessWidget {
                   ),
                 ],
               )
-            : const AppCarga(),
+            : const AppCarga.pantalla(),
       ),
     );
   }

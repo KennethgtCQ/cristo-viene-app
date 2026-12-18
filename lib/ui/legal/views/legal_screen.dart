@@ -46,7 +46,7 @@ class LegalScreen extends StatelessWidget {
      } else if(documento==null && !vm.cargando){
       cuerpo=Center(child:Text(esTerminos?'Términos pendientes de publicación.':'Política de privacidad pendiente de publicación.'));
     } else if (documento == null) {
-      cuerpo = const Center(child: AppCarga());
+      cuerpo = const Center(child: AppCarga.pantalla());
     } else {
       final linea = Divider(color: t.divisor, thickness: 0.5, height: 1);
       cuerpo = ListView(

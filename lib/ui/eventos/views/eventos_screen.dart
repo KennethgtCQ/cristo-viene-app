@@ -60,6 +60,7 @@ class _EventosScreenState extends State<EventosScreen> {
           const SizedBox(height: 16),
           Expanded(
             child: ListaPaginada<Evento>(
+              cargaDePantalla: true,
               primera: () => context.read<ContenidoRepository>().paginaEventos(
                 _pestana != 0,
               ),

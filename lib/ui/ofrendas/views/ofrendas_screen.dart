@@ -153,7 +153,7 @@ class _OfrendasScreenState extends State<OfrendasScreen> {
                       onPressed: () => setState(() => catalogo = cargar()),
                       child: Text(AppLocalizations.of(context).reintentar),
                     )
-                  : const AppCarga(),
+                  : const AppCarga.pantalla(),
             ),
           );
         }
