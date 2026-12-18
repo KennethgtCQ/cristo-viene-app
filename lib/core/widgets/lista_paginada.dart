@@ -1,38 +1,7 @@
+import 'app_carga.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/repositories/contenido_repository.dart';
-
-class EsqueletoLista extends StatelessWidget {
-  const EsqueletoLista({super.key});
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'Cargando',
-    child: Padding(
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final ancho in [1.0, 0.65])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: FractionallySizedBox(
-                widthFactor: ancho,
-                child: Container(
-                  height: 15,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(5),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    ),
-  );
-}
 
 class ListaPaginada<T> extends StatefulWidget {
   const ListaPaginada({
@@ -85,7 +54,7 @@ class _ListaPaginadaState<T> extends State<ListaPaginada<T>> {
   @override
   Widget build(BuildContext context) {
     final pie = cargando
-        ? const EsqueletoLista()
+        ? const AppCarga()
         : siguiente == null
         ? const SizedBox.shrink()
         : TextButton(

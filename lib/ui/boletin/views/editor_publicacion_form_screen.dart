@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_carga.dart';
 import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -147,7 +148,7 @@ class _EditorPublicacionFormScreenState
                     icon: _procesandoPortada
                         ? const SizedBox.square(
                             dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: AppCarga(tamano: 20),
                           )
                         : const Icon(Icons.image_outlined),
                     label: Text(l10n.elegirPortada),
@@ -170,6 +171,7 @@ class _EditorPublicacionFormScreenState
                       borderRadius: BorderRadius.circular(AppSizes.radio),
                       child: Image.network(
                         _imagenActual,
+                        frameBuilder: AppCarga.imagen,
                         height: 180,
                         width: double.infinity,
                         fit: BoxFit.cover,

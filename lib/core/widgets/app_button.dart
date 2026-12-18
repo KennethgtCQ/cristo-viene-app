@@ -1,3 +1,4 @@
+import 'app_carga.dart';
 import 'package:flutter/material.dart';
 import '../constants/app_sizes.dart';
 import '../theme/app_tokens.dart';
@@ -61,7 +62,7 @@ class AppButton extends StatelessWidget {
                   ? SizedBox(
                       width: 22,
                       height: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: estilo.color),
+                      child: AppCarga(tamano: 22, sobreFondoOscuro: estilo.color == Colors.white),
                     )
                   : Row(
                 mainAxisSize: MainAxisSize.min,

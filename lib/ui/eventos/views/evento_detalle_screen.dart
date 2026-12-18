@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_carga.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -93,7 +94,7 @@ class _EventoDetalleScreenState extends State<EventoDetalleScreen> {
                     return Center(child: Text(l10n.errorCargarGestion));
                   }
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(child: AppCarga());
                   }
                   final evento = snapshot.data;
                   if (evento == null) {
@@ -150,7 +151,7 @@ class _EventoDetalleScreenState extends State<EventoDetalleScreen> {
                           if (attendance.connectionState ==
                                   ConnectionState.waiting &&
                               _estadoAsistencia == null) {
-                            return const LinearProgressIndicator();
+                            return const AppCarga();
                           }
                           _estadoAsistencia ??= attendance.data;
                           return Column(
@@ -170,9 +171,7 @@ class _EventoDetalleScreenState extends State<EventoDetalleScreen> {
                                   child: _guardando
                                       ? const SizedBox.square(
                                           dimension: 20,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                          ),
+                                          child: AppCarga(tamano: 20),
                                         )
                                       : Text(
                                           _estadoAsistencia == 'confirmado'
