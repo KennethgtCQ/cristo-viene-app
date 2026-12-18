@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_carga.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -45,7 +46,7 @@ class LegalScreen extends StatelessWidget {
      } else if(documento==null && !vm.cargando){
       cuerpo=Center(child:Text(esTerminos?'Términos pendientes de publicación.':'Política de privacidad pendiente de publicación.'));
     } else if (documento == null) {
-      cuerpo = const Center(child: CircularProgressIndicator());
+      cuerpo = const Center(child: AppCarga());
     } else {
       final linea = Divider(color: t.divisor, thickness: 0.5, height: 1);
       cuerpo = ListView(

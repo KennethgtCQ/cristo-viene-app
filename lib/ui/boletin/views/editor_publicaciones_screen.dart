@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_carga.dart';
 import 'package:flutter/material.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/constants/app_icons.dart';
@@ -109,7 +110,7 @@ class _EditorPublicacionesContenidoState
             const SizedBox(height: 12),
             Expanded(
               child: vm.cargando && vm.publicaciones.isEmpty
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const Center(child: AppCarga())
                   : vm.error != null && vm.publicaciones.isEmpty
                   ? Center(
                       child: Padding(

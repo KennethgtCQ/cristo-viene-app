@@ -1,4 +1,4 @@
-import '../../../core/widgets/lista_paginada.dart';
+import '../../../core/widgets/app_carga.dart';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -67,7 +67,7 @@ class _InicioScreenState extends State<InicioScreen> {
                   child: Text(l10n.reintentar),
                 );
               }
-              if (!snap.hasData) return const EsqueletoLista();
+              if (!snap.hasData) return const AppCarga();
               final proximos = (snap.data ?? const <Evento>[])
                   .where((e) => e.esProximo)
                   .toList();
@@ -88,7 +88,7 @@ class _InicioScreenState extends State<InicioScreen> {
                   child: Text(l10n.reintentar),
                 );
               }
-              if (!snap.hasData) return const EsqueletoLista();
+              if (!snap.hasData) return const AppCarga();
               final noticias = (snap.data ?? const <Publicacion>[])
                   .take(2)
                   .toList();

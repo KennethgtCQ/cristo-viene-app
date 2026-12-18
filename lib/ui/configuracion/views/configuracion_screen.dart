@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_carga.dart';
 import '../../../data/services/biblia/biblia_service.dart';
 
 import 'dart:convert';
@@ -162,7 +163,7 @@ class _SincronizarBibliaState extends State<_SincronizarBiblia> {
     trailing: ocupado
         ? const SizedBox.square(
             dimension: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: AppCarga(tamano: 20),
           )
         : const Icon(Icons.sync),
     onTap: ocupado ? null : sincronizar,

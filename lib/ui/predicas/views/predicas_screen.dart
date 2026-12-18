@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_carga.dart';
 import 'dart:async';
 
 import '../../../core/widgets/lista_paginada.dart';
@@ -132,6 +133,7 @@ class TarjetaPredica extends StatelessWidget {
                     ? alternativa
                     : Image.network(
                         portada,
+                        frameBuilder: AppCarga.imagen,
                         fit: BoxFit.cover,
                         errorBuilder: (_, _, _) => alternativa,
                       ),

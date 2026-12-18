@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_carga.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/placeholders.dart';
@@ -483,7 +484,7 @@ class _BibliaState extends State<BibliaScreen> {
         body: SafeArea(
           top: false,
           child: ocupado
-              ? const Center(child: CircularProgressIndicator())
+              ? const Center(child: AppCarga())
               : libros.isEmpty
               ? Center(
                   child: TextButton(

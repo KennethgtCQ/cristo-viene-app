@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_carga.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -87,7 +88,7 @@ class _AutorizacionesParentalesPanelState
       future: _pendientes,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: AppCarga());
         }
         if (snapshot.hasError) {
           return Center(

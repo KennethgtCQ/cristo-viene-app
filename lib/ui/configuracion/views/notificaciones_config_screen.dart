@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_carga.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -101,7 +102,7 @@ class _NotificacionesConfigScreenState
                         child: Text(l10n.errorCargarGestion),
                       );
                     }
-                    if (!s.hasData) return const LinearProgressIndicator();
+                    if (!s.hasData) return const AppCarga();
                     final prefs = s.data!;
                     return Column(
                       children: [
