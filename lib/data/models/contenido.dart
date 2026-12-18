@@ -113,8 +113,8 @@ class Peticion {
     required this.oraciones,
     required this.comentarios,
     this.titulo = '',
-    bool activa = true,
-  }) : _activa = activa;
+    this._activa = true,
+  });
 
   final String id;
   final String autor;
