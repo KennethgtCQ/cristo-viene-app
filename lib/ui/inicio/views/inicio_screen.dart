@@ -115,7 +115,10 @@ class _InicioScreenState extends State<InicioScreen> {
             const SizedBox(height: 20),
             const _AccesosRapidos(),
             const SizedBox(height: 28),
-            Text(l10n.proximoEvento, style: t.subtitulo),
+            Text(
+              l10n.proximoEvento,
+              style: t.subtitulo.copyWith(fontWeight: FontWeight.w400),
+            ),
             const SizedBox(height: 12),
             FutureBuilder<List<Evento>>(
               future: eventos,
@@ -136,7 +139,10 @@ class _InicioScreenState extends State<InicioScreen> {
               },
             ),
             const SizedBox(height: 28),
-            Text(l10n.noticias, style: t.subtitulo),
+            Text(
+              l10n.noticias,
+              style: t.subtitulo.copyWith(fontWeight: FontWeight.w400),
+            ),
             const SizedBox(height: 12),
             FutureBuilder<List<Publicacion>>(
               future: noticiasInicio,
@@ -172,7 +178,9 @@ class _InicioScreenState extends State<InicioScreen> {
                                 padding: const EdgeInsets.all(10),
                                 child: Text(
                                   noticias[i].titulo,
-                                  style: t.cardTitulo,
+                                  style: t.cardTitulo.copyWith(
+                                    fontWeight: FontWeight.w400,
+                                  ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),

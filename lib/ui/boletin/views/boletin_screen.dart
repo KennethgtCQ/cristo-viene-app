@@ -108,7 +108,9 @@ class BoletinScreen extends StatelessWidget {
                                       const SizedBox(height: 4),
                                       Text(
                                         p.titulo,
-                                        style: t.cardTitulo,
+                                        style: t.cardTitulo.copyWith(
+                                          fontWeight: FontWeight.w400,
+                                        ),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -180,6 +182,7 @@ class _Destacada extends StatelessWidget {
                     Text(
                       publicacion.titulo,
                       style: t.cardTitulo.copyWith(
+                        fontWeight: FontWeight.w400,
                         color: Colors.white,
                         fontSize: 16,
                       ),

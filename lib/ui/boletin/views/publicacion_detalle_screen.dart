@@ -75,7 +75,10 @@ class PublicacionDetalleScreen extends StatelessWidget {
                         style: t.lugar.copyWith(letterSpacing: 2),
                       ),
                       const SizedBox(height: 6),
-                      Text(p.titulo, style: t.subtitulo),
+                      Text(
+                        p.titulo,
+                        style: t.subtitulo.copyWith(fontWeight: FontWeight.w400),
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         DateFormat.yMMMd(locale).format(p.fecha),
