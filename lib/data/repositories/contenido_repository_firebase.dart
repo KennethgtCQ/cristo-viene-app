@@ -432,6 +432,7 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
       texto: _texto(data['texto']),
       idAutor: _texto(data['idAutor']),
       autor: nombre.isEmpty ? 'Usuario' : nombre,
+      autorFotoUrl: _texto(data['autorFotoUrl']).trim(),
       fecha: _fecha(data['fechaCreacion']),
       idPadre: data['idPadre'] as String?,
       idRaiz: data['idRaiz'] as String?,
@@ -488,10 +489,11 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
       _texto(perfil?['primerApellido']),
     ].join(' ').trim();
     final raiz = respuestaA?.idRaiz ?? respuestaA?.id;
+    final foto = _texto(perfil?['fotoUrl']).trim();
     final comentario = await _hijos(coleccion, id, 'comentarios').add({
       'idAutor': uid,
       'autorNombre': nombre,
-      'autorFotoUrl': _texto(perfil?['fotoUrl']),
+      'autorFotoUrl': foto,
       'texto': texto.trim(),
       'fechaCreacion': FieldValue.serverTimestamp(),
       if (respuestaA != null) ...{
@@ -505,6 +507,7 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
       texto: texto.trim(),
       idAutor: uid,
       autor: nombre.isEmpty ? 'Usuario' : nombre,
+      autorFotoUrl: foto,
       fecha: DateTime.now(),
       idPadre: respuestaA?.id,
       idRaiz: raiz,
@@ -585,6 +588,8 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
       id: doc.id,
       activa: data['visibilidad'] != 'archivada',
       autor: anonima ? '' : _texto(data['autorNombre']),
+      idAutor: anonima ? '' : _texto(data['idAutor']),
+      autorFotoUrl: anonima ? '' : _texto(data['autorFotoUrl']).trim(),
       anonima: anonima,
       texto: _texto(data['texto']),
       fecha: _fecha(data['fechaCreacion']),

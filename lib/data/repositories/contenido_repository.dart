@@ -49,12 +49,14 @@ class Comentario {
     required this.texto,
     required this.idAutor,
     required this.autor,
+    this.autorFotoUrl = '',
     required this.fecha,
     this.idPadre,
     this.idRaiz,
     this.mencion,
   });
   final String id, texto, idAutor, autor;
+  final String autorFotoUrl;
   final DateTime fecha;
   final String? idPadre, idRaiz, mencion;
 }

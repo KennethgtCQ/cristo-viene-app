@@ -3,6 +3,8 @@ import '../../../core/widgets/lista_paginada.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/foto_autor.dart';
+import '../../auth/view_models/auth_view_model.dart';
 import '../../../core/constants/app_icons.dart';
 
 import 'package:go_router/go_router.dart';
@@ -167,6 +169,16 @@ class _TarjetaPeticion extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final t = context.tokens;
     final nombre = peticion.anonima ? l10n.anonimo : peticion.autor;
+    final foto = context.select<AuthViewModel?, String>((auth) {
+      if (peticion.anonima) return '';
+      final usuario = auth?.usuario;
+      if (usuario != null &&
+          usuario.idUsuario == peticion.idAutor &&
+          usuario.fotoUrl.isNotEmpty) {
+        return usuario.fotoUrl;
+      }
+      return peticion.autorFotoUrl;
+    });
 
     return AppCard(
       padding: const EdgeInsets.all(16),
@@ -175,7 +187,15 @@ class _TarjetaPeticion extends StatelessWidget {
         children: [
           Row(
             children: [
-              AppIcon(AppIcons.sinFoto, size: 24, color: t.secundario),
+              FotoAutor(
+                url: foto,
+                tamano: 24,
+                alternativa: AppIcon(
+                  AppIcons.sinFoto,
+                  size: 24,
+                  color: t.secundario,
+                ),
+              ),
               const SizedBox(width: 8),
               Expanded(child: Text(nombre, style: t.cardTitulo)),
             ],

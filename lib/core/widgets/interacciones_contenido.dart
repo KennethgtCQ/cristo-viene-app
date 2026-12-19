@@ -127,6 +127,7 @@ class _InteraccionesContenidoState extends State<InteraccionesContenido> {
                 repo: repo,
                 uid: usuario?.idUsuario ?? '',
                 nombre: usuario?.nombreCompleto ?? '',
+                fotoUrl: usuario?.fotoUrl ?? '',
                 coleccion: widget.coleccion,
                 id: widget.id,
                 alEnviar: () {

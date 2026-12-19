@@ -1,4 +1,5 @@
 import 'package:cv_app/core/theme/app_theme.dart';
+import 'package:cv_app/core/widgets/foto_autor.dart';
 import 'package:cv_app/core/widgets/panel_comentarios.dart';
 import 'package:cv_app/data/repositories/contenido_repository_mock.dart';
 import 'package:cv_app/l10n/app_localizations.dart';
@@ -29,6 +30,7 @@ void main() {
                 repo: repo,
                 uid: 'mock',
                 nombre: 'Ana Sol',
+                fotoUrl: 'https://example.test/ana.jpg',
                 coleccion: coleccion,
                 id: 'ejemplo',
                 alEnviar: () => enviados++,
@@ -60,6 +62,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('@Usuario Gracias', findRichText: true), findsOneWidget);
       expect(find.text('Responder'), findsNWidgets(2));
+      final fotos = tester.widgetList<FotoAutor>(find.byType(FotoAutor));
+      expect(fotos.map((f) => f.tamano), [36, 28, 40]);
+      expect(
+        fotos.every((f) => f.url == 'https://example.test/ana.jpg'),
+        isTrue,
+      );
       expect(tester.takeException(), isNull);
     });
   }
