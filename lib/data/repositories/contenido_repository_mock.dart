@@ -465,7 +465,7 @@ class ContenidoRepositoryMock implements ContenidoRepository {
 
   final _prefsAvisos = <String, bool>{};
   final _reacciones = <String>{};
-  final _comentarios = <String, List<String>>{};
+  final _comentarios = <String, List<Comentario>>{};
   final _leidos = <String>{};
   @override
   Future<void> leerAviso(String id) async {
@@ -501,18 +501,31 @@ class ContenidoRepositoryMock implements ContenidoRepository {
     String coleccion,
     String id,
   ) async {
-    final lista = _comentarios['$coleccion/$id'] ?? [];
-    return Pagina([
-      for (var i = 0; i < lista.length; i++)
-        (id: '${lista.length - i}', texto: lista[i]),
-    ]);
+    return Pagina(
+      List.of(_comentarios['$coleccion/$id'] ?? const <Comentario>[]),
+    );
   }
 
   @override
-  Future<String> comentar(String coleccion, String id, String texto) async {
+  Future<Comentario> comentar(
+    String coleccion,
+    String id,
+    String texto, {
+    Comentario? respuestaA,
+  }) async {
     final lista = _comentarios['$coleccion/$id'] ??= [];
-    lista.insert(0, texto);
-    return lista.length.toString();
+    final comentario = Comentario(
+      id: '${lista.length + 1}',
+      texto: texto,
+      idAutor: 'mock',
+      autor: 'Usuario',
+      fecha: DateTime.now(),
+      idPadre: respuestaA?.id,
+      idRaiz: respuestaA?.idRaiz ?? respuestaA?.id,
+      mencion: respuestaA?.autor,
+    );
+    lista.insert(0, comentario);
+    return comentario;
   }
 
   @override

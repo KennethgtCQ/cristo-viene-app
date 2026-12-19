@@ -1,4 +1,4 @@
-import {Firestore, getFirestore, Timestamp} from "firebase-admin/firestore";
+import {FieldPath, FieldValue, Firestore, getFirestore, QueryDocumentSnapshot, Timestamp} from "firebase-admin/firestore";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 
 const vigencia = 14 * 24 * 60 * 60 * 1000;
@@ -8,6 +8,29 @@ function aniversario(archivo: Date) {
   fecha.setUTCFullYear(fecha.getUTCFullYear() + 1);
   if (fecha.getUTCMonth() !== archivo.getUTCMonth()) fecha.setUTCDate(0);
   return fecha;
+}
+
+async function limpiarComentarios(doc: QueryDocumentSnapshot, ahora: Date) {
+  const archivo = doc.get("archivadaEn");
+  if (doc.get("visibilidad") !== "archivada" || !(archivo instanceof Timestamp)
+      || archivo.toMillis() > ahora.getTime()) return;
+  const db = doc.ref.firestore;
+  for (const nombre of ["comentarios", "_conteo_comentarios"]) {
+    const coleccion = doc.ref.collection(nombre);
+    while (true) {
+      const pagina = await coleccion.limit(400).select().get();
+      if (pagina.empty) break;
+      const lote = db.batch();
+      for (const hijo of pagina.docs) lote.delete(hijo.ref);
+      await lote.commit();
+      if (pagina.size < 400) break;
+    }
+  }
+  const lote = db.batch();
+  lote.set(doc.ref.collection("estadisticas").doc("totales"), {contadorComentarios: 0}, {merge: true});
+  lote.update(doc.ref, {contadorComentarios: 0, limpiarComentarios: FieldValue.delete()},
+    {lastUpdateTime: doc.updateTime});
+  await lote.commit();
 }
 
 export async function procesarPeticiones(db: Firestore, ahora: Date) {
@@ -23,11 +46,32 @@ export async function procesarPeticiones(db: Firestore, ahora: Date) {
       const archivo = new Date(creada.toMillis() + vigencia);
       lote.update(doc.ref, {
         visibilidad: "archivada",
+        limpiarComentarios: true,
         archivadaEn: archivo,
         eliminarEn: aniversario(archivo),
       }, {lastUpdateTime: doc.updateTime});
     }
     await lote.commit();
+  }
+
+  // La marca queda pendiente si se interrumpe la limpieza después de archivar.
+  const pendientes = await peticiones.where("limpiarComentarios", "==", true).limit(400).get();
+  for (let i = 0; i < pendientes.size; i += 8) {
+    await Promise.all(pendientes.docs.slice(i, i + 8).map(doc => limpiarComentarios(doc, ahora)));
+  }
+
+  // Recorrer una sola vez los archivos creados antes de esta política.
+  const progreso = db.doc("mantenimiento/comentariosArchivados");
+  const estado = await progreso.get();
+  if (!estado.get("completo")) {
+    const consulta = peticiones.where("visibilidad", "==", "archivada").orderBy(FieldPath.documentId());
+    const cursor = estado.get("ultimo");
+    const pagina = await (cursor ? consulta.startAfter(cursor) : consulta).limit(40).get();
+    const procesadas = new Set(pendientes.docs.map(doc => doc.id));
+    for (const doc of pagina.docs) {
+      if (!procesadas.has(doc.id) && !doc.get("limpiarComentarios")) await limpiarComentarios(doc, ahora);
+    }
+    await progreso.set(pagina.size < 40 ? {completo: true} : {ultimo: pagina.docs[39].id});
   }
 
   const caducadas = await peticiones.where("eliminarEn", "<=", ahora).limit(50).get();

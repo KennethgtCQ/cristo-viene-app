@@ -1,4 +1,5 @@
-import 'lista_paginada.dart';
+import 'panel_comentarios.dart';
+import '../../ui/auth/view_models/auth_view_model.dart';
 
 import 'package:flutter/material.dart';
 
@@ -109,10 +110,23 @@ class _InteraccionesContenidoState extends State<InteraccionesContenido> {
         ),
         TextButton.icon(
           onPressed: () async {
-            await showDialog<void>(
+            final usuario = context.read<AuthViewModel>().usuario;
+            final repo = context.read<ContenidoRepository>();
+            await showModalBottomSheet<void>(
+              isScrollControlled: true,
+              useSafeArea: true,
+              backgroundColor: Colors.transparent,
+              barrierColor: Colors.black.withValues(
+                alpha: Theme.of(context).brightness == Brightness.dark
+                    ? .55
+                    : .25,
+              ),
+              constraints: const BoxConstraints(maxWidth: 600),
               context: context,
-              builder: (_) => _Comentarios(
-                repo: context.read<ContenidoRepository>(),
+              builder: (_) => PanelComentarios(
+                repo: repo,
+                uid: usuario?.idUsuario ?? '',
+                nombre: usuario?.nombreCompleto ?? '',
                 coleccion: widget.coleccion,
                 id: widget.id,
                 alEnviar: () {
@@ -133,114 +147,4 @@ class _InteraccionesContenidoState extends State<InteraccionesContenido> {
       ],
     );
   }
-}
-
-class _Comentarios extends StatefulWidget {
-  const _Comentarios({
-    required this.repo,
-    required this.coleccion,
-    required this.id,
-    required this.alEnviar,
-  });
-  final ContenidoRepository repo;
-  final String coleccion, id;
-  final VoidCallback alEnviar;
-  @override
-  State<_Comentarios> createState() => _ComentariosState();
-}
-
-class _ComentariosState extends State<_Comentarios> {
-  final enviados = <Comentario>[];
-  final texto = TextEditingController();
-  bool enviando = false;
-  String? error;
-  @override
-  void dispose() {
-    texto.dispose();
-    super.dispose();
-  }
-
-  Future<void> enviar() async {
-    final valor = texto.text.trim();
-    if (valor.isEmpty || enviando) return;
-    setState(() {
-      enviando = true;
-      error = null;
-    });
-    try {
-      final id = await widget.repo.comentar(widget.coleccion, widget.id, valor);
-      widget.alEnviar();
-      if (mounted) {
-        texto.clear();
-        setState(() => enviados.insert(0, (id: id, texto: valor)));
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(
-          () => error = AppLocalizations.of(context).errorGuardarGestion,
-        );
-      }
-    } finally {
-      if (mounted) setState(() => enviando = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(AppLocalizations.of(context).comentariosContenido),
-    content: SizedBox(
-      width: 400,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: ListaPaginada<Comentario>(
-              primera: () =>
-                  widget.repo.paginaComentarios(widget.coleccion, widget.id),
-              id: (c) => c.id,
-              builder: (context, items, pie) {
-                final lista = {
-                  for (final c in [...enviados, ...items]) c.id: c,
-                };
-                return ListView(
-                  shrinkWrap: true,
-                  children: [
-                    if (lista.isEmpty)
-                      const Text('Todavía no hay comentarios.'),
-                    for (final c in lista.values)
-                      ListTile(title: Text(c.texto)),
-                    pie,
-                  ],
-                );
-              },
-            ),
-          ),
-          TextField(
-            controller: texto,
-            enabled: !enviando,
-            maxLength: 2000,
-            decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).escribeComentario,
-              errorText: error,
-            ),
-          ),
-        ],
-      ),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(AppLocalizations.of(context).cerrar),
-      ),
-      FilledButton.icon(
-        icon: AppIcon(
-          AppIcons.enviar,
-          size: 18,
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
-        onPressed: enviando ? null : enviar,
-        label: Text(AppLocalizations.of(context).enviar),
-      ),
-    ],
-  );
 }
