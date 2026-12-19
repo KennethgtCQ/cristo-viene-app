@@ -2,6 +2,7 @@ import '../../auth/widgets/confirmar_cierre_sesion.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/app_sizes.dart';
@@ -57,6 +58,24 @@ class MasScreen extends StatelessWidget {
                       Navigator.pop(context);
                       context.push('/legal/terminos');
                     },
+                  ),
+                  Divider(color: t.divisor, height: 1),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: TextButton(
+                      onPressed: () => launchUrl(
+                        Uri.parse(
+                          'https://thenounproject.com/browse/icons/term/religion/',
+                        ),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                      child: const Text(
+                        'Religion by Rolas Design from Noun Project (CC BY 3.0)',
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -136,7 +155,7 @@ class MasScreen extends StatelessWidget {
                   onTap: () => context.push('/perfil/editar'),
                 ),
                 ItemMenuMas(
-                  icono: AppIcons.manos,
+                  icono: AppIcons.misPeticiones,
                   etiqueta: l10n.misPeticionesOracion,
                   onTap: () => context.push('/oraciones/mias'),
                 ),

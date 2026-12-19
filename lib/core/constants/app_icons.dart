@@ -20,6 +20,7 @@ abstract final class AppIcons {
   static const corazon = '$_base/corazon.svg';
   static const comentario = '$_base/comentario.svg';
   static const manos = '$_base/manos.svg';
+  static const misPeticiones = '$_base/mis_peticiones.svg';
   static const biblia = '$_base/biblia.svg';
   static const boletin = '$_base/boletin.svg';
   static const ofrendar = '$_base/ofrendar.svg';
