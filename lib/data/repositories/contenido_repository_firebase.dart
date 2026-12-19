@@ -122,11 +122,14 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
   final _noticiasInicio = _CacheInicio<Publicacion>();
   final _eventosInicio = _CacheInicio<Evento>();
   @override
-  Future<List<Publicacion>> noticiasInicio() => _noticiasInicio.obtener(
-    _auth.uidActual,
-    () async =>
-        (await _contenido.publicaciones(limite: 2)).map(_publicacion).toList(),
-  );
+  Future<List<Publicacion>> noticiasInicio({bool actualizar = false}) =>
+      _noticiasInicio.obtener(
+        _auth.uidActual,
+        () async => (await _contenido.publicaciones(limite: 2))
+            .map(_publicacion)
+            .toList(),
+        actualizar: actualizar,
+      );
   @override
   Future<List<Evento>> eventosInicio() =>
       _eventosInicio.obtener(_auth.uidActual, _proximos);
@@ -653,14 +656,18 @@ class _CacheInicio<T> {
   List<T>? datos;
   DateTime? vence;
   Future<List<T>>? pendiente;
-  Future<List<T>> obtener(String? uid, Future<List<T>> Function() cargar) {
+  Future<List<T>> obtener(
+    String? uid,
+    Future<List<T>> Function() cargar, {
+    bool actualizar = false,
+  }) {
     if (usuario != uid) {
       usuario = uid;
       datos = null;
       vence = null;
       pendiente = null;
     }
-    if (datos != null && DateTime.now().isBefore(vence!)) {
+    if (!actualizar && datos != null && DateTime.now().isBefore(vence!)) {
       return Future.value(datos);
     }
     return pendiente ??= cargar()

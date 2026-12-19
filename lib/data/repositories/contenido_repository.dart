@@ -3,7 +3,7 @@ import '../models/contenido.dart';
 abstract class ContenidoRepository {
   Future<List<Evento>> eventos();
   Future<List<Evento>> eventosInicio();
-  Future<List<Publicacion>> noticiasInicio();
+  Future<List<Publicacion>> noticiasInicio({bool actualizar = false});
   Future<Pagina<Evento>> paginaEventos(bool pasados);
   Future<Map<String, String>> categoriasMinisterios();
   Future<Pagina<Notificacion>> paginaAvisos();

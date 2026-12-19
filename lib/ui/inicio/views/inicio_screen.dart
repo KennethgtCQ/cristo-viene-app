@@ -30,6 +30,63 @@ class _InicioScreenState extends State<InicioScreen> {
   late var noticiasInicio = context
       .read<ContenidoRepository>()
       .noticiasInicio();
+  GoRouterDelegate? _navegacion;
+  bool _visible = false;
+  late final AppLifecycleListener _ciclo;
+
+  @override
+  void initState() {
+    super.initState();
+    _ciclo = AppLifecycleListener(onResume: _alReanudar);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final navegacion = GoRouter.maybeOf(context)?.routerDelegate;
+    if (identical(navegacion, _navegacion)) return;
+    _navegacion?.removeListener(_alNavegar);
+    _navegacion = navegacion;
+    _visible = navegacion?.state.matchedLocation == '/inicio';
+    navegacion?.addListener(_alNavegar);
+  }
+
+  @override
+  void dispose() {
+    _navegacion?.removeListener(_alNavegar);
+    _ciclo.dispose();
+    super.dispose();
+  }
+
+  void _alNavegar() {
+    final visible = _navegacion?.state.matchedLocation == '/inicio';
+    final regreso = visible && !_visible;
+    _visible = visible;
+    if (regreso) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _visible) _recargarNoticias();
+      });
+    }
+  }
+
+  void _alReanudar() {
+    if (mounted && _visible) _recargarNoticias(actualizar: false);
+  }
+
+  Future<void> _recargarNoticias({bool actualizar = true}) async {
+    final carga = context.read<ContenidoRepository>().noticiasInicio(
+      actualizar: actualizar,
+    );
+    setState(() {
+      noticiasInicio = carga;
+    });
+    try {
+      await carga;
+    } catch (_) {
+      // FutureBuilder muestra la acción de reintentar.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -38,95 +95,99 @@ class _InicioScreenState extends State<InicioScreen> {
     final repo = context.read<ContenidoRepository>();
 
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSizes.margenBarra,
-          0,
-          AppSizes.margenBarra,
-          32,
-        ),
-        children: [
-          AppCabecera(
-            titulo: l10n.holaNombre(nombre),
-            subtitulo: l10n.esUnGustoTenerteAqui,
+      child: RefreshIndicator(
+        onRefresh: _recargarNoticias,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(
+            AppSizes.margenBarra,
+            0,
+            AppSizes.margenBarra,
+            32,
           ),
-          const SizedBox(height: 24),
-          const _Hero(),
-          const SizedBox(height: 20),
-          const _AccesosRapidos(),
-          const SizedBox(height: 28),
-          Text(l10n.proximoEvento, style: t.subtitulo),
-          const SizedBox(height: 12),
-          FutureBuilder<List<Evento>>(
-            future: eventos,
-            builder: (context, snap) {
-              if (snap.hasError) {
-                return TextButton(
-                  onPressed: () =>
-                      setState(() => eventos = repo.eventosInicio()),
-                  child: Text(l10n.reintentar),
-                );
-              }
-              if (!snap.hasData) return const AppCarga();
-              final proximos = (snap.data ?? const <Evento>[])
-                  .where((e) => e.esProximo)
-                  .toList();
-              if (proximos.isEmpty) return _Vacio(texto: l10n.sinContenido);
-              return TarjetaEvento(evento: proximos.first);
-            },
-          ),
-          const SizedBox(height: 28),
-          Text(l10n.noticias, style: t.subtitulo),
-          const SizedBox(height: 12),
-          FutureBuilder<List<Publicacion>>(
-            future: noticiasInicio,
-            builder: (context, snap) {
-              if (snap.hasError) {
-                return TextButton(
-                  onPressed: () =>
-                      setState(() => noticiasInicio = repo.noticiasInicio()),
-                  child: Text(l10n.reintentar),
-                );
-              }
-              if (!snap.hasData) return const AppCarga();
-              final noticias = (snap.data ?? const <Publicacion>[])
-                  .take(2)
-                  .toList();
-              if (noticias.isEmpty) return _Vacio(texto: l10n.sinContenido);
-              return Row(
-                children: [
-                  for (var i = 0; i < noticias.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 12),
-                    Expanded(
-                      child: AppCard(
-                        onTap: () => context.push('/boletin/${noticias[i].id}'),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(
-                              height: 96,
-                              width: double.infinity,
-                              child: AppImagen(url: noticias[i].imagenUrl),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Text(
-                                noticias[i].titulo,
-                                style: t.cardTitulo,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
+          children: [
+            AppCabecera(
+              titulo: l10n.holaNombre(nombre),
+              subtitulo: l10n.esUnGustoTenerteAqui,
+            ),
+            const SizedBox(height: 24),
+            const _Hero(),
+            const SizedBox(height: 20),
+            const _AccesosRapidos(),
+            const SizedBox(height: 28),
+            Text(l10n.proximoEvento, style: t.subtitulo),
+            const SizedBox(height: 12),
+            FutureBuilder<List<Evento>>(
+              future: eventos,
+              builder: (context, snap) {
+                if (snap.hasError) {
+                  return TextButton(
+                    onPressed: () =>
+                        setState(() => eventos = repo.eventosInicio()),
+                    child: Text(l10n.reintentar),
+                  );
+                }
+                if (!snap.hasData) return const AppCarga();
+                final proximos = (snap.data ?? const <Evento>[])
+                    .where((e) => e.esProximo)
+                    .toList();
+                if (proximos.isEmpty) return _Vacio(texto: l10n.sinContenido);
+                return TarjetaEvento(evento: proximos.first);
+              },
+            ),
+            const SizedBox(height: 28),
+            Text(l10n.noticias, style: t.subtitulo),
+            const SizedBox(height: 12),
+            FutureBuilder<List<Publicacion>>(
+              future: noticiasInicio,
+              builder: (context, snap) {
+                if (snap.hasError) {
+                  return TextButton(
+                    onPressed: _recargarNoticias,
+                    child: Text(l10n.reintentar),
+                  );
+                }
+                if (!snap.hasData) return const AppCarga();
+                final noticias = (snap.data ?? const <Publicacion>[])
+                    .take(2)
+                    .toList();
+                if (noticias.isEmpty) return _Vacio(texto: l10n.sinContenido);
+                return Row(
+                  children: [
+                    for (var i = 0; i < noticias.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 12),
+                      Expanded(
+                        child: AppCard(
+                          onTap: () =>
+                              context.push('/boletin/${noticias[i].id}'),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                height: 96,
+                                width: double.infinity,
+                                child: AppImagen(url: noticias[i].imagenUrl),
                               ),
-                            ),
-                          ],
+                              Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: Text(
+                                  noticias[i].titulo,
+                                  style: t.cardTitulo,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
-              );
-            },
-          ),
-        ],
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
