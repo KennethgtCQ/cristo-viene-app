@@ -325,7 +325,9 @@ export const registrarConOtp = onCall(async (request) => {
   return {idUsuario:uid};
 });
 
-export const cambiarContrasenaConOtp = onCall(async (request) => {
+import {avisarCambioContrasena} from "./avisosCorreo";
+
+export const cambiarContrasenaConOtp = onCall({ secrets: [resendApiKey] }, async (request) => {
   const idOtp = cadena(request.data?.idOtp, "idOtp");
   const codigo = cadena(request.data?.codigo, "codigo");
   const correo = normalizarCorreo(request.data?.correo);
@@ -341,6 +343,9 @@ export const cambiarContrasenaConOtp = onCall(async (request) => {
   await auth.revokeRefreshTokens(verificado.idUsuario);
   await db.collection("usuarios").doc(verificado.idUsuario).update({
     fechaActualizacion: FieldValue.serverTimestamp(),
+  });
+  await avisarCambioContrasena(verificado.idUsuario, idOtp).catch(() => {
+    console.error("No se pudo entregar el aviso de cambio de clave");
   });
   return { cambiado: true };
 });
@@ -358,3 +363,7 @@ export {
   correoCuenta, correoInvitacionFamiliar, correoAsistenciaEvento, correoRevisionBoletin,
 } from "./correosTransaccionales";
 
+export {
+  correoAutorizacionRecibida, correoPublicacionPendiente, correoOfrendaConfirmada,
+  correoLiderMinisterio, correoUnionMinisterio, correoCambiosEvento,
+} from "./avisosCorreo";
