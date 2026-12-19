@@ -354,3 +354,7 @@ export {
   revisarAutorizacionParental,
 } from "./autorizacionParental";
 
+export {
+  correoCuenta, correoInvitacionFamiliar, correoAsistenciaEvento, correoRevisionBoletin,
+} from "./correosTransaccionales";
+

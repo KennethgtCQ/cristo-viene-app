@@ -14,6 +14,19 @@ import 'package:provider/provider.dart';
 
 class _Datos extends Fake implements AdminRepository {
   String categoria = '';
+  String? correccion;
+
+  @override
+  Future<List<AdminRegistro>> publicacionesPublicadas() async => [];
+
+  @override
+  Future<void> resolverPublicacion({
+    required String id,
+    required bool aprobar,
+    String motivo = '',
+  }) async {
+    if (!aprobar && id == 'p') correccion = motivo;
+  }
 
   @override
   Future<List<AdminRegistro>> usuarios() async => [];
@@ -80,10 +93,11 @@ void main() {
       tester.view.physicalSize = Size(ancho, 844);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+      final datos = _Datos();
       await tester.pumpWidget(
         MultiProvider(
           providers: [
-            Provider<AdminRepository>(create: (_) => _Datos()),
+            Provider<AdminRepository>.value(value: datos),
             ChangeNotifierProvider(
               create: (_) => AuthViewModel(AuthRepositoryMock()),
             ),
@@ -102,6 +116,18 @@ void main() {
       expect(find.text('Encuentro'), findsOneWidget);
       expect(find.text('Retiro'), findsOneWidget);
       expect(tester.takeException(), isNull);
+      if (ancho >= 800) {
+        await tester.tap(find.text('Rechazar'));
+        await tester.pumpAndSettle();
+        final confirmar = find.widgetWithText(FilledButton, 'Rechazar').last;
+        await tester.tap(confirmar);
+        await tester.pumpAndSettle();
+        expect(datos.correccion, isNull);
+        await tester.enterText(find.byType(TextFormField), '  Agrega la hora  ');
+        await tester.tap(confirmar);
+        await tester.pumpAndSettle();
+        expect(datos.correccion, 'Agrega la hora');
+      }
       if (ancho < 800) {
         await tester.tap(find.byIcon(Icons.menu));
         await tester.pumpAndSettle();

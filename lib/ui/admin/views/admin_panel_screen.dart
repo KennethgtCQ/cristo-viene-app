@@ -664,7 +664,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
               ),
               onPressed: vm.guardando
                   ? null
-                  : () => vm.resolverPublicacion(post.id, aprobar: false),
+                  : () => _rechazarPublicacion(ctx, vm, post),
               child: Text(l.rechazar),
             );
             return (width >= 740 ? (width - 20) * 0.6 - 40 : width - 40) < 410
@@ -958,8 +958,9 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
               IconButton(
                 tooltip: l10n.rechazarPublicacion,
                 icon: const Icon(Icons.undo),
-                onPressed: () =>
-                    vm.resolverPublicacion(post.id, aprobar: false),
+                onPressed: vm.guardando
+                    ? null
+                    : () => _rechazarPublicacion(context, vm, post),
               ),
             if (showArchive)
               IconButton(
@@ -971,6 +972,74 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
         ),
       ),
     );
+  }
+
+  Future<void> _rechazarPublicacion(
+    BuildContext context,
+    AdminViewModel vm,
+    AdminRegistro post,
+  ) async {
+    final l = AppLocalizations.of(context);
+    final formulario = GlobalKey<FormState>();
+    var motivo = '';
+    final respuesta = await showDialog<String>(
+      context: context,
+      builder: (dialogo) => AlertDialog(
+        scrollable: true,
+        title: Text(l.motivoRechazo),
+        content: Form(
+          key: formulario,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(post.texto('titulo')),
+              const SizedBox(height: 16),
+              TextFormField(
+                autofocus: true,
+                minLines: 3,
+                maxLines: 6,
+                maxLength: 1000,
+                decoration: InputDecoration(
+                  hintText: Localizations.localeOf(context).languageCode == 'en'
+                      ? 'Tell the editor what to change. This message will be emailed.'
+                      : 'Indica al editor qué debe cambiar. Recibirá este mensaje por correo.',
+                  hintMaxLines: 4,
+                ),
+                validator: (v) => (v?.trim().isEmpty ?? true)
+                    ? l.errCampoRequerido
+                    : null,
+                onChanged: (v) => motivo = v.trim(),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogo),
+            child: Text(l.cancelar),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formulario.currentState!.validate()) {
+                Navigator.pop(dialogo, motivo);
+              }
+            },
+            child: Text(l.rechazar),
+          ),
+        ],
+      ),
+    );
+    if (respuesta == null || !context.mounted) return;
+    try {
+      await vm.resolverPublicacion(post.id, aprobar: false, motivo: respuesta);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l.errorGuardarGestion)),
+        );
+      }
+    }
   }
 
   Future<void> _ministryDialog(

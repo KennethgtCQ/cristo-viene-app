@@ -11,6 +11,8 @@ type Plantillas = {
   "autorizacion-parental": { url_autorizacion: string; horas_expiracion: number };
   "registro-aprobado": object;
   "registro-rechazado": object;
+  "publicacion-aprobada": { titulo_publicacion: string; fecha_publicacion: string };
+  "publicacion-rechazada": { titulo_publicacion: string; fecha_revision: string; motivo: string };
   bienvenida: { nombre: string };
   "invitacion-familiar": {
     nombre_invitante: string;
@@ -24,8 +26,7 @@ type Plantillas = {
     dia_semana: string;
     dia: string;
     mes: string;
-    hora_inicio: string;
-    hora_fin: string;
+    horario: string;
     lugar_evento: string;
   };
 };
@@ -62,7 +63,7 @@ export function plantillaCorreo<T extends keyof Plantillas>(
     if (clave === "url_autorizacion" && !String(valor).startsWith("https://")) {
       throw new Error("Enlace de autorización inválido");
     }
-    return escapar(valor);
+    return clave === "motivo" ? escapar(valor).replace(/\r?\n/g, "<br>") : escapar(valor);
   });
   return { html, attachments: [logo] };
 }
