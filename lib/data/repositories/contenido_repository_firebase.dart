@@ -424,31 +424,92 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
     });
   }
 
+  Comentario _comentario(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data()!;
+    final nombre = _texto(data['autorNombre']).trim();
+    return Comentario(
+      id: doc.id,
+      texto: _texto(data['texto']),
+      idAutor: _texto(data['idAutor']),
+      autor: nombre.isEmpty ? 'Usuario' : nombre,
+      fecha: _fecha(data['fechaCreacion']),
+      idPadre: data['idPadre'] as String?,
+      idRaiz: data['idRaiz'] as String?,
+      mencion: data['mencion'] as String?,
+    );
+  }
+
   @override
-  Future<Pagina<Comentario>> paginaComentarios(String coleccion, String id) =>
-      _pagina(
-        _hijos(
-          coleccion,
-          id,
-          'comentarios',
-        ).orderBy('fechaCreacion', descending: true),
-        (d) => (id: d.id, texto: _texto(d.data()?['texto'])),
+  Future<Pagina<Comentario>> paginaComentarios(String coleccion, String id) {
+    final ref = _hijos(coleccion, id, 'comentarios');
+    final conocidos = <String>{};
+    // Una respuesta reciente puede pertenecer a un hilo de otra página.
+    Future<Pagina<Comentario>> agrupar(Pagina<Comentario> pagina) async {
+      final items = pagina.items;
+      final faltantes =
+          items
+              .map((c) => c.idRaiz)
+              .whereType<String>()
+              .where((raiz) => raiz.isNotEmpty && !raiz.contains('/'))
+              .toSet()
+            ..removeAll(conocidos)
+            ..removeAll(items.map((c) => c.id));
+      if (faltantes.isNotEmpty) {
+        final raices = await ref
+            .where(FieldPath.documentId, whereIn: faltantes.toList())
+            .get();
+        items.addAll(raices.docs.map(_comentario));
+      }
+      conocidos.addAll(items.map((c) => c.id));
+      final siguiente = pagina.siguiente;
+      return Pagina(
+        items,
+        siguiente == null ? null : () async => agrupar(await siguiente()),
       );
+    }
+
+    return _pagina(
+      ref.orderBy('fechaCreacion', descending: true),
+      _comentario,
+    ).then(agrupar);
+  }
+
   @override
-  Future<String> comentar(String coleccion, String id, String texto) async {
+  Future<Comentario> comentar(
+    String coleccion,
+    String id,
+    String texto, {
+    Comentario? respuestaA,
+  }) async {
     final uid = _uid;
     final perfil = await _contenido.obtenerPerfil(uid);
+    final nombre = [
+      _texto(perfil?['nombre']),
+      _texto(perfil?['primerApellido']),
+    ].join(' ').trim();
+    final raiz = respuestaA?.idRaiz ?? respuestaA?.id;
     final comentario = await _hijos(coleccion, id, 'comentarios').add({
       'idAutor': uid,
-      'autorNombre': [
-        _texto(perfil?['nombre']),
-        _texto(perfil?['primerApellido']),
-      ].join(' ').trim(),
+      'autorNombre': nombre,
       'autorFotoUrl': _texto(perfil?['fotoUrl']),
       'texto': texto.trim(),
       'fechaCreacion': FieldValue.serverTimestamp(),
+      if (respuestaA != null) ...{
+        'idPadre': respuestaA.id,
+        'idRaiz': raiz,
+        'mencion': respuestaA.autor,
+      },
     });
-    return comentario.id;
+    return Comentario(
+      id: comentario.id,
+      texto: texto.trim(),
+      idAutor: uid,
+      autor: nombre.isEmpty ? 'Usuario' : nombre,
+      fecha: DateTime.now(),
+      idPadre: respuestaA?.id,
+      idRaiz: raiz,
+      mencion: respuestaA?.autor,
+    );
   }
 
   @override

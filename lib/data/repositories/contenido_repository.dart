@@ -28,7 +28,12 @@ abstract class ContenidoRepository {
   Future<bool> reaccion(String coleccion, String id);
   Future<void> reaccionar(String coleccion, String id, bool activar);
   Future<Pagina<Comentario>> paginaComentarios(String coleccion, String id);
-  Future<String> comentar(String coleccion, String id, String texto);
+  Future<Comentario> comentar(
+    String coleccion,
+    String id,
+    String texto, {
+    Comentario? respuestaA,
+  });
   Future<List<Notificacion>> notificaciones();
 }
 
@@ -38,4 +43,18 @@ class Pagina<T> {
   final Future<Pagina<T>> Function()? siguiente;
 }
 
-typedef Comentario = ({String id, String texto});
+class Comentario {
+  const Comentario({
+    required this.id,
+    required this.texto,
+    required this.idAutor,
+    required this.autor,
+    required this.fecha,
+    this.idPadre,
+    this.idRaiz,
+    this.mencion,
+  });
+  final String id, texto, idAutor, autor;
+  final DateTime fecha;
+  final String? idPadre, idRaiz, mencion;
+}

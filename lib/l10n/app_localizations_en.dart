@@ -466,7 +466,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get misPeticionesDescripcion =>
-      'Your requests are archived after 14 days and deleted one year later.';
+      'After 14 days, we archive your request and delete its comments and replies. We delete the request one year later.';
 
   @override
   String get activas => 'Active';

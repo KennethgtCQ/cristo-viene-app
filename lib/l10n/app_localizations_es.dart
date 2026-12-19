@@ -464,7 +464,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get misPeticionesDescripcion =>
-      'Tus peticiones se archivan a los 14 días y se eliminan un año después.';
+      'A los 14 días archivamos tu petición y eliminamos sus comentarios y respuestas. Un año después eliminamos la petición.';
 
   @override
   String get activas => 'Activas';
