@@ -1,56 +1,7 @@
-import {createHash} from "node:crypto";
-import {setTimeout as esperar} from "node:timers/promises";
-import {getAuth} from "firebase-admin/auth";
 import {DocumentData, getFirestore, Timestamp} from "firebase-admin/firestore";
 import {onDocumentUpdated, onDocumentWritten} from "firebase-functions/v2/firestore";
-import {resendApiKey, resendFromEmail} from "./configCorreo";
 import {plantillaCorreo} from "./plantillasCorreo";
-
-const opciones = {secrets: [resendApiKey], maxInstances: 2, concurrency: 2};
-const zona = "America/Costa_Rica";
-const formatoFecha = new Intl.DateTimeFormat("es-CR", {dateStyle: "long", timeZone: zona});
-const texto = (v: unknown) => typeof v === "string" ? v.trim() : "";
-const clave = (id: string) => createHash("sha256").update(id).digest("hex");
-
-// Descartar avisos atrasados para evitar enviar información obsoleta.
-function reciente(fecha: string) {
-  return Date.now() - Date.parse(fecha) < 60 * 60 * 1000;
-}
-
-async function enviar(uid: string, id: string, asunto: string,
-  crear: (correo: string) => ReturnType<typeof plantillaCorreo> & {text: string}) {
-  const usuario = await getAuth().getUser(uid).catch(error => {
-    if (error.code !== "auth/user-not-found") throw error;
-    return null;
-  });
-  if (!usuario?.email || usuario.disabled || !usuario.emailVerified) return false;
-  const solicitud = {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + resendApiKey.value(),
-      "Content-Type": "application/json",
-      "Idempotency-Key": clave(id),
-    },
-    body: JSON.stringify({
-      from: resendFromEmail.value(), to: [usuario.email],
-      subject: asunto + " · Cristo Viene", ...crear(usuario.email),
-    }),
-  };
-  for (const pausa of [0, 1000, 3000]) {
-    if (pausa) await esperar(pausa);
-    const respuesta = await fetch("https://api.resend.com/emails", {
-      ...solicitud, signal: AbortSignal.timeout(6000),
-    }).catch(() => null);
-    if (!respuesta) continue;
-    if (respuesta.ok) return true;
-    const status = respuesta.status;
-    if (![408, 409, 429].includes(status) && status < 500) {
-      console.error("Resend rechazó un correo", {asunto, status});
-      return false;
-    }
-  }
-  throw new Error("Se agotaron los intentos de envío: " + asunto);
-}
+import {enviar, aviso, formatoFecha, opciones, reciente, texto, zona} from "./envioCorreo";
 
 function completo(p: DocumentData) {
   return p.activo === true && !!texto(p.nombre) && !!texto(p.primerApellido)
@@ -65,6 +16,18 @@ export const correoCuenta = onDocumentUpdated({
   const antes = event.data.before.data();
   const perfil = event.data.after.data();
   const estado = perfil.estadoRegistro;
+  if (antes.estadoRegistro === estado && typeof antes.activo === "boolean"
+      && typeof perfil.activo === "boolean" && antes.activo !== perfil.activo
+      && (!estado || estado === "adulto" || estado === "aprobado")) {
+    const actual = await event.data.after.ref.get();
+    if (!actual.exists || actual.get("activo") !== perfil.activo) return;
+    const activa = perfil.activo;
+    await enviar(uid, event.id, activa ? "Cuenta reactivada" : "Cuenta desactivada",
+      correo => aviso(activa ? "cuenta-reactivada" : "cuenta-desactivada", {
+        correo, nombre: texto(perfil.nombre) || "usuario", fecha: formatoFecha.format(new Date(event.time)),
+      }));
+    return;
+  }
   const aprobada = antes.estadoRegistro === "revision" && estado === "aprobado";
   const rechazada = ["correo", "revision"].includes(antes.estadoRegistro) && estado === "rechazado";
   if (aprobada || rechazada) {
@@ -125,6 +88,23 @@ export const correoInvitacionFamiliar = onDocumentWritten({
   if (!event.data || !reciente(event.time)) return;
   const inv = event.data.after.data();
   const previa = event.data.before.data();
+  if (previa?.estado === "pendiente" && inv && ["aceptada", "rechazada"].includes(inv.estado)
+      && inv.idInvitado === event.params.uid && texto(inv.idInvitador)) {
+    const db = getFirestore();
+    const [actual, familia, autor, invitado] = await db.getAll(event.data.after.ref,
+      db.collection("familias").doc(event.params.id), db.collection("usuarios").doc(inv.idInvitador),
+      db.collection("usuarios").doc(event.params.uid));
+    if (!actual.updateTime?.isEqual(event.data.after.updateTime!) || !familia.exists || !autor.get("activo")) return;
+    const aceptada = inv.estado === "aceptada";
+    await enviar(inv.idInvitador, event.id, aceptada ? "Invitación familiar aceptada" : "Invitación familiar rechazada",
+      correo => aviso(aceptada ? "familia-invitacion-aceptada" : "familia-invitacion-rechazada", {
+        correo, nombre: texto(autor.get("nombre")) || "usuario",
+        nombre_invitado: texto(invitado.get("nombre")) || "La persona invitada",
+        nombre_familia: texto(familia.get("nombre")) || "Mi familia",
+        fecha_respuesta: formatoFecha.format(new Date(event.time)),
+      }));
+    return;
+  }
   if (inv?.estado !== "pendiente" || !(inv.expiraEn instanceof Timestamp)
       || inv.expiraEn.toMillis() <= Date.now() || inv.idInvitado !== event.params.uid) return;
   if (previa?.estado === "pendiente" && previa.expiraEn instanceof Timestamp
@@ -148,8 +128,11 @@ export const correoInvitacionFamiliar = onDocumentWritten({
 export const correoAsistenciaEvento = onDocumentWritten({
   ...opciones, document: "eventos/{id}/asistentes/{uid}",
 }, async event => {
-  if (!event.data || !reciente(event.time) || event.data.after.data()?.estado !== "confirmado"
-      || event.data.before.data()?.estado === "confirmado") return;
+  if (!event.data || !reciente(event.time)) return;
+  const antes = event.data.before.data()?.estado;
+  const estado = event.data.after.data()?.estado;
+  const cancelada = antes === "confirmado" && estado === "cancelado";
+  if (!cancelada && (estado !== "confirmado" || antes === "confirmado")) return;
   const db = getFirestore();
   const {id, uid} = event.params;
   const [actual, evento, usuario] = await db.getAll(event.data.after.ref,
@@ -168,6 +151,12 @@ export const correoAsistenciaEvento = onDocumentWritten({
   const lugar = texto(evento.get("lugar")) || "Lugar por confirmar";
   const horario = [inicio, fin].filter(Boolean).join(" – ") || "Horario por confirmar";
   const fechaEvento = formatoFecha.format(dia);
+  if (cancelada) {
+    await enviar(uid, event.id, "Cancelación de asistencia", correo => aviso("evento-asistencia-cancelada", {
+      correo, nombre, nombre_evento: titulo, fecha_evento: fechaEvento, horario, lugar_evento: lugar,
+    }));
+    return;
+  }
   await enviar(uid, event.id, "Asistencia confirmada", correo => ({
     ...plantillaCorreo("confirmacion-evento", {
       correo, nombre, nombre_evento: titulo, fecha_evento: fechaEvento,

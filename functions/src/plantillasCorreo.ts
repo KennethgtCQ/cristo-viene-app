@@ -5,7 +5,102 @@ type VariablesOtp = {
   minutos_expiracion: number;
 } & Record<`digito_${1 | 2 | 3 | 4 | 5 | 6}`, string>;
 
-type Plantillas = {
+export type Plantillas = {
+  "autorizacion-pendiente-revision": {
+    fecha_solicitud: string;
+    nombre_administrador: string;
+  };
+  "autorizacion-recibida": {
+    fecha: string;
+    hora: string;
+    nombre_responsable: string;
+  };
+  "contrasena-modificada": {
+    fecha: string;
+    hora: string;
+    nombre: string;
+  };
+  "cuenta-desactivada": {
+    fecha: string;
+    nombre: string;
+  };
+  "cuenta-reactivada": {
+    fecha: string;
+    nombre: string;
+  };
+  "evento-actualizado": {
+    fecha_evento: string;
+    horario: string;
+    lugar_evento: string;
+    nombre: string;
+    nombre_evento: string;
+    resumen_cambios: string;
+  };
+  "evento-asistencia-cancelada": {
+    fecha_evento: string;
+    horario: string;
+    lugar_evento: string;
+    nombre: string;
+    nombre_evento: string;
+  };
+  "evento-cancelado": {
+    fecha_evento: string;
+    horario: string;
+    lugar_evento: string;
+    nombre: string;
+    nombre_evento: string;
+  };
+  "familia-invitacion-aceptada": {
+    fecha_respuesta: string;
+    nombre: string;
+    nombre_familia: string;
+    nombre_invitado: string;
+  };
+  "familia-invitacion-rechazada": {
+    fecha_respuesta: string;
+    nombre: string;
+    nombre_familia: string;
+    nombre_invitado: string;
+  };
+  "ministerio-aprobada": {
+    horario: string;
+    lugar: string;
+    nombre: string;
+    nombre_lider: string;
+    nombre_ministerio: string;
+  };
+  "ministerio-nuevo-lider": {
+    descripcion_ministerio: string;
+    horario: string;
+    lugar: string;
+    nombre: string;
+    nombre_ministerio: string;
+  };
+  "ministerio-rechazada": {
+    nombre: string;
+    nombre_lider: string;
+    nombre_ministerio: string;
+  };
+  "ministerio-solicitud": {
+    fecha_solicitud: string;
+    nombre_lider: string;
+    nombre_ministerio: string;
+    nombre_solicitante: string;
+  };
+  "ofrenda-confirmada": {
+    fecha_confirmacion: string;
+    moneda: string;
+    monto: string;
+    nombre: string;
+    nombre_iniciativa: string;
+  };
+  "publicacion-pendiente": {
+    fecha_solicitud: string;
+    nombre_administrador: string;
+    nombre_editor: string;
+    tipo_solicitud: string;
+    titulo_publicacion: string;
+  };
   "registro-otp": VariablesOtp;
   "recuperacion-otp": VariablesOtp;
   "autorizacion-parental": { url_autorizacion: string; horas_expiracion: number };
