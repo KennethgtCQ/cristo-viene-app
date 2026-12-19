@@ -3,10 +3,12 @@ import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
 import { defineString } from "firebase-functions/params";
 import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { resendApiKey, resendFromEmail } from "./configCorreo";
+import { plantillaCorreo } from "./plantillasCorreo";
 
 const origen = defineString("AUTORIZACION_PARENTAL_ORIGEN", { default: "" });
 const autorizaciones = "autorizacionesParentales";
 const hora = 3600000;
+const horasEnlace = 48;
 const versionConsentimiento = "1";
 const relaciones = ["madre", "padre", "representante legal"];
 const verificaciones = ["presencial", "contacto verificado"];
@@ -131,7 +133,7 @@ export const enviarAutorizacionParental = onCall({ secrets: [resendApiKey] }, as
       correoResponsable: correo,
       correoAdolescente: perfil.get("correoElectronico"),
       tokenHash: hash(token),
-      enlaceExpiraEn: Timestamp.fromMillis(ahora + 48 * hora),
+      enlaceExpiraEn: Timestamp.fromMillis(ahora + horasEnlace * hora),
       enviadoEn: Timestamp.fromMillis(ahora),
       expiraEn: Timestamp.fromMillis(ahora + 30 * 24 * hora),
     });
@@ -145,7 +147,10 @@ export const enviarAutorizacionParental = onCall({ secrets: [resendApiKey] }, as
       from: resendFromEmail.value(),
       to: [correo],
       subject: "Autorización de registro · Cristo Viene App",
-      text: `Recibimos una solicitud para que autorices una cuenta en Cristo Viene App. Si eres la madre, el padre o la persona representante legal, abre este enlace para revisar la solicitud y responder. Vence en 48 horas.\n\n${url.href}\n\nSi no reconoces esta solicitud, puedes ignorarla o escribir a admin@cristovienecr.com.`,
+      ...plantillaCorreo("autorizacion-parental", {
+        correo, url_autorizacion: url.href, horas_expiracion: horasEnlace,
+      }),
+      text: `Si eres la madre, el padre o la persona representante legal, revisa la solicitud de registro y responde en este enlace. Vence en ${horasEnlace} horas.\n\n${url.href}\n\nSi das tu autorización, la iglesia deberá verificarla y aprobar el registro antes de activar la cuenta. Si rechazas la solicitud, la cuenta seguirá inactiva.\n\nSi no reconoces esta solicitud, puedes ignorarla o escribir a admin@cristovienecr.com.`,
     }),
   });
   if (!respuesta.ok) throw new HttpsError("unavailable", "No se pudo enviar el correo. Intenta más tarde.");

@@ -186,6 +186,9 @@ class AdminRepositoryFirebase implements AdminRepository {
     required bool aprobar,
     String motivo = '',
   }) async {
+    if (!aprobar && motivo.trim().isEmpty) {
+      throw ArgumentError('Indica al editor qué debe corregir.');
+    }
     final ref = _db.collection('boletin').doc(id);
     await _db.runTransaction((transaction) async {
       final snapshot = await transaction.get(ref);
