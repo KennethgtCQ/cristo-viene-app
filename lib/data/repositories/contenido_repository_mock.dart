@@ -6,7 +6,7 @@ class ContenidoRepositoryMock implements ContenidoRepository {
   @override
   Future<List<Evento>> eventosInicio() => eventos();
   @override
-  Future<List<Publicacion>> noticiasInicio() async =>
+  Future<List<Publicacion>> noticiasInicio({bool actualizar = false}) async =>
       (await publicaciones()).take(2).toList();
   @override
   Future<Pagina<Evento>> paginaEventos(bool pasados) async =>
