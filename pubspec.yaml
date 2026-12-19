@@ -126,7 +126,7 @@ flutter:
           weight: 300
           style: italic
         - asset: lib/fonts/Aller_Std_Rg.ttf
-          weight: 400
+          weight: 500
         - asset: lib/fonts/Aller_Std_It.ttf
           weight: 400
           style: italic
@@ -139,4 +139,4 @@ flutter:
     - family: AllerDisplay
       fonts:
         - asset: lib/fonts/AllerDisplay_Std_Rg.ttf
-          weight: 400
+          weight: 500
