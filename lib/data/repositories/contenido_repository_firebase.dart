@@ -578,6 +578,8 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
       fecha: _fecha(data['fechaPublicacion'] ?? data['fechaCreacion']),
       autor: _texto(data['autorNombre']),
       imagenUrl: _texto(data['imagenPortada']),
+      autorFotoUrl: _texto(data['autorFotoUrl']),
+      imagenAdicional: _texto(data['imagenAdicional']),
       destacada: data['destacada'] == true,
       meGustas: _numero(data['contadorLikes']),
       comentarios: _numero(data['contadorComentarios']),

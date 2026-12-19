@@ -85,6 +85,8 @@ class Publicacion {
     required this.fecha,
     required this.autor,
     this.imagenUrl = '',
+    this.autorFotoUrl = '',
+    this.imagenAdicional = '',
     this.destacada = false,
     this.meGustas = 0,
     this.comentarios = 0,
@@ -98,6 +100,8 @@ class Publicacion {
   final DateTime fecha;
   final String autor;
   final String imagenUrl;
+  final String autorFotoUrl;
+  final String imagenAdicional;
   final bool destacada;
   final int meGustas;
   final int comentarios;
