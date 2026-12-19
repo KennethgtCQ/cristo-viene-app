@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../constants/app_icons.dart';
 import '../theme/app_tokens.dart';
 import 'app_icon.dart';
+import 'foto_autor.dart';
 import 'lista_paginada.dart';
 
 class PanelComentarios extends StatefulWidget {
@@ -13,12 +14,14 @@ class PanelComentarios extends StatefulWidget {
     required this.repo,
     required this.uid,
     required this.nombre,
+    this.fotoUrl = '',
     required this.coleccion,
     required this.id,
     required this.alEnviar,
   });
   final ContenidoRepository repo;
   final String uid, nombre, coleccion, id;
+  final String fotoUrl;
   final VoidCallback alEnviar;
 
   @override
@@ -204,7 +207,7 @@ class _PanelComentariosState extends State<PanelComentarios> {
         final (c, nivel) = filas[i];
         final n = cantidades[c.id] ?? 0;
         final abierto = abiertos.contains(c.id);
-        final propio = c.idAutor == widget.uid;
+        final propio = widget.uid.isNotEmpty && c.idAutor == widget.uid;
         final hijo = nivel > 0;
         final ver = ingles(context)
             ? (abierto ? 'Hide' : 'View')
@@ -234,7 +237,7 @@ class _PanelComentariosState extends State<PanelComentarios> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              avatar(c.autor, hijo ? 28 : 36, propio),
+              avatar(c.autor, hijo ? 28 : 36, propio, c.autorFotoUrl),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -330,7 +333,7 @@ class _PanelComentariosState extends State<PanelComentarios> {
     return ingles(context) ? '$valor ago' : 'Hace $valor';
   }
 
-  Widget avatar(String nombre, double size, bool propio) {
+  Widget avatar(String nombre, double size, bool propio, String foto) {
     final t = context.tokens;
     final letras = nombre
         .trim()
@@ -340,15 +343,19 @@ class _PanelComentariosState extends State<PanelComentarios> {
         .map((p) => p.characters.first)
         .join()
         .toUpperCase();
-    return CircleAvatar(
-      radius: size / 2,
-      backgroundColor: propio ? t.acento : t.campoFondo,
-      child: FittedBox(
-        child: Text(
-          letras.isEmpty ? '?' : letras,
-          style: t.cardTitulo.copyWith(
-            fontSize: size == 28 ? 11 : 13,
-            color: propio ? t.sobreAcento : t.principal,
+    return FotoAutor(
+      url: propio && widget.fotoUrl.isNotEmpty ? widget.fotoUrl : foto,
+      tamano: size,
+      alternativa: CircleAvatar(
+        radius: size / 2,
+        backgroundColor: propio ? t.acento : t.campoFondo,
+        child: FittedBox(
+          child: Text(
+            letras.isEmpty ? '?' : letras,
+            style: t.cardTitulo.copyWith(
+              fontSize: size == 28 ? 11 : 13,
+              color: propio ? t.sobreAcento : t.principal,
+            ),
           ),
         ),
       ),
@@ -367,7 +374,7 @@ class _PanelComentariosState extends State<PanelComentarios> {
         minimum: const EdgeInsets.fromLTRB(20, 12, 20, 12),
         child: Row(
           children: [
-            avatar(widget.nombre, 40, true),
+            avatar(widget.nombre, 40, true, widget.fotoUrl),
             const SizedBox(width: 10),
             Expanded(
               child: ListenableBuilder(

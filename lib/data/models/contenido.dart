@@ -107,6 +107,8 @@ class Peticion {
   const Peticion({
     required this.id,
     required this.autor,
+    this.idAutor = '',
+    this.autorFotoUrl = '',
     required this.anonima,
     required this.texto,
     required this.fecha,
@@ -118,6 +120,8 @@ class Peticion {
 
   final String id;
   final String autor;
+  final String idAutor;
+  final String autorFotoUrl;
   final bool anonima;
   final String texto;
   final DateTime fecha;
