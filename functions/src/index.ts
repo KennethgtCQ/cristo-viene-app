@@ -53,7 +53,7 @@ async function enviarOtp(correo: string, codigo: string, tipo: OtpKind): Promise
     body: JSON.stringify({
       from: resendFromEmail.value(),
       to: [correo],
-      ...correoOtp(tipo, codigo, OTP_TTL_MS / 60000),
+      ...correoOtp(tipo, codigo, OTP_TTL_MS / 60000, correo),
     }),
   });
 

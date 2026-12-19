@@ -1,0 +1,68 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+type VariablesOtp = {
+  minutos_expiracion: number;
+} & Record<`digito_${1 | 2 | 3 | 4 | 5 | 6}`, string>;
+
+type Plantillas = {
+  "registro-otp": VariablesOtp;
+  "recuperacion-otp": VariablesOtp;
+  "autorizacion-parental": { url_autorizacion: string; horas_expiracion: number };
+  "registro-aprobado": object;
+  "registro-rechazado": object;
+  bienvenida: { nombre: string };
+  "invitacion-familiar": {
+    nombre_invitante: string;
+    nombre_familia: string;
+    fecha_expiracion: string;
+  };
+  "confirmacion-evento": {
+    nombre: string;
+    nombre_evento: string;
+    fecha_evento: string;
+    dia_semana: string;
+    dia: string;
+    mes: string;
+    hora_inicio: string;
+    hora_fin: string;
+    lugar_evento: string;
+  };
+};
+
+const carpeta = join(__dirname, "..", "email-assets", "plantillas");
+const logo = {
+  filename: "cristo-viene-horizontal.png",
+  content_id: "cristo-viene-cabecera",
+  content_type: "image/png",
+  content: readFileSync(join(carpeta, "cristo-viene-horizontal.png")).toString("base64"),
+};
+const cache = new Map<string, string>();
+
+function escapar(valor: string | number): string {
+  return String(valor).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+}
+
+export function plantillaCorreo<T extends keyof Plantillas>(
+  nombre: T, datos: Plantillas[T] & { correo: string },
+) {
+  let plantilla = cache.get(nombre);
+  if (!plantilla) {
+    plantilla = readFileSync(join(carpeta, nombre + ".html"), "utf8")
+      .replace('src="' + logo.filename + '"', 'src="cid:' + logo.content_id + '"');
+    cache.set(nombre, plantilla);
+  }
+  const variables = new Map(Object.entries(datos));
+  const html = plantilla.replace(/{{(\w+)}}/g, (_, clave: string) => {
+    const valor = variables.get(clave);
+    if (typeof valor !== "string" && typeof valor !== "number") {
+      throw new Error(`Falta la variable ${clave} en ${nombre}`);
+    }
+    if (clave === "url_autorizacion" && !String(valor).startsWith("https://")) {
+      throw new Error("Enlace de autorización inválido");
+    }
+    return escapar(valor);
+  });
+  return { html, attachments: [logo] };
+}
