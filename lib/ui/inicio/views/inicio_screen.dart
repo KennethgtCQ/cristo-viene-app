@@ -445,7 +445,7 @@ class _Acceso extends StatelessWidget {
           child: Column(
             children: [
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 88),
+                constraints: const BoxConstraints(maxWidth: 74),
                 child: AspectRatio(
                   aspectRatio: 1,
                   child: Ink(
