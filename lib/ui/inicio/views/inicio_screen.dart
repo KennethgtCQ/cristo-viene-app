@@ -17,6 +17,7 @@ import '../../../data/models/contenido.dart';
 import '../../../data/repositories/contenido_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/view_models/auth_view_model.dart';
+import '../../boletin/widgets/tarjeta_publicacion.dart';
 import '../../perfil/widgets/avatar_perfil.dart';
 
 class InicioScreen extends StatefulWidget {
@@ -142,7 +143,7 @@ class _InicioScreenState extends State<InicioScreen> {
             ),
             const SizedBox(height: 26),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -166,7 +167,7 @@ class _InicioScreenState extends State<InicioScreen> {
                         children: [
                           for (var i = 0; i < noticias.length; i++) ...[
                             if (i > 0) const SizedBox(height: 12),
-                            _Novedad(publicacion: noticias[i]),
+                            TarjetaPublicacion(publicacion: noticias[i]),
                           ],
                         ],
                       );
@@ -384,73 +385,6 @@ class _ProximoEvento extends StatelessWidget {
             AppIcon(AppIcons.flechaDerecha, size: 18, color: t.terciario),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Novedad extends StatelessWidget {
-  const _Novedad({required this.publicacion});
-  final Publicacion publicacion;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final fecha = DateFormat.yMMMd(Localizations.localeOf(context).toString());
-    return AppCard(
-      fondo: t.esOscuro ? t.campoFondo : t.tarjetaFondo,
-      onTap: () => context.push('/boletin/${publicacion.id}'),
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppSizes.radio),
-            child: SizedBox(
-              width: 96,
-              height: 80,
-              child: AppImagen(url: publicacion.imagenUrl),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  publicacion.titulo,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.cardTitulo.copyWith(
-                    fontWeight: FontWeight.w400,
-                    height: 1.35,
-                  ),
-                ),
-                if (publicacion.resumen.isNotEmpty) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    publicacion.resumen,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.textoBienvenida.copyWith(
-                      fontSize: 11,
-                      height: 1.35,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 6),
-                Text(
-                  fecha.format(publicacion.fecha),
-                  style: t.textoBienvenida.copyWith(
-                    fontSize: 10,
-                    color: t.terciario,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 14),
-          AppIcon(AppIcons.flechaDerecha, size: 18, color: t.terciario),
-        ],
       ),
     );
   }

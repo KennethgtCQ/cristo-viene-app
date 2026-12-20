@@ -10,6 +10,7 @@ import 'package:cv_app/data/repositories/contenido_repository_mock.dart';
 import 'package:cv_app/l10n/app_localizations.dart';
 import 'package:cv_app/ui/auth/view_models/auth_view_model.dart';
 import 'package:cv_app/ui/inicio/views/inicio_screen.dart';
+import 'package:cv_app/ui/boletin/widgets/tarjeta_publicacion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -95,8 +96,13 @@ void main() {
     );
     expect(
       tester.widget<Text>(find.text('Publicación anterior')).style?.fontSize,
-      16,
+      12,
     );
+    final miniatura = find.descendant(
+      of: find.byType(TarjetaPublicacion),
+      matching: find.byType(AppImagen),
+    );
+    expect(tester.getSize(miniatura), const Size(130, 100));
     final biblia = find.byWidgetPredicate(
       (w) => w is AppIcon && w.asset == AppIcons.biblia,
     );
