@@ -1,4 +1,8 @@
 import 'package:cv_app/core/theme/app_theme.dart';
+import 'package:cv_app/core/constants/app_icons.dart';
+import 'package:cv_app/core/widgets/app_card.dart';
+import 'package:cv_app/core/widgets/app_icon.dart';
+import 'package:cv_app/core/widgets/app_imagen.dart';
 import 'package:cv_app/data/models/contenido.dart';
 import 'package:cv_app/data/repositories/auth_repository_mock.dart';
 import 'package:cv_app/data/repositories/contenido_repository.dart';
@@ -16,7 +20,15 @@ class _Noticias extends ContenidoRepositoryMock {
   final recargas = <bool>[];
 
   @override
-  Future<List<Evento>> eventosInicio() async => [];
+  Future<List<Evento>> eventosInicio() async => [
+    Evento(
+      id: 'ejemplo',
+      titulo: 'Encuentro familiar',
+      lugar: 'Templo',
+      inicio: DateTime.now().add(const Duration(days: 1)),
+      fin: DateTime.now().add(const Duration(days: 1, hours: 2)),
+    ),
+  ];
 
   @override
   Future<List<Publicacion>> noticiasInicio({bool actualizar = false}) async {
@@ -51,7 +63,7 @@ void main() {
       ],
     );
     addTearDown(router.dispose);
-    await tester.binding.setSurfaceSize(const Size(450, 1100));
+    await tester.binding.setSurfaceSize(const Size(393, 1100));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MultiProvider(
@@ -71,7 +83,27 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('Publicación anterior'), findsOneWidget);
+    final portada = find.byType(AppImagen).first;
+    final tarjeta = find.byType(AppCard).first;
+    expect(
+      tester.getBottomLeft(portada).dy - tester.getTopLeft(tarjeta).dy,
+      55,
+    );
+    expect(
+      tester.widget<Text>(find.text('Encuentro familiar')).style?.fontSize,
+      16,
+    );
+    expect(
+      tester.widget<Text>(find.text('Publicación anterior')).style?.fontSize,
+      16,
+    );
+    final biblia = find.byWidgetPredicate(
+      (w) => w is AppIcon && w.asset == AppIcons.biblia,
+    );
+    expect(tester.getSize(biblia), const Size.square(40));
+    await tester.binding.setSurfaceSize(const Size(320, 1100));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
     router.push<void>('/boletin');
     await tester.pump(const Duration(milliseconds: 400));
     repo.titulo = 'Publicación más reciente';
