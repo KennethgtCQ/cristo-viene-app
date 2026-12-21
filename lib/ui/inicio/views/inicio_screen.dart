@@ -1,4 +1,4 @@
-import '../../../core/widgets/app_carga.dart';
+import '../../../core/widgets/esqueleto.dart';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -109,6 +109,9 @@ class _InicioScreenState extends State<InicioScreen> {
               child: FutureBuilder<List<Evento>>(
                 future: eventos,
                 builder: (context, snap) {
+                  if (!snap.hasData && !snap.hasError) {
+                    return const EsqueletoTarjeta(TipoTarjeta.evento);
+                  }
                   final proximo = snap.data
                       ?.where((e) => e.esProximo)
                       .firstOrNull;
@@ -127,9 +130,7 @@ class _InicioScreenState extends State<InicioScreen> {
                                 },
                                 child: Text(l10n.reintentar),
                               )
-                            : snap.hasData
-                            ? _Vacio(texto: l10n.sinContenido)
-                            : const AppCarga(),
+                            : _Vacio(texto: l10n.sinContenido),
                       ),
                     ),
                   );
@@ -158,7 +159,15 @@ class _InicioScreenState extends State<InicioScreen> {
                           child: Text(l10n.reintentar),
                         );
                       }
-                      if (!snap.hasData) return const Center(child: AppCarga());
+                      if (!snap.hasData) {
+                        return const Column(
+                          children: [
+                            EsqueletoTarjeta(TipoTarjeta.publicacion),
+                            SizedBox(height: 12),
+                            EsqueletoTarjeta(TipoTarjeta.publicacion),
+                          ],
+                        );
+                      }
                       final noticias = snap.data!.take(2).toList();
                       if (noticias.isEmpty) {
                         return _Vacio(texto: l10n.sinContenido);
@@ -254,7 +263,7 @@ class _Portada extends StatelessWidget {
                             label: l.miPerfil,
                             child: InkWell(
                               customBorder: const CircleBorder(),
-                              onTap: () => context.go('/mas'),
+                              onTap: () => context.push('/perfil/editar'),
                               child: AvatarPerfil(
                                 radio: 20,
                                 nombre: usuario?.nombreCompleto ?? '',

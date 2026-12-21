@@ -1,3 +1,4 @@
+import '../../../core/widgets/esqueleto.dart';
 import '../../../core/widgets/lista_paginada.dart';
 
 import 'package:flutter/material.dart';
@@ -65,7 +66,7 @@ class _OracionesScreenState extends State<OracionesScreen> {
             ),
             Expanded(
               child: ListaPaginada<Peticion>(
-                cargaDePantalla: true,
+                esqueleto: const EsqueletoLista(TipoTarjeta.oracion, portada: 150),
                 key: ValueKey(version),
                 primera: context.read<ContenidoRepository>().paginaOraciones,
                 id: (p) => p.id,

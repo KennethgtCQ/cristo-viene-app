@@ -10,6 +10,7 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_encabezado.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_imagen.dart';
+import '../../../core/widgets/esqueleto.dart';
 import '../../../core/widgets/lista_paginada.dart';
 import '../../../data/models/contenido.dart';
 import '../../../data/repositories/contenido_repository.dart';
@@ -74,7 +75,7 @@ class BoletinScreen extends StatelessWidget {
                 ),
                 Expanded(
                   child: ListaPaginada<Publicacion>(
-                    cargaDePantalla: true,
+                    esqueleto: const EsqueletoLista(TipoTarjeta.publicacion, portada: 314, margen: _margen),
                     porScroll: true,
                     primera: repo.paginaBoletin,
                     id: (p) => p.id,
@@ -128,7 +129,12 @@ class BoletinScreen extends StatelessWidget {
                             );
                           }
                           final indice = i - 2;
-                          if (indice == todas.length) return pie;
+                          if (indice == todas.length) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: _margen),
+                              child: pie,
+                            );
+                          }
                           final p = todas[indice];
                           return Padding(
                             padding: EdgeInsets.fromLTRB(
