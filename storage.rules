@@ -47,6 +47,11 @@ service firebase.storage {
       allow delete: if administrador();
     }
 
+    match /miembros/{uid}/{archivo} {
+      allow get: if autenticado() && (request.auth.uid == uid || administrador());
+      allow write: if false;
+    }
+
     match /eventos/{idEvento}/{archivo} {
       allow read: if true;
       allow create, update: if administrador() && imagenValida(500 * 1024);

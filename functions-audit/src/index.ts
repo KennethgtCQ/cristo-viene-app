@@ -107,3 +107,5 @@ export { audioPredicaSoundCloud, catalogoPredicasSoundCloud } from "./soundcloud
 export * from "./contenido";
 
 export { mantenerPeticiones } from "./vigenciaPeticiones";
+
+export { solicitarMembresia, guardarDireccionPersonal, sincronizarContactoMiembro } from "./solicitudMiembro";

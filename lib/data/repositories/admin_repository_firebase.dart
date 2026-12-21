@@ -275,6 +275,7 @@ class AdminRepositoryFirebase implements AdminRepository {
       await ref.set(value);
     } else {
       value.remove('idAutor');
+      value.remove('contadorAsistentes');
       await ref.set(value, SetOptions(merge: true));
     }
   }

@@ -39,6 +39,7 @@ abstract interface class MinisterioGestionRepository {
     required DateTime fecha,
     required String horaInicio,
     required String horaFin,
+    bool membresia = false,
   });
   Future<void> cancelarEvento({
     required String idMinisterio,

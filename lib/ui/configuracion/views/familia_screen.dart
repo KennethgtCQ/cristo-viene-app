@@ -142,7 +142,12 @@ class _FamiliaState extends State<FamiliaScreen> {
                                 ],
                                 onChanged: (f) => setState(() => elegida = f),
                               ),
-                            if (id != null) _menu(context),
+                            if (id != null) _menu(context)
+                            else ItemMenuMas(
+                              icono: AppIcons.biblia,
+                              etiqueta: l10n.direccion,
+                              onTap: () => context.push('/configuracion/familia/direccion'),
+                            ),
                           ],
                         );
                       },

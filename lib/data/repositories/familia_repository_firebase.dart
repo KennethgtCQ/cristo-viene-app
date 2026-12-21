@@ -71,7 +71,15 @@ class FamiliaRepositoryFirebase implements FamiliaRepository {
 
   @override
   Future<DireccionHogar> direccion() async {
-    final d = (await (await _ref()).get()).data()?['direccion'] ?? {};
+    final perfil = await db.collection('usuarios').doc(uid).get();
+    var d = perfil.data()?['direccion'] as Map<String, dynamic>?;
+    if (d == null || d.isEmpty) {
+      final id = seleccion[uid] ?? (await familias()).firstOrNull;
+      if (id != null) {
+        d = (await db.collection('familias').doc(id).get()).data()?['direccion'];
+      }
+    }
+    d ??= {};
     return DireccionHogar(
       provincia: d['provincia'] ?? '',
       canton: d['canton'] ?? '',
@@ -90,13 +98,12 @@ class FamiliaRepositoryFirebase implements FamiliaRepository {
   }
 
   @override
-  Future<void> guardarDireccion(DireccionHogar d) async =>
-      (await _ref()).update({
-        'direccion.provincia': d.provincia,
-        'direccion.canton': d.canton,
-        'direccion.distrito': d.distrito,
-        'fechaActualizacion': FieldValue.serverTimestamp(),
-      });
+  Future<void> guardarDireccion(DireccionHogar d) async {
+    await FirebaseFunctions.instance.httpsCallable('guardarDireccionPersonal').call({
+      'direccion': {'provincia': d.provincia, 'canton': d.canton, 'distrito': d.distrito},
+      'idFamilia': seleccion[uid],
+    });
+  }
   @override
   Future<void> guardarContactoEmergencia(ContactoEmergencia d) async =>
       (await _ref()).update({

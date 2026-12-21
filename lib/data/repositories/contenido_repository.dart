@@ -13,6 +13,7 @@ abstract class ContenidoRepository {
   Future<Pagina<Peticion>> paginaOraciones();
   Future<Evento?> evento(String id);
   Future<String?> estadoAsistenciaEvento(String idEvento);
+  Future<String> solicitarMembresia(String idEvento, Map<String, dynamic> datos);
   Future<void> cambiarAsistenciaEvento(String idEvento, String estado);
   Future<Pagina<Predica>> predicas(String consulta);
   Future<List<Ministerio>> ministerios();

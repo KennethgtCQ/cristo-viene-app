@@ -7,8 +7,11 @@ class ImagenSubidaService {
   static const _limiteOriginal = 12 * 1024 * 1024;
   static const _limiteComprimida = 500 * 1024;
 
-  static Future<Uint8List?> elegir({bool logo = false}) async {
-    final archivo = await ImagePicker().pickImage(source: ImageSource.gallery);
+  static Future<Uint8List?> elegir({
+    bool logo = false,
+    ImageSource source = ImageSource.gallery,
+  }) async {
+    final archivo = await ImagePicker().pickImage(source: source);
     if (archivo == null) return null;
     if (await archivo.length() > _limiteOriginal) {
       throw const FormatException('tamano-original');

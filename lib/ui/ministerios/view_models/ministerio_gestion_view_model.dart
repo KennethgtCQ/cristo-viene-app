@@ -102,6 +102,7 @@ class MinisterioGestionViewModel extends ChangeNotifier {
     required DateTime fecha,
     required String horaInicio,
     required String horaFin,
+    bool membresia = false,
   }) => _guardar(() async {
     await _repository.crearEvento(
       idMinisterio: idMinisterio,
@@ -111,6 +112,7 @@ class MinisterioGestionViewModel extends ChangeNotifier {
       fecha: fecha,
       horaInicio: horaInicio,
       horaFin: horaFin,
+      membresia: membresia,
     );
     eventos = await _repository.eventos(idMinisterio);
   });

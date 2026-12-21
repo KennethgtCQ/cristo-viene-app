@@ -328,6 +328,12 @@ service cloud.firestore {
       }
     }
 
+    match /miembros/{uid} {
+      allow get: if propietario(uid) || administrador();
+      allow list: if administrador();
+      allow write: if false;
+    }
+
     match /eventos/{idEvento} {
       function liderDelEvento() {
         let idMinisterio = resource.data.get('idMinisterio', null);
@@ -374,7 +380,9 @@ service cloud.firestore {
       allow delete: if administrador();
       match /asistentes/{uid} {
         function estadoValido(estado) {
-          return estado in ['confirmado', 'cancelado', 'interesado'];
+          return estado in ['confirmado', 'cancelado', 'interesado']
+            && (estado != 'confirmado'
+              || get(/databases/$(database)/documents/eventos/$(idEvento)).data.get('membresia', false) == false);
         }
         function deltaConfirmados(antes, despues) {
           return (despues == 'confirmado' ? 1 : 0)
