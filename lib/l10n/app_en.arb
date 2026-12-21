@@ -318,6 +318,8 @@
   "eventoCancelado": "The event was canceled.",
   "eventoCreado": "Event created.",
   "detalleEvento": "Event details",
+  "agregarAlCalendario": "Add to calendar",
+  "errorAbrirCalendario": "Could not open the calendar. Check your calendar app and its permissions.",
   "inscribirmeEvento": "Confirm attendance",
   "cancelarInscripcionEvento": "Cancel attendance",
   "asistenciaConfirmadaEvento": "Your attendance is confirmed.",

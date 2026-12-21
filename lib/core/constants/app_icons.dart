@@ -26,6 +26,7 @@ abstract final class AppIcons {
   static const ofrendar = '$_base/ofrendar.svg';
   static const oraciones = '$_base/oraciones.svg';
   static const calendario = navEventos;
+  static const calendarioAgregar = '$_base/calendario_agregar.svg';
   static const grupo = '$_base/grupo.svg';
   static const buscar = '$_base/buscar.svg';
   static const flechaDerecha = '$_base/flecha_derecha.svg';
