@@ -708,6 +708,7 @@ Future<void> _nuevoEvento(BuildContext context, String idMinisterio) async {
           DateTime fecha,
           String inicio,
           String fin,
+          bool membresia,
         })
       >(context: context, builder: (_) => const _DialogoEvento());
   if (datos == null || !context.mounted) return;
@@ -721,6 +722,7 @@ Future<void> _nuevoEvento(BuildContext context, String idMinisterio) async {
       fecha: datos.fecha,
       horaInicio: datos.inicio,
       horaFin: datos.fin,
+      membresia: datos.membresia,
     );
     if (context.mounted) _aviso(context, l10n.eventoCreado);
   } catch (_) {
@@ -740,6 +742,7 @@ class _DialogoEventoState extends State<_DialogoEvento> {
   final _lugar = TextEditingController();
   DateTime _fecha = DateTime.now();
   TimeOfDay _inicio = const TimeOfDay(hour: 10, minute: 0);
+  bool _membresia = false;
   TimeOfDay _fin = const TimeOfDay(hour: 11, minute: 0);
 
   @override
@@ -771,6 +774,12 @@ class _DialogoEventoState extends State<_DialogoEvento> {
             ),
             const SizedBox(height: 10),
             AppTextField(hint: l10n.descripcion, controller: _texto),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.membresia),
+              value: _membresia,
+              onChanged: (v) => setState(() => _membresia = v),
+            ),
             const SizedBox(height: 10),
             AppTextField(
               hint: l10n.lugar,
@@ -842,6 +851,7 @@ class _DialogoEventoState extends State<_DialogoEvento> {
                   fecha: _fecha,
                   inicio: _hora(_inicio),
                   fin: _hora(_fin),
+                  membresia: _membresia,
                 )),
           child: Text(l10n.guardar),
         ),

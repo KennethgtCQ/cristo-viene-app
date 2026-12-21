@@ -379,6 +379,12 @@ class ContenidoRepositoryMock implements ContenidoRepository {
       _asistenciasEvento[idEvento];
 
   @override
+  Future<String> solicitarMembresia(String idEvento, Map<String, dynamic> datos) async {
+    await cambiarAsistenciaEvento(idEvento, 'confirmado');
+    return datos['telefono'] as String;
+  }
+
+  @override
   Future<void> cambiarAsistenciaEvento(String idEvento, String estado) async {
     final indice = _eventos.indexWhere((evento) => evento.id == idEvento);
     if (indice < 0) throw StateError('Evento no encontrado.');
@@ -396,6 +402,7 @@ class ContenidoRepositoryMock implements ContenidoRepository {
       lugar: evento.lugar,
       imagenUrl: evento.imagenUrl,
       texto: evento.texto,
+      membresia: evento.membresia,
       contadorAsistentes: evento.contadorAsistentes + cambio,
     );
     _asistenciasEvento[idEvento] = estado;

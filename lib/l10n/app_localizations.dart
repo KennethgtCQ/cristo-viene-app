@@ -1892,6 +1892,252 @@ abstract class AppLocalizations {
   /// **'No se pudo abrir el calendario. Revisa la app de calendario y sus permisos.'**
   String get errorAbrirCalendario;
 
+  /// No description provided for @elegirProvincia.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona la provincia'**
+  String get elegirProvincia;
+
+  /// No description provided for @elegirCanton.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona el cantón'**
+  String get elegirCanton;
+
+  /// No description provided for @elegirDistrito.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona el distrito'**
+  String get elegirDistrito;
+
+  /// No description provided for @memAnterior.
+  ///
+  /// In es, this message translates to:
+  /// **'Anterior'**
+  String get memAnterior;
+
+  /// No description provided for @memSiguiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get memSiguiente;
+
+  /// No description provided for @memEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar solicitud'**
+  String get memEnviar;
+
+  /// No description provided for @memSi.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí'**
+  String get memSi;
+
+  /// No description provided for @memNo.
+  ///
+  /// In es, this message translates to:
+  /// **'No'**
+  String get memNo;
+
+  /// No description provided for @memGaleria.
+  ///
+  /// In es, this message translates to:
+  /// **'Galería'**
+  String get memGaleria;
+
+  /// No description provided for @memFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Que sea de cerca, no de cuerpo completo.'**
+  String get memFoto;
+
+  /// No description provided for @memContacto.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo usaremos para contactarte.'**
+  String get memContacto;
+
+  /// No description provided for @memDonde.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige tu provincia, luego el cantón y el distrito.'**
+  String get memDonde;
+
+  /// No description provided for @memFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el mes y el año (MM/AA).'**
+  String get memFecha;
+
+  /// No description provided for @memVarios.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes elegir uno o varios.'**
+  String get memVarios;
+
+  /// No description provided for @memRequerido.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa este paso para continuar.'**
+  String get memRequerido;
+
+  /// No description provided for @memTelError.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe los 8 dígitos de tu número.'**
+  String get memTelError;
+
+  /// No description provided for @memGracias.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Gracias por tu solicitud!'**
+  String get memGracias;
+
+  /// No description provided for @memConfirmado.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibimos tu solicitud de membresía y confirmamos tu asistencia al evento.'**
+  String get memConfirmado;
+
+  /// No description provided for @memCivil.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado civil'**
+  String get memCivil;
+
+  /// No description provided for @memDesde.
+  ///
+  /// In es, this message translates to:
+  /// **'Asiste desde'**
+  String get memDesde;
+
+  /// No description provided for @memBautizo.
+  ///
+  /// In es, this message translates to:
+  /// **'Bautizado en agua'**
+  String get memBautizo;
+
+  /// No description provided for @memRecibe.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibe discipulado'**
+  String get memRecibe;
+
+  /// No description provided for @memGrupo.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos de discipulado'**
+  String get memGrupo;
+
+  /// No description provided for @memDa.
+  ///
+  /// In es, this message translates to:
+  /// **'Da discipulado'**
+  String get memDa;
+
+  /// No description provided for @memSirve.
+  ///
+  /// In es, this message translates to:
+  /// **'Sirve en ministerio'**
+  String get memSirve;
+
+  /// No description provided for @memEquipo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ministerios o equipos'**
+  String get memEquipo;
+
+  /// No description provided for @memImagen.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto'**
+  String get memImagen;
+
+  /// No description provided for @memSeleccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionados'**
+  String get memSeleccion;
+
+  /// No description provided for @memPregunta0.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntanos, ¿cuál es tu estado civil?'**
+  String get memPregunta0;
+
+  /// No description provided for @memPregunta1.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuál es tu número de teléfono móvil?'**
+  String get memPregunta1;
+
+  /// No description provided for @memPregunta2.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dónde vives?'**
+  String get memPregunta2;
+
+  /// No description provided for @memPregunta3.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Desde cuándo asistes a Cristo Viene?'**
+  String get memPregunta3;
+
+  /// No description provided for @memPregunta4.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Has sido bautizado(a) en agua en una iglesia cristiana evangélica?'**
+  String get memPregunta4;
+
+  /// No description provided for @memPregunta5.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Recibes discipulado?'**
+  String get memPregunta5;
+
+  /// No description provided for @memPregunta6.
+  ///
+  /// In es, this message translates to:
+  /// **'¿En qué grupo(s) de discipulado estás?'**
+  String get memPregunta6;
+
+  /// No description provided for @memPregunta7.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Das discipulado?'**
+  String get memPregunta7;
+
+  /// No description provided for @memPregunta8.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Sirves en algún ministerio o equipo de trabajo?'**
+  String get memPregunta8;
+
+  /// No description provided for @memPregunta9.
+  ///
+  /// In es, this message translates to:
+  /// **'¿En qué ministerio(s) o equipo(s) sirves?'**
+  String get memPregunta9;
+
+  /// No description provided for @memPregunta10.
+  ///
+  /// In es, this message translates to:
+  /// **'Sube una foto donde se distinga bien tu rostro'**
+  String get memPregunta10;
+
+  /// No description provided for @memPregunta11.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa tus respuestas antes de enviar'**
+  String get memPregunta11;
+
+  /// No description provided for @membresia.
+  ///
+  /// In es, this message translates to:
+  /// **'Membresía'**
+  String get membresia;
+
   /// No description provided for @inscribirmeEvento.
   ///
   /// In es, this message translates to:

@@ -958,6 +958,131 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo abrir el calendario. Revisa la app de calendario y sus permisos.';
 
   @override
+  String get elegirProvincia => 'Selecciona la provincia';
+
+  @override
+  String get elegirCanton => 'Selecciona el cantón';
+
+  @override
+  String get elegirDistrito => 'Selecciona el distrito';
+
+  @override
+  String get memAnterior => 'Anterior';
+
+  @override
+  String get memSiguiente => 'Siguiente';
+
+  @override
+  String get memEnviar => 'Enviar solicitud';
+
+  @override
+  String get memSi => 'Sí';
+
+  @override
+  String get memNo => 'No';
+
+  @override
+  String get memGaleria => 'Galería';
+
+  @override
+  String get memFoto => 'Que sea de cerca, no de cuerpo completo.';
+
+  @override
+  String get memContacto => 'Lo usaremos para contactarte.';
+
+  @override
+  String get memDonde => 'Elige tu provincia, luego el cantón y el distrito.';
+
+  @override
+  String get memFecha => 'Escribe el mes y el año (MM/AA).';
+
+  @override
+  String get memVarios => 'Puedes elegir uno o varios.';
+
+  @override
+  String get memRequerido => 'Completa este paso para continuar.';
+
+  @override
+  String get memTelError => 'Escribe los 8 dígitos de tu número.';
+
+  @override
+  String get memGracias => '¡Gracias por tu solicitud!';
+
+  @override
+  String get memConfirmado =>
+      'Recibimos tu solicitud de membresía y confirmamos tu asistencia al evento.';
+
+  @override
+  String get memCivil => 'Estado civil';
+
+  @override
+  String get memDesde => 'Asiste desde';
+
+  @override
+  String get memBautizo => 'Bautizado en agua';
+
+  @override
+  String get memRecibe => 'Recibe discipulado';
+
+  @override
+  String get memGrupo => 'Grupos de discipulado';
+
+  @override
+  String get memDa => 'Da discipulado';
+
+  @override
+  String get memSirve => 'Sirve en ministerio';
+
+  @override
+  String get memEquipo => 'Ministerios o equipos';
+
+  @override
+  String get memImagen => 'Foto';
+
+  @override
+  String get memSeleccion => 'Seleccionados';
+
+  @override
+  String get memPregunta0 => 'Cuéntanos, ¿cuál es tu estado civil?';
+
+  @override
+  String get memPregunta1 => '¿Cuál es tu número de teléfono móvil?';
+
+  @override
+  String get memPregunta2 => '¿Dónde vives?';
+
+  @override
+  String get memPregunta3 => '¿Desde cuándo asistes a Cristo Viene?';
+
+  @override
+  String get memPregunta4 =>
+      '¿Has sido bautizado(a) en agua en una iglesia cristiana evangélica?';
+
+  @override
+  String get memPregunta5 => '¿Recibes discipulado?';
+
+  @override
+  String get memPregunta6 => '¿En qué grupo(s) de discipulado estás?';
+
+  @override
+  String get memPregunta7 => '¿Das discipulado?';
+
+  @override
+  String get memPregunta8 => '¿Sirves en algún ministerio o equipo de trabajo?';
+
+  @override
+  String get memPregunta9 => '¿En qué ministerio(s) o equipo(s) sirves?';
+
+  @override
+  String get memPregunta10 => 'Sube una foto donde se distinga bien tu rostro';
+
+  @override
+  String get memPregunta11 => 'Revisa tus respuestas antes de enviar';
+
+  @override
+  String get membresia => 'Membresía';
+
+  @override
   String get inscribirmeEvento => 'Confirmar asistencia';
 
   @override

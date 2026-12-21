@@ -9,6 +9,7 @@ class Evento {
     required this.lugar,
     this.imagenUrl = '',
     this.idMinisterio,
+    this.membresia = false,
     this.contadorAsistentes = 0,
     this.texto = '',
   });
@@ -20,6 +21,7 @@ class Evento {
   final String lugar;
   final String imagenUrl;
   final String? idMinisterio;
+  final bool membresia;
   final int contadorAsistentes;
   final String texto;
 

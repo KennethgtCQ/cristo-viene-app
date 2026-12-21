@@ -195,6 +195,14 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
   }
 
   @override
+  Future<String> solicitarMembresia(String idEvento, Map<String, dynamic> datos) async {
+    final respuesta = await FirebaseFunctions.instance
+        .httpsCallable('solicitarMembresia')
+        .call({...datos, 'idEvento': idEvento});
+    return respuesta.data['telefono'] as String;
+  }
+
+  @override
   Future<void> cambiarAsistenciaEvento(String idEvento, String estado) async {
     final uid = _auth.uidActual;
     if (uid == null) throw StateError('Inicia sesión para inscribirte.');
@@ -547,6 +555,7 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
       fin: _conHora(fecha, data['horaFin']),
       lugar: _texto(data['lugar']),
       imagenUrl: _texto(data['imagenPortada']),
+      membresia: data['membresia'] == true,
       contadorAsistentes: _numero(data['contadorAsistentes']),
       texto: _texto(data['texto']),
     );

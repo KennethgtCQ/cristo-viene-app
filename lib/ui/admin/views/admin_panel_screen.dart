@@ -1494,6 +1494,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
       liberarControles();
       return;
     }
+    var membresia = event?.booleano('membresia') ?? false;
     final horarioValido =
         horaFin.hour * 60 + horaFin.minute >
         horaInicio.hour * 60 + horaInicio.minute;
@@ -1522,6 +1523,12 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
               controller: place,
               hint: l10n.lugar,
               mostrarEtiqueta: true,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.membresia),
+              value: membresia,
+              onChanged: (v) => refrescar(() => membresia = v),
             ),
             const SizedBox(height: 12),
             if (portada case final bytes?)
@@ -1585,6 +1592,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
           'fecha': date,
           'horaInicio': values[3],
           'horaFin': values[4],
+          'membresia': membresia,
           'activo': true,
           'idMinisterio': event?.datos['idMinisterio'],
           'idCategoria': event?.datos['idCategoria'],

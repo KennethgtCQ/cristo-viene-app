@@ -275,6 +275,7 @@ class MinisterioGestionRepositoryFirebase
     required DateTime fecha,
     required String horaInicio,
     required String horaFin,
+    bool membresia = false,
   }) async {
     await _db.collection('eventos').add({
       'idAutor': _service.uid,
@@ -287,6 +288,7 @@ class MinisterioGestionRepositoryFirebase
       'fecha': Timestamp.fromDate(fecha),
       'horaInicio': horaInicio,
       'horaFin': horaFin,
+      'membresia': membresia,
       'contadorAsistentes': 0,
       'activo': true,
       'fechaCreacion': FieldValue.serverTimestamp(),

@@ -1,3 +1,4 @@
+import 'membresia_screen.dart';
 import '../../../core/constants/app_icons.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_carga.dart';
@@ -42,7 +43,9 @@ class _EventoDetalleScreenState extends State<EventoDetalleScreen> {
   }
 
   Future<void> _agregarAlCalendario(Evento evento) async {
-    if (_guardando || _abriendoCalendario || _estadoAsistencia != 'confirmado') {
+    if (_guardando ||
+        _abriendoCalendario ||
+        _estadoAsistencia != 'confirmado') {
       return;
     }
     setState(() => _abriendoCalendario = true);
@@ -61,15 +64,25 @@ class _EventoDetalleScreenState extends State<EventoDetalleScreen> {
     }
   }
 
-  Future<void> _cambiarAsistencia(AppLocalizations l10n) async {
+  Future<void> _cambiarAsistencia(AppLocalizations l10n, Evento evento) async {
     final anterior = _estadoAsistencia;
     final nuevo = anterior == 'confirmado' ? 'cancelado' : 'confirmado';
     setState(() => _guardando = true);
     try {
-      await context.read<ContenidoRepository>().cambiarAsistenciaEvento(
-        widget.idEvento,
-        nuevo,
-      );
+      if (evento.membresia && nuevo == 'confirmado') {
+        final enviado = await Navigator.of(context, rootNavigator: true)
+            .push<bool>(
+              MaterialPageRoute(
+                builder: (_) => MembresiaScreen(idEvento: evento.id),
+              ),
+            );
+        if (enviado != true) return;
+      } else {
+        await context.read<ContenidoRepository>().cambiarAsistenciaEvento(
+          widget.idEvento,
+          nuevo,
+        );
+      }
       if (!mounted) return;
       setState(() {
         _estadoAsistencia = nuevo;
@@ -201,7 +214,7 @@ class _EventoDetalleScreenState extends State<EventoDetalleScreen> {
                                   style: estiloBoton,
                                   onPressed: _guardando || _abriendoCalendario
                                       ? null
-                                      : () => _cambiarAsistencia(l10n),
+                                      : () => _cambiarAsistencia(l10n, evento),
                                   child: _guardando
                                       ? const SizedBox.square(
                                           dimension: 20,

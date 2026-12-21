@@ -70,6 +70,12 @@ class AuthViewModel extends ChangeNotifier {
   bool get hayRecuperacionPendiente => _idOtpRecuperacion != null;
   bool get recuperacionVerificada => _codigoRecuperacion != null;
 
+  void reflejarTelefonoGuardado(String uid, String telefono) {
+    if (_usuario?.idUsuario != uid) return;
+    _usuario = _usuario?.copyWith(telefono: telefono);
+    notifyListeners();
+  }
+
   void reflejarFotoGuardada(String uid, String url) {
     if (_usuario?.idUsuario != uid) return;
     _usuario = _usuario?.copyWith(fotoUrl: url);

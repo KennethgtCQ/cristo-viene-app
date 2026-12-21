@@ -952,6 +952,131 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open the calendar. Check your calendar app and its permissions.';
 
   @override
+  String get elegirProvincia => 'Choose a province';
+
+  @override
+  String get elegirCanton => 'Choose a canton';
+
+  @override
+  String get elegirDistrito => 'Choose a district';
+
+  @override
+  String get memAnterior => 'Previous';
+
+  @override
+  String get memSiguiente => 'Next';
+
+  @override
+  String get memEnviar => 'Submit request';
+
+  @override
+  String get memSi => 'Yes';
+
+  @override
+  String get memNo => 'No';
+
+  @override
+  String get memGaleria => 'Gallery';
+
+  @override
+  String get memFoto => 'Use a close-up of your face.';
+
+  @override
+  String get memContacto => 'We will use it to contact you.';
+
+  @override
+  String get memDonde => 'Choose a province, then a canton and district.';
+
+  @override
+  String get memFecha => 'Enter the month and year (MM/YY).';
+
+  @override
+  String get memVarios => 'Choose one or more.';
+
+  @override
+  String get memRequerido => 'Complete this step to continue.';
+
+  @override
+  String get memTelError => 'Enter your 8-digit phone number.';
+
+  @override
+  String get memGracias => 'Thank you for applying!';
+
+  @override
+  String get memConfirmado =>
+      'We received your membership application and confirmed your attendance.';
+
+  @override
+  String get memCivil => 'Marital status';
+
+  @override
+  String get memDesde => 'Attending since';
+
+  @override
+  String get memBautizo => 'Baptized in water';
+
+  @override
+  String get memRecibe => 'Receives discipleship';
+
+  @override
+  String get memGrupo => 'Discipleship groups';
+
+  @override
+  String get memDa => 'Leads discipleship';
+
+  @override
+  String get memSirve => 'Serves in a ministry';
+
+  @override
+  String get memEquipo => 'Ministries or teams';
+
+  @override
+  String get memImagen => 'Photo';
+
+  @override
+  String get memSeleccion => 'Selected';
+
+  @override
+  String get memPregunta0 => 'What is your marital status?';
+
+  @override
+  String get memPregunta1 => 'What is your mobile phone number?';
+
+  @override
+  String get memPregunta2 => 'Where do you live?';
+
+  @override
+  String get memPregunta3 => 'When did you start attending Cristo Viene?';
+
+  @override
+  String get memPregunta4 =>
+      'Have you been baptized in water in an evangelical Christian church?';
+
+  @override
+  String get memPregunta5 => 'Do you receive discipleship?';
+
+  @override
+  String get memPregunta6 => 'Which discipleship groups do you attend?';
+
+  @override
+  String get memPregunta7 => 'Do you lead discipleship?';
+
+  @override
+  String get memPregunta8 => 'Do you serve in a ministry or team?';
+
+  @override
+  String get memPregunta9 => 'Which ministries or teams do you serve in?';
+
+  @override
+  String get memPregunta10 => 'Upload a photo that clearly shows your face';
+
+  @override
+  String get memPregunta11 => 'Review your answers before submitting';
+
+  @override
+  String get membresia => 'Membership';
+
+  @override
   String get inscribirmeEvento => 'Confirm attendance';
 
   @override
