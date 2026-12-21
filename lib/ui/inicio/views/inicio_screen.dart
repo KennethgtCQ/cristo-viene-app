@@ -341,7 +341,7 @@ class _ProximoEvento extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 81),
               decoration: BoxDecoration(
                 color: t.opcionFondo,
-                borderRadius: BorderRadius.circular(AppSizes.radio),
+                borderRadius: BorderRadius.circular(10),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 3),
               child: Column(

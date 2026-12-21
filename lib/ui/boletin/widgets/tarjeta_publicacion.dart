@@ -28,7 +28,7 @@ class TarjetaPublicacion extends StatelessWidget {
         builder: (context, constraints) => Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(AppSizes.radio),
+              borderRadius: BorderRadius.circular(10),
               child: SizedBox(
                 width: (constraints.maxWidth * .44).clamp(0.0, 130.0),
                 height: 100,
