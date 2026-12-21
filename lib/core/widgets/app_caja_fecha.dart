@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../constants/app_sizes.dart';
 import '../theme/app_tokens.dart';
 
 /// Caja con día de la semana, número y mes (usada en eventos).
