@@ -6,6 +6,7 @@ abstract class ContenidoRepository {
   Future<List<Publicacion>> noticiasInicio({bool actualizar = false});
   Future<Pagina<Evento>> paginaEventos(bool pasados);
   Future<Map<String, String>> categoriasMinisterios();
+  Stream<bool> hayAvisosSinLeer();
   Future<Pagina<Notificacion>> paginaAvisos();
   Future<Pagina<Peticion>> paginaPropias();
   Future<Pagina<Publicacion>> paginaBoletin();

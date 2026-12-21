@@ -56,6 +56,17 @@ class ContenidoRepositoryFirebase implements ContenidoRepository {
       _contenido.categoriasMinisterios();
 
   @override
+  Stream<bool> hayAvisosSinLeer() => FirebaseFirestore.instance
+      .collection('usuarios')
+      .doc(_uid)
+      .collection('notificaciones')
+      .where('leida', isEqualTo: false)
+      .limit(1)
+      .snapshots()
+      .map((pagina) => pagina.docs.isNotEmpty)
+      .distinct();
+
+  @override
   Future<Pagina<Notificacion>> paginaAvisos() => _pagina(
     FirebaseFirestore.instance
         .collection('usuarios')

@@ -13,6 +13,7 @@ import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_imagen.dart';
+import '../../../core/widgets/campana_notificaciones.dart';
 import '../../../data/models/contenido.dart';
 import '../../../data/repositories/contenido_repository.dart';
 import '../../../l10n/app_localizations.dart';
@@ -248,14 +249,9 @@ class _Portada extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          IconButton(
-                            tooltip: l.notificacionesTitulo,
-                            onPressed: () => context.push('/notificaciones'),
-                            icon: const AppIcon(
-                              AppIcons.campana,
-                              size: 26,
-                              color: Colors.white,
-                            ),
+                          const CampanaNotificaciones(
+                            tamano: 26,
+                            color: Colors.white,
                           ),
                           const SizedBox(width: 6),
                           Semantics(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../models/contenido.dart';
 import 'contenido_repository.dart';
 
@@ -467,9 +469,19 @@ class ContenidoRepositoryMock implements ContenidoRepository {
   final _reacciones = <String>{};
   final _comentarios = <String, List<Comentario>>{};
   final _leidos = <String>{};
+  final _lecturas = StreamController<bool>.broadcast();
+  bool get _pendientes => _notificaciones.any((n) => !_leidos.contains(n.id));
+
+  @override
+  Stream<bool> hayAvisosSinLeer() => Stream<bool>.multi((salida) {
+    salida.add(_pendientes);
+    final escucha = _lecturas.stream.listen(salida.add);
+    salida.onCancel = escucha.cancel;
+  }).distinct();
+
   @override
   Future<void> leerAviso(String id) async {
-    _leidos.add(id);
+    if (_leidos.add(id)) _lecturas.add(_pendientes);
   }
 
   @override
