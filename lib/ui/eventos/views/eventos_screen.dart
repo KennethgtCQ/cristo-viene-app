@@ -1,3 +1,4 @@
+import '../../../core/widgets/esqueleto.dart';
 import '../../../core/widgets/lista_paginada.dart';
 
 import 'package:flutter/material.dart';
@@ -60,7 +61,7 @@ class _EventosScreenState extends State<EventosScreen> {
           const SizedBox(height: 16),
           Expanded(
             child: ListaPaginada<Evento>(
-              cargaDePantalla: true,
+              esqueleto: const EsqueletoLista(TipoTarjeta.evento),
               primera: () => context.read<ContenidoRepository>().paginaEventos(
                 _pestana != 0,
               ),

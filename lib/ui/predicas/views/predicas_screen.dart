@@ -1,6 +1,7 @@
 import '../../../core/widgets/app_carga.dart';
 import 'dart:async';
 
+import '../../../core/widgets/esqueleto.dart';
 import '../../../core/widgets/lista_paginada.dart';
 
 import 'package:flutter/material.dart';
@@ -70,7 +71,7 @@ class _PredicasScreenState extends State<PredicasScreen> {
           const SizedBox(height: 12),
           Expanded(
             child: ListaPaginada<Predica>(
-              cargaDePantalla: true,
+              esqueleto: const EsqueletoLista(TipoTarjeta.predica),
               key: ValueKey(_consulta),
               primera: () =>
                   context.read<ContenidoRepository>().predicas(_consulta),

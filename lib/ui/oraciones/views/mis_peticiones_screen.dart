@@ -1,3 +1,4 @@
+import '../../../core/widgets/esqueleto.dart';
 import '../../../core/widgets/lista_paginada.dart';
 
 import 'package:flutter/material.dart';
@@ -61,7 +62,7 @@ class _MisPeticionesScreenState extends State<MisPeticionesScreen> {
             const SizedBox(height: 16),
             Expanded(
               child: ListaPaginada<Peticion>(
-                cargaDePantalla: true,
+                esqueleto: const EsqueletoLista(TipoTarjeta.oracion),
                 primera: repo.paginaPropias,
                 id: (item) => item.id,
                 builder: (context, todos, pie) {

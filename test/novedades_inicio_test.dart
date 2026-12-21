@@ -2,6 +2,8 @@ import 'package:cv_app/core/theme/app_theme.dart';
 import 'package:cv_app/core/constants/app_icons.dart';
 import 'package:cv_app/core/widgets/app_card.dart';
 import 'package:cv_app/core/widgets/app_icon.dart';
+import 'package:cv_app/core/widgets/esqueleto.dart';
+import 'package:cv_app/ui/perfil/widgets/avatar_perfil.dart';
 import 'package:cv_app/core/widgets/app_imagen.dart';
 import 'package:cv_app/data/models/contenido.dart';
 import 'package:cv_app/data/repositories/auth_repository_mock.dart';
@@ -60,6 +62,10 @@ void main() {
           path: '/inicio',
           builder: (_, _) => const Scaffold(body: InicioScreen()),
         ),
+        GoRoute(
+          path: '/perfil/editar',
+          builder: (_, _) => const Scaffold(body: Text('Mi perfil')),
+        ),
         GoRoute(path: '/boletin', builder: (_, _) => const Scaffold()),
       ],
     );
@@ -82,7 +88,9 @@ void main() {
         ),
       ),
     );
+    expect(find.byType(EsqueletoTarjeta), findsNWidgets(3));
     await tester.pump();
+    expect(find.byType(EsqueletoTarjeta), findsNothing);
     await tester.pump(const Duration(milliseconds: 100));
     final portada = find.byType(AppImagen).first;
     final tarjeta = find.byType(AppCard).first;
@@ -119,5 +127,13 @@ void main() {
     await tester.pump();
     expect(find.text('Publicación más reciente'), findsOneWidget);
     expect(repo.recargas, [false, true]);
+    await tester.tap(find.byType(AvatarPerfil));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Mi perfil'), findsOneWidget);
+    router.pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(InicioScreen), findsOneWidget);
   });
 }

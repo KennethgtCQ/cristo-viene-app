@@ -1,4 +1,3 @@
-import '../../../core/widgets/app_carga.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -40,7 +39,8 @@ class BienvenidaScreen extends StatelessWidget {
                 children: [
                   CachedNetworkImage(
                     imageUrl: AppPlaceholders.bienvenida,
-                    placeholder: (_, _) => const AppCarga(),
+                    placeholder: (_, _) =>
+                        const ColoredBox(color: AppColors.fondoOscuro),
                     fit: BoxFit.cover,
                     errorWidget: (_, _, _) =>
                         const ColoredBox(color: AppColors.fondoOscuro),

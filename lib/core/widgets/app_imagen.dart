@@ -1,9 +1,9 @@
-import 'app_carga.dart';
+import 'esqueleto.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_tokens.dart';
 
-/// Imagen de red con relleno del color de campo mientras carga o si falla.
+/// Imagen de red con esqueleto de carga y fondo neutro si falla.
 class AppImagen extends StatelessWidget {
   const AppImagen({super.key, required this.url, this.fit = BoxFit.cover});
 
@@ -17,10 +17,7 @@ class AppImagen extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: url,
       fit: fit,
-      placeholder: (_, _) => ColoredBox(
-        color: context.tokens.campoFondo,
-        child: const AppCarga(tamano: 32),
-      ),
+      placeholder: (_, _) => const EsqueletoImagen(),
       errorWidget: (_, _, _) => relleno,
     );
   }

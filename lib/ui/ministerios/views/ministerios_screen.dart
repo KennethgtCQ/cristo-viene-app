@@ -1,4 +1,4 @@
-import '../../../core/widgets/app_carga.dart';
+import '../../../core/widgets/esqueleto.dart';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +15,13 @@ import '../../../core/widgets/app_text_field.dart';
 import '../../../data/models/contenido.dart';
 import '../../../data/repositories/contenido_repository.dart';
 import '../../../l10n/app_localizations.dart';
+
+const _cuadricula = SliverGridDelegateWithMaxCrossAxisExtent(
+  maxCrossAxisExtent: 260,
+  mainAxisSpacing: 14,
+  crossAxisSpacing: 14,
+  childAspectRatio: 1.35,
+);
 
 class MinisteriosScreen extends StatefulWidget {
   const MinisteriosScreen({super.key});
@@ -79,7 +86,18 @@ class _MinisteriosScreenState extends State<MinisteriosScreen> {
                   );
                 }
                 if (!snapshot.hasData) {
-                  return const Center(child: AppCarga.pantalla());
+                  return GridView.builder(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSizes.paddingPantalla,
+                    ),
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: _cuadricula,
+                    itemCount: 8,
+                    itemBuilder: (_, _) => ClipRRect(
+                      borderRadius: BorderRadius.circular(AppSizes.radio),
+                      child: const EsqueletoImagen(),
+                    ),
+                  );
                 }
                 final (todos, categorias) = snapshot.requireData;
                 final grupos = <String, List<Ministerio>>{};
@@ -132,13 +150,7 @@ class _MinisteriosScreenState extends State<MinisteriosScreen> {
                                   24,
                                 ),
                                 sliver: SliverGrid.builder(
-                                  gridDelegate:
-                                      const SliverGridDelegateWithMaxCrossAxisExtent(
-                                        maxCrossAxisExtent: 260,
-                                        mainAxisSpacing: 14,
-                                        crossAxisSpacing: 14,
-                                        childAspectRatio: 1.35,
-                                      ),
+                                  gridDelegate: _cuadricula,
                                   itemCount: lista.length,
                                   itemBuilder: (_, i) =>
                                       _TarjetaMinisterio(ministerio: lista[i]),

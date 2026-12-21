@@ -43,7 +43,7 @@ class AppCabecera extends StatelessWidget {
               icon: AppIcon(AppIcons.campana, size: 24, color: t.principal),
             ),
             const SizedBox(width: 4),
-            _Avatar(onTap: () => context.go('/mas')),
+            _Avatar(onTap: () => context.push('/perfil/editar')),
           ],
         ),
       ),

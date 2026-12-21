@@ -1,4 +1,6 @@
 import 'app_carga.dart';
+import 'esqueleto.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../data/repositories/contenido_repository.dart';
@@ -8,12 +10,14 @@ class ListaPaginada<T> extends StatefulWidget {
     super.key,
     this.porScroll = false,
     this.cargaDePantalla = false,
+    this.esqueleto,
     required this.primera,
     required this.id,
     required this.builder,
   });
   final bool porScroll;
   final bool cargaDePantalla;
+  final EsqueletoLista? esqueleto;
   final Future<Pagina<T>> Function() primera;
   final String Function(T) id;
   final Widget Function(BuildContext, List<T>, Widget) builder;
@@ -55,11 +59,17 @@ class _ListaPaginadaState<T> extends State<ListaPaginada<T>> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.cargaDePantalla && items.isEmpty && cargando) {
-      return const Center(child: AppCarga.pantalla());
+    final esqueleto = widget.esqueleto;
+    if (items.isEmpty && cargando) {
+      if (esqueleto != null) return esqueleto;
+      if (widget.cargaDePantalla) {
+        return const Center(child: AppCarga.pantalla());
+      }
     }
     final pie = cargando
-        ? const AppCarga()
+        ? esqueleto == null
+              ? const AppCarga()
+              : EsqueletoTarjeta(esqueleto.tipo)
         : siguiente == null
         ? const SizedBox.shrink()
         : TextButton(

@@ -1,4 +1,4 @@
-import '../../../core/widgets/app_carga.dart';
+import '../../../core/widgets/esqueleto.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -55,7 +55,7 @@ class _PanelLiderContenido extends StatelessWidget {
             ),
             Expanded(
               child: vm.cargando && vm.ministerios.isEmpty
-                  ? const Center(child: AppCarga.pantalla())
+                  ? const EsqueletoLista(TipoTarjeta.resumen)
                   : vm.error != null && vm.ministerios.isEmpty
                   ? _ErrorPanel(onRetry: vm.cargarMinisterios)
                   : vm.ministerios.isEmpty
