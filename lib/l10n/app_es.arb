@@ -326,6 +326,8 @@
   "eventoCancelado": "El evento se canceló.",
   "eventoCreado": "El evento se creó.",
   "detalleEvento": "Detalle del evento",
+  "agregarAlCalendario": "Agregar al calendario",
+  "errorAbrirCalendario": "No se pudo abrir el calendario. Revisa la app de calendario y sus permisos.",
   "inscribirmeEvento": "Confirmar asistencia",
   "cancelarInscripcionEvento": "Cancelar asistencia",
   "asistenciaConfirmadaEvento": "Tu asistencia está confirmada.",

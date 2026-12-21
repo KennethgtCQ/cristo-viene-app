@@ -1,4 +1,8 @@
+import '../../../core/constants/app_icons.dart';
+import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_carga.dart';
+import '../../../data/services/calendario_service.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -25,6 +29,7 @@ class _EventoDetalleScreenState extends State<EventoDetalleScreen> {
   late Future<Evento?> _evento;
   late Future<String?> _asistencia;
   bool _guardando = false;
+  bool _abriendoCalendario = false;
   String? _estadoAsistencia;
   int? _contador;
 
@@ -34,6 +39,26 @@ class _EventoDetalleScreenState extends State<EventoDetalleScreen> {
     final repository = context.read<ContenidoRepository>();
     _evento = repository.evento(widget.idEvento);
     _asistencia = repository.estadoAsistenciaEvento(widget.idEvento);
+  }
+
+  Future<void> _agregarAlCalendario(Evento evento) async {
+    if (_guardando || _abriendoCalendario || _estadoAsistencia != 'confirmado') {
+      return;
+    }
+    setState(() => _abriendoCalendario = true);
+    try {
+      await CalendarioService.abrir(evento);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).errorAbrirCalendario),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _abriendoCalendario = false);
+    }
   }
 
   Future<void> _cambiarAsistencia(AppLocalizations l10n) async {
@@ -76,6 +101,14 @@ class _EventoDetalleScreenState extends State<EventoDetalleScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
+    final estiloBoton = ButtonStyle(
+      minimumSize: const WidgetStatePropertyAll(Size(double.infinity, 48)),
+      shape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSizes.radio),
+        ),
+      ),
+    );
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -165,7 +198,8 @@ class _EventoDetalleScreenState extends State<EventoDetalleScreen> {
                               SizedBox(
                                 width: double.infinity,
                                 child: FilledButton(
-                                  onPressed: _guardando
+                                  style: estiloBoton,
+                                  onPressed: _guardando || _abriendoCalendario
                                       ? null
                                       : () => _cambiarAsistencia(l10n),
                                   child: _guardando
@@ -180,6 +214,24 @@ class _EventoDetalleScreenState extends State<EventoDetalleScreen> {
                                         ),
                                 ),
                               ),
+                              if (_estadoAsistencia == 'confirmado' &&
+                                  CalendarioService.disponible) ...[
+                                const SizedBox(height: 12),
+                                OutlinedButton.icon(
+                                  style: estiloBoton,
+                                  onPressed: _guardando || _abriendoCalendario
+                                      ? null
+                                      : () => _agregarAlCalendario(evento),
+                                  icon: Builder(
+                                    builder: (context) => AppIcon(
+                                      AppIcons.calendarioAgregar,
+                                      size: 24,
+                                      color: IconTheme.of(context).color,
+                                    ),
+                                  ),
+                                  label: Text(l10n.agregarAlCalendario),
+                                ),
+                              ],
                             ],
                           );
                         },

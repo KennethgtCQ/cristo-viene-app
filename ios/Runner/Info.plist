@@ -30,6 +30,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Permite agregar al calendario los eventos en los que confirmaste tu asistencia.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Tomar una foto para tu perfil.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

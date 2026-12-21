@@ -1880,6 +1880,18 @@ abstract class AppLocalizations {
   /// **'Detalle del evento'**
   String get detalleEvento;
 
+  /// No description provided for @agregarAlCalendario.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar al calendario'**
+  String get agregarAlCalendario;
+
+  /// No description provided for @errorAbrirCalendario.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el calendario. Revisa la app de calendario y sus permisos.'**
+  String get errorAbrirCalendario;
+
   /// No description provided for @inscribirmeEvento.
   ///
   /// In es, this message translates to:

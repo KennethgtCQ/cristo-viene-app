@@ -945,6 +945,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detalleEvento => 'Event details';
 
   @override
+  String get agregarAlCalendario => 'Add to calendar';
+
+  @override
+  String get errorAbrirCalendario =>
+      'Could not open the calendar. Check your calendar app and its permissions.';
+
+  @override
   String get inscribirmeEvento => 'Confirm attendance';
 
   @override
