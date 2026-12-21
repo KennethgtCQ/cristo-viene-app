@@ -171,6 +171,7 @@
   "anonimo": "Anonymous",
   "enviar": "Send",
   "peticionEnviada": "Your request was sent.",
+  "notificacionesSinLeer": "Unread notifications",
   "notificacionesTitulo": "Notifications",
   "filtroTodas": "All",
   "filtroEventos": "Events",

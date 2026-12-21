@@ -497,6 +497,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peticionEnviada => 'Your request was sent.';
 
   @override
+  String get notificacionesSinLeer => 'Unread notifications';
+
+  @override
   String get notificacionesTitulo => 'Notifications';
 
   @override

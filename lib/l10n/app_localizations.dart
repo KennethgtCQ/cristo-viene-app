@@ -998,6 +998,12 @@ abstract class AppLocalizations {
   /// **'Tu petición fue enviada.'**
   String get peticionEnviada;
 
+  /// No description provided for @notificacionesSinLeer.
+  ///
+  /// In es, this message translates to:
+  /// **'Notificaciones sin leer'**
+  String get notificacionesSinLeer;
+
   /// No description provided for @notificacionesTitulo.
   ///
   /// In es, this message translates to:

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../core/widgets/app_shell.dart';
+import '../core/widgets/campana_notificaciones.dart';
 import '../data/models/documento_legal.dart';
 import '../data/models/ministerio_gestion.dart';
 import '../data/models/editor_publicacion.dart';
@@ -241,7 +242,9 @@ GoRouter crearRouter(AuthViewModel auth) => GoRouter(
 
     // ---- Pestañas principales (con barra inferior en móvil y riel en web) ----
     StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => AppShell(navigationShell: shell),
+      builder: (context, state, shell) => AvisosDeSesion(
+        child: AppShell(navigationShell: shell),
+      ),
       branches: [
         StatefulShellBranch(
           routes: [

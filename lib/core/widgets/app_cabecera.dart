@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../../ui/auth/view_models/auth_view_model.dart';
-import '../constants/app_icons.dart';
 import '../constants/app_sizes.dart';
 import '../theme/app_tokens.dart';
-import 'app_icon.dart';
+import 'campana_notificaciones.dart';
 import 'app_imagen.dart';
 
 /// Encabezado de las pestañas: título (y subtítulo opcional) con campana y avatar.
@@ -36,12 +34,7 @@ class AppCabecera extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
-              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-              tooltip: AppLocalizations.of(context).notificacionesTitulo,
-              onPressed: () => context.push('/notificaciones'),
-              icon: AppIcon(AppIcons.campana, size: 24, color: t.principal),
-            ),
+            CampanaNotificaciones(color: t.principal),
             const SizedBox(width: 4),
             _Avatar(onTap: () => context.push('/perfil/editar')),
           ],

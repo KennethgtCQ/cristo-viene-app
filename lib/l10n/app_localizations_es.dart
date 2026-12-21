@@ -495,6 +495,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get peticionEnviada => 'Tu petición fue enviada.';
 
   @override
+  String get notificacionesSinLeer => 'Notificaciones sin leer';
+
+  @override
   String get notificacionesTitulo => 'Notificaciones';
 
   @override
