@@ -11,6 +11,12 @@ import 'l10n/app_localizations.dart';
 import 'ui/auth/view_models/auth_view_model.dart';
 import 'ui/perfil/view_models/preferencias_view_model.dart';
 
+ThemeMode temaDeApp(ModoTema tema) => switch (tema) {
+  ModoTema.claro => ThemeMode.light,
+  ModoTema.oscuro => ThemeMode.dark,
+  ModoTema.sistema => ThemeMode.system,
+};
+
 class CristoVieneApp extends StatelessWidget {
   const CristoVieneApp({super.key, required this.dependencias});
 
@@ -96,11 +102,7 @@ class _AppRaizState extends State<_AppRaiz> {
             routerConfig: _router,
             theme: AppTheme.claro(acento),
             darkTheme: AppTheme.oscuro(acento),
-            themeMode: switch (p.tema) {
-              ModoTema.claro => ThemeMode.light,
-              ModoTema.oscuro => ThemeMode.dark,
-              ModoTema.sistema => ThemeMode.system,
-            },
+            themeMode: temaDeApp(p.tema),
             locale: Locale(p.idioma),
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: const [
