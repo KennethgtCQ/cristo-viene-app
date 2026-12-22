@@ -2000,6 +2000,36 @@ abstract class AppLocalizations {
   /// **'Recibimos tu solicitud de membresía y confirmamos tu asistencia al evento.'**
   String get memConfirmado;
 
+  /// No description provided for @memBienvenida.
+  ///
+  /// In es, this message translates to:
+  /// **'Queremos conocerte un poco más'**
+  String get memBienvenida;
+
+  /// No description provided for @memIntroduccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Nos gustaría acompañarte en el camino de ser miembro de Cristo Viene. Con estas preguntas podemos conocerte un poco mejor y ponerte en contacto con las personas y ministerios que más te ayuden.'**
+  String get memIntroduccion;
+
+  /// No description provided for @memDuracion.
+  ///
+  /// In es, this message translates to:
+  /// **'Toma unos 3 minutos.'**
+  String get memDuracion;
+
+  /// No description provided for @memCorrecciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes regresar y corregir tus respuestas en cualquier momento.'**
+  String get memCorrecciones;
+
+  /// No description provided for @memComenzar.
+  ///
+  /// In es, this message translates to:
+  /// **'Comenzar'**
+  String get memComenzar;
+
   /// No description provided for @memCivil.
   ///
   /// In es, this message translates to:

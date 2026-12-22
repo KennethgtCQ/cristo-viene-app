@@ -1013,6 +1013,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Recibimos tu solicitud de membresía y confirmamos tu asistencia al evento.';
 
   @override
+  String get memBienvenida => 'Queremos conocerte un poco más';
+
+  @override
+  String get memIntroduccion =>
+      'Nos gustaría acompañarte en el camino de ser miembro de Cristo Viene. Con estas preguntas podemos conocerte un poco mejor y ponerte en contacto con las personas y ministerios que más te ayuden.';
+
+  @override
+  String get memDuracion => 'Toma unos 3 minutos.';
+
+  @override
+  String get memCorrecciones =>
+      'Puedes regresar y corregir tus respuestas en cualquier momento.';
+
+  @override
+  String get memComenzar => 'Comenzar';
+
+  @override
   String get memCivil => 'Estado civil';
 
   @override

@@ -193,12 +193,17 @@ void main() {
         final f = find.text(s);
         await tester.ensureVisible(f);
         await tester.tap(f);
+        await tester.pump(const Duration(milliseconds: 270));
         await tester.pumpAndSettle();
       }
 
       await tocar('Iniciar');
+      expect(find.text('Queremos conocerte un poco más'), findsOneWidget);
+      expect(find.text('Soltero'), findsNothing);
+      await tocar('Comenzar');
+      await tocar('Anterior');
+      await tocar('Comenzar');
       await tocar('Soltero');
-      await tocar('Siguiente');
       expect(find.text('8888 1234'), findsOneWidget);
       await tester.enterText(find.byType(TextField), '88889999');
       await tocar('Siguiente');
@@ -213,16 +218,13 @@ void main() {
       await tester.enterText(find.byType(TextField), '0321');
       await tocar('Siguiente');
       await tocar('Sí');
-      await tocar('Siguiente');
       await tocar('Sí');
-      await tocar('Siguiente');
       await tester.enterText(find.byType(TextField), 'adrian');
       await tester.pumpAndSettle();
       await tocar(cat.grupos.first);
       await tocar('Anterior');
       for (var i = 0; i < 3; i++) {
         await tocar('No');
-        await tocar('Siguiente');
       }
       await tocar('Galería');
       await tocar('Siguiente');

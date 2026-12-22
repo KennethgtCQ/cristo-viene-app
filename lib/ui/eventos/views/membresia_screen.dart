@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import '../../../core/constants/app_icons.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_carga.dart';
 import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/selector_direccion.dart';
 import '../../../data/models/catalogo_membresia.dart';
 import '../../../data/models/familia.dart';
@@ -58,6 +60,8 @@ class _MembresiaScreenState extends State<MembresiaScreen> {
   Uint8List? foto;
   bool ocupado = false, enviado = false;
   _Paso paso = _Paso.civil;
+  bool bienvenida = true;
+  Timer? avance;
   List<_Paso> get pasos => _Paso.values
       .where(
         (p) => switch (p) {
@@ -87,14 +91,17 @@ class _MembresiaScreenState extends State<MembresiaScreen> {
 
   @override
   void dispose() {
+    avance?.cancel();
     tel.dispose();
     fecha.dispose();
     super.dispose();
   }
 
   void ir(_Paso destino) {
+    avance?.cancel();
     FocusScope.of(context).unfocus();
     setState(() {
+      bienvenida = false;
       paso = destino;
       filtro = '';
       error = null;
@@ -118,6 +125,10 @@ class _MembresiaScreenState extends State<MembresiaScreen> {
 
   Future<void> avanzar() async {
     if (ocupado) return;
+    if (bienvenida) {
+      ir(_Paso.civil);
+      return;
+    }
     final valido = switch (paso) {
       _Paso.civil => civil != null,
       _Paso.tel => numero.length == 8,
@@ -181,6 +192,18 @@ class _MembresiaScreenState extends State<MembresiaScreen> {
     final t = context.tokens;
     final visibles = pasos;
     final indice = visibles.indexOf(paso);
+    void anterior() {
+      avance?.cancel();
+      if (indice > 0) {
+        ir(visibles[indice - 1]);
+      } else {
+        setState(() {
+          bienvenida = true;
+          error = null;
+        });
+      }
+    }
+
     final total = visibles.length - 1;
     final resumen = paso == _Paso.resumen;
     final preguntas = [
@@ -206,13 +229,13 @@ class _MembresiaScreenState extends State<MembresiaScreen> {
       _ => null,
     };
     return PopScope<bool>(
-      canPop: !ocupado && !enviado && indice == 0,
+      canPop: !ocupado && !enviado && bienvenida,
       onPopInvokedWithResult: (ok, _) {
         if (ok || ocupado) return;
         if (enviado) {
           Navigator.of(context).pop(true);
-        } else if (indice > 0) {
-          ir(visibles[indice - 1]);
+        } else if (!bienvenida) {
+          anterior();
         }
       },
       child: Scaffold(
@@ -274,7 +297,11 @@ class _MembresiaScreenState extends State<MembresiaScreen> {
                           children: [
                             Expanded(
                               child: LinearProgressIndicator(
-                                value: resumen ? 1 : (indice + 1) / total,
+                                value: bienvenida
+                                    ? 0
+                                    : resumen
+                                    ? 1
+                                    : (indice + 1) / total,
                                 minHeight: 6,
                                 color: t.acento,
                                 backgroundColor: t.opcionFondo,
@@ -283,7 +310,9 @@ class _MembresiaScreenState extends State<MembresiaScreen> {
                             ),
                             const SizedBox(width: 14),
                             Text(
-                              '${resumen ? total : indice + 1} / $total',
+                              bienvenida
+                                  ? ''
+                                  : '${resumen ? total : indice + 1} / $total',
                               style: t.cardDetalle,
                             ),
                             IconButton(
@@ -303,31 +332,82 @@ class _MembresiaScreenState extends State<MembresiaScreen> {
                           child: IgnorePointer(
                             ignoring: ocupado,
                             child: ListView(
-                              key: ValueKey(paso),
+                              key: ValueKey(bienvenida ? null : paso),
                               keyboardDismissBehavior:
                                   ScrollViewKeyboardDismissBehavior.onDrag,
                               padding: const EdgeInsets.symmetric(vertical: 22),
-                              children: [
-                                Text(
-                                  resumen
-                                      ? l.membresia
-                                      : '${indice + 1}  →  ${l.membresia}',
-                                  style: t.cardDetalle.copyWith(
-                                    color: t.acento,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  preguntas[paso.index],
-                                  style: t.titulo.copyWith(height: 1.25),
-                                ),
-                                if (ayuda != null) ...[
-                                  const SizedBox(height: 8),
-                                  Text(ayuda, style: t.descripcion),
-                                ],
-                                const SizedBox(height: 22),
-                                campo(s.requireData),
-                              ],
+                              children: bienvenida
+                                  ? [
+                                      const Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: AppLogo(ancho: 72),
+                                      ),
+                                      const SizedBox(height: 26),
+                                      Text(
+                                        l.memBienvenida,
+                                        style: t.titulo.copyWith(
+                                          fontSize: 28,
+                                          height: 1.25,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        l.memIntroduccion,
+                                        style: t.descripcion.copyWith(
+                                          fontSize: 17,
+                                          height: 1.5,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 22),
+                                      for (final texto in [
+                                        l.memDuracion,
+                                        l.memCorrecciones,
+                                      ])
+                                        Container(
+                                          margin: const EdgeInsets.only(
+                                            bottom: 10,
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 12,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: t.tarjetaFondo,
+                                            borderRadius: BorderRadius.circular(
+                                              15,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            texto,
+                                            style: t.cardDetalle.copyWith(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w400,
+                                              color: t.principal,
+                                            ),
+                                          ),
+                                        ),
+                                    ]
+                                  : [
+                                      Text(
+                                        resumen
+                                            ? l.membresia
+                                            : '${indice + 1}  →  ${l.membresia}',
+                                        style: t.cardDetalle.copyWith(
+                                          color: t.acento,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        preguntas[paso.index],
+                                        style: t.titulo.copyWith(height: 1.25),
+                                      ),
+                                      if (ayuda != null) ...[
+                                        const SizedBox(height: 8),
+                                        Text(ayuda, style: t.descripcion),
+                                      ],
+                                      const SizedBox(height: 22),
+                                      campo(s.requireData),
+                                    ],
                             ),
                           ),
                         ),
@@ -357,9 +437,9 @@ class _MembresiaScreenState extends State<MembresiaScreen> {
                                     borderRadius: BorderRadius.circular(15),
                                   ),
                                 ),
-                                onPressed: ocupado || indice == 0
+                                onPressed: ocupado || bienvenida
                                     ? null
-                                    : () => ir(visibles[indice - 1]),
+                                    : anterior,
                                 child: Text(l.memAnterior),
                               ),
                             ),
@@ -382,7 +462,11 @@ class _MembresiaScreenState extends State<MembresiaScreen> {
                                 child: ocupado
                                     ? const AppCarga(tamano: 20)
                                     : Text(
-                                        resumen ? l.memEnviar : l.memSiguiente,
+                                        bienvenida
+                                            ? l.memComenzar
+                                            : resumen
+                                            ? l.memEnviar
+                                            : l.memSiguiente,
                                       ),
                               ),
                             ),
@@ -415,10 +499,18 @@ class _MembresiaScreenState extends State<MembresiaScreen> {
         borderRadius: BorderRadius.circular(15),
         child: InkWell(
           borderRadius: BorderRadius.circular(15),
-          onTap: () => setState(() {
-            error = null;
-            elegir();
-          }),
+          onTap: () {
+            avance?.cancel();
+            setState(() {
+              error = null;
+              elegir();
+            });
+            avance = Timer(const Duration(milliseconds: 260), () {
+              if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+                avanzar();
+              }
+            });
+          },
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
