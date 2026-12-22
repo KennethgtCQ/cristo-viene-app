@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../constants/app_icons.dart';
 import 'app_bottom_nav.dart';
 import 'app_rail.dart';
+import '../../ui/predicas/widgets/mini_reproductor.dart';
 
 /// Contenedor de las 5 pestañas. En móvil usa la barra inferior; en pantallas
 /// anchas (web) usa un riel lateral y limita el ancho del contenido.
@@ -32,7 +33,7 @@ class AppShell extends StatelessWidget {
       builder: (context, constraints) {
         if (constraints.maxWidth < _puntoWeb) {
           return Scaffold(
-            body: navigationShell,
+            body: ConMiniReproductor(child: navigationShell),
             bottomNavigationBar: AppBottomNav(
               indiceActual: indice,
               onSeleccion: ir,
@@ -51,7 +52,7 @@ class AppShell extends StatelessWidget {
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: _anchoMaximo),
-                    child: navigationShell,
+                    child: ConMiniReproductor(child: navigationShell),
                   ),
                 ),
               ),

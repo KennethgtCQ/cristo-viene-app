@@ -23,11 +23,10 @@ class PredicaDetalleScreen extends StatefulWidget {
 }
 
 class _PredicaDetalleScreenState extends State<PredicaDetalleScreen> {
-  final audio = AudioPlayer();
+  late final audio = SesionPredica.abrir(widget.predica);
   @override
   void dispose() {
-    AudioPredicas.instancia?.desconectar(audio);
-    audio.dispose();
+    SesionPredica.salir(audio);
     super.dispose();
   }
 

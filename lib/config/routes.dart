@@ -1,4 +1,5 @@
 import '../core/widgets/app_bottom_nav.dart';
+import '../ui/predicas/widgets/mini_reproductor.dart';
 import '../core/constants/app_icons.dart';
 import '../l10n/app_localizations.dart';
 
@@ -394,10 +395,10 @@ class _PerfilConBarra extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.sizeOf(context).width >= 900) return child;
+    if (MediaQuery.sizeOf(context).width >= 900) return ConMiniReproductor(child: child);
     final l = AppLocalizations.of(context);
     return Scaffold(
-      body: child,
+      body: ConMiniReproductor(child: child),
       bottomNavigationBar: AppBottomNav(
         indiceActual: 4,
         onSeleccion: (i) => context.go(
