@@ -1,4 +1,7 @@
 import 'dart:typed_data';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:http/http.dart' as http;
+import '../services/foto_miembro.dart';
 
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -148,8 +151,23 @@ class AdminRepositoryFirebase implements AdminRepository {
       _pagina(_db.collection('eventos').where('membresia', isEqualTo: true));
 
   @override
-  Future<Uint8List?> fotoMiembro(String ruta) =>
-      FirebaseStorage.instance.ref(ruta).getData(512000);
+  Future<Uint8List?> fotoMiembro(String ruta) async {
+    final cliente = http.Client();
+    try {
+      return await descargarFotoMiembro(
+        bucket: FirebaseStorage.instance.ref().bucket,
+        ruta: ruta,
+        sesion: () async {
+          final usuario = FirebaseAuth.instance.currentUser;
+          if (usuario == null) return null;
+          return usuario.getIdToken();
+        },
+        cliente: cliente,
+      ).timeout(const Duration(seconds: 20));
+    } finally {
+      cliente.close();
+    }
+  }
 
   @override
   Future<List<AdminRegistro>> autorizacionesParentales() async {

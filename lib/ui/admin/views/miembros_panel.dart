@@ -265,9 +265,9 @@ class _Fotos {
     if (_cache.length >= 25) _cache.remove(_cache.keys.first);
     return _cache[ruta] =
         previa ??
-        repo.fotoMiembro(ruta).catchError((Object _) {
+        repo.fotoMiembro(ruta).catchError((Object error) {
           _cache.remove(ruta);
-          return null;
+          throw error;
         });
   }
 }
@@ -282,7 +282,7 @@ class _Foto extends StatefulWidget {
 }
 
 class _FotoState extends State<_Foto> {
-  late final foto = widget.m.texto('fotoRuta').isEmpty
+  late Future<Uint8List?>? foto = widget.m.texto('fotoRuta').isEmpty
       ? null
       : widget.fotos.obtener(widget.m.texto('fotoRuta'));
   @override
@@ -292,7 +292,15 @@ class _FotoState extends State<_Foto> {
       dimension: widget.size,
       child: FutureBuilder<Uint8List?>(
         future: foto,
-        builder: (_, s) => s.data == null
+        builder: (context, s) => s.hasError
+            ? IconButton(
+                tooltip: AppLocalizations.of(context).reintentar,
+                onPressed: () => setState(() {
+                  foto = widget.fotos.obtener(widget.m.texto('fotoRuta'));
+                }),
+                icon: const Icon(Icons.refresh),
+              )
+            : s.data == null
             ? const Icon(Icons.person_outline)
             : Image.memory(
                 s.data!,
