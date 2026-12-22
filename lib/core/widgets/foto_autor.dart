@@ -1,5 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+
+import 'app_imagen.dart';
 
 class FotoAutor extends StatelessWidget {
   const FotoAutor({
@@ -20,11 +21,10 @@ class FotoAutor extends StatelessWidget {
     return SizedBox.square(
       dimension: tamano,
       child: ClipOval(
-        child: CachedNetworkImage(
-          imageUrl: foto,
-          fit: BoxFit.cover,
-          placeholder: (_, _) => alternativa,
-          errorWidget: (_, _, _) => alternativa,
+        child: AppImagen(
+          url: foto,
+          mientrasCarga: alternativa,
+          alternativa: alternativa,
         ),
       ),
     );

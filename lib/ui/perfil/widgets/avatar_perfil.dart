@@ -34,17 +34,18 @@ class AvatarPerfil extends StatelessWidget {
         border: mostrarBorde ? Border.all(color: t.acento, width: 2) : null,
       ),
       child: ClipOval(
-        child: fotoUrl.isNotEmpty
-            ? AppImagen(url: fotoUrl)
-            : ColoredBox(
-                color: t.campoFondo,
-                child: Center(
-                  child: Text(
-                    inicial,
-                    style: t.titulo.copyWith(fontSize: radio * 0.7),
-                  ),
-                ),
+        child: AppImagen(
+          url: fotoUrl,
+          alternativa: ColoredBox(
+            color: t.campoFondo,
+            child: Center(
+              child: Text(
+                inicial,
+                style: t.titulo.copyWith(fontSize: radio * 0.7),
               ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -1,4 +1,4 @@
-import '../../../core/widgets/app_carga.dart';
+import '../../../core/widgets/app_imagen.dart';
 import 'dart:async';
 
 import '../../../core/widgets/esqueleto.dart';
@@ -131,14 +131,7 @@ class TarjetaPredica extends StatelessWidget {
               dimension: 72,
               child: ColoredBox(
                 color: t.campoFondo,
-                child: portada.isEmpty
-                    ? alternativa
-                    : Image.network(
-                        portada,
-                        frameBuilder: AppCarga.imagen,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => alternativa,
-                      ),
+                child: AppImagen(url: portada, alternativa: alternativa),
               ),
             ),
           ),

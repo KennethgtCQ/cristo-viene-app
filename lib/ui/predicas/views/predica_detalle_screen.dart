@@ -1,4 +1,4 @@
-import '../../../core/widgets/app_carga.dart';
+import '../../../core/widgets/app_imagen.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -275,27 +275,17 @@ class _Portada extends StatelessWidget {
                 ),
               ],
             ),
-            child: url.isEmpty
-                ? alternativa
-                : Image.network(
-                    url.replaceFirst('-large.', '-t500x500.'),
-                    frameBuilder: AppCarga.imagen,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => _portadaOriginal(alternativa),
-                  ),
+            child: AppImagen(
+              url: url.replaceFirst('-large.', '-t500x500.'),
+              alternativa: url.contains('-large.')
+                  ? AppImagen(url: url, alternativa: alternativa)
+                  : alternativa,
+            ),
           ),
         ),
       ),
     );
   }
-
-  Widget _portadaOriginal(Widget logo) =>
-      Image.network(
-        url,
-        fit: BoxFit.cover,
-        frameBuilder: AppCarga.imagen,
-        errorBuilder: (_, _, _) => logo,
-      );
 }
 
 class _Ecualizador extends StatefulWidget {

@@ -70,12 +70,13 @@ class _Avatar extends StatelessWidget {
               border: Border.all(color: t.acento, width: 2),
             ),
             child: ClipOval(
-              child: (usuario?.fotoUrl.isNotEmpty ?? false)
-                  ? AppImagen(url: usuario!.fotoUrl)
-                  : ColoredBox(
-                      color: t.campoFondo,
-                      child: Center(child: Text(inicial, style: t.campo)),
-                    ),
+              child: AppImagen(
+                url: usuario?.fotoUrl ?? '',
+                alternativa: ColoredBox(
+                  color: t.campoFondo,
+                  child: Center(child: Text(inicial, style: t.campo)),
+                ),
+              ),
             ),
           ),
         ),
