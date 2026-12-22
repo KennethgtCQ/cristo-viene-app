@@ -11,10 +11,16 @@ import '../../../data/models/contenido.dart';
 
 /// Tarjeta de evento: fecha, título, horario y lugar.
 class TarjetaEvento extends StatelessWidget {
-  const TarjetaEvento({super.key, required this.evento, this.onTap});
+  const TarjetaEvento({
+    super.key,
+    required this.evento,
+    this.onTap,
+    this.pesoTitulo,
+  });
 
   final Evento evento;
   final VoidCallback? onTap;
+  final FontWeight? pesoTitulo;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +47,10 @@ class TarjetaEvento extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(evento.titulo, style: t.eventoTitulo),
+                Text(
+                  evento.titulo,
+                  style: t.eventoTitulo.copyWith(fontWeight: pesoTitulo),
+                ),
                 const SizedBox(height: 4),
                 Text(hora, style: t.hora),
                 const SizedBox(height: 4),
