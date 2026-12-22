@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/single_child_widget.dart';
 import 'config/routes.dart';
+import 'data/services/push_service.dart';
 import 'core/theme/app_theme.dart';
 import 'data/models/preferencias_locales.dart';
 import 'l10n/app_localizations.dart';
@@ -30,9 +31,53 @@ class _AppRaiz extends StatefulWidget {
 
 class _AppRaizState extends State<_AppRaiz> {
   late final GoRouter _router = crearRouter(context.read<AuthViewModel>());
+  final _mensajes = GlobalKey<ScaffoldMessengerState>();
+  late final AuthViewModel _auth = context.read<AuthViewModel>();
+  late final AppLifecycleListener _ciclo;
+  String? _cuenta;
+
+  @override
+  void initState() {
+    super.initState();
+    _ciclo = AppLifecycleListener(onResume: () => PushService.actualizar());
+    PushService.escuchar(_aviso);
+    _auth.addListener(_sesion);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _sesion();
+    });
+  }
+
+  Future<void> _sesion() async {
+    final u = _auth.usuario;
+    final uid = u != null && u.activo && !u.registroPendiente && u.perfilCompleto
+        ? u.idUsuario : null;
+    if (_cuenta == uid) return;
+    _cuenta = uid;
+    if (await PushService.iniciar(uid) && mounted) _aviso(true);
+  }
+
+  void _aviso(bool abrir) {
+    final uid = _cuenta;
+    void ver() {
+      if (mounted && uid != null && _cuenta == uid &&
+          _router.routeInformationProvider.value.uri.path != '/notificaciones') {
+        _router.push('/notificaciones');
+      }
+    }
+    if (abrir) return ver();
+    final en = _mensajes.currentContext == null ? false :
+        Localizations.maybeLocaleOf(_mensajes.currentContext!)?.languageCode == 'en';
+    _mensajes.currentState?.showSnackBar(SnackBar(
+      content: Text(en ? 'New notification' : 'Nueva notificación'),
+      action: SnackBarAction(label: en ? 'View' : 'Ver', onPressed: ver),
+    ));
+  }
 
   @override
   void dispose() {
+    _auth.removeListener(_sesion);
+    _ciclo.dispose();
+    PushService.detener();
     _router.dispose();
     super.dispose();
   }
@@ -45,6 +90,7 @@ class _AppRaizState extends State<_AppRaiz> {
           final acento = p.colorAcento == null ? null : Color(p.colorAcento!);
 
           return MaterialApp.router(
+            scaffoldMessengerKey: _mensajes,
             title: 'CristoViene',
             debugShowCheckedModeBanner: false,
             routerConfig: _router,

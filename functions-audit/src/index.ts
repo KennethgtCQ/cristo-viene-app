@@ -105,6 +105,7 @@ export { gestionarFamilia } from "./familia";
 export { prepararSinpe, confirmarOfrenda } from "./ofrenda";
 export { audioPredicaSoundCloud, catalogoPredicasSoundCloud } from "./soundcloud";
 export * from "./contenido";
+export { dispositivoPush, enviarAvisoPush } from "./push";
 
 export { mantenerPeticiones } from "./vigenciaPeticiones";
 
