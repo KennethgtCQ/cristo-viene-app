@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/single_child_widget.dart';
 import 'config/routes.dart';
 import 'data/services/push_service.dart';
+import 'data/services/audio_predicas.dart';
 import 'core/theme/app_theme.dart';
 import 'data/models/preferencias_locales.dart';
 import 'l10n/app_localizations.dart';
@@ -58,6 +59,7 @@ class _AppRaizState extends State<_AppRaiz> {
     final uid = u != null && u.activo && !u.registroPendiente && u.perfilCompleto
         ? u.idUsuario : null;
     if (_cuenta == uid) return;
+    if (_cuenta != null) SesionPredica.actual?.cerrar();
     _cuenta = uid;
     if (await PushService.iniciar(uid) && mounted) _aviso(true);
   }

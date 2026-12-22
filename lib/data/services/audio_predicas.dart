@@ -7,6 +7,75 @@ import 'package:just_audio/just_audio.dart';
 
 import '../models/contenido.dart';
 
+/// La sesión conserva la pista al desmontar la pantalla de detalle.
+class SesionPredica {
+  SesionPredica._(this.audio, this.predica);
+  final AudioPlayer audio;
+  final Predica predica;
+  static SesionPredica? actual;
+  static final mini = ValueNotifier<SesionPredica?>(null);
+  StreamSubscription<PlayerState>? _estado;
+  StreamSubscription<PlayerException>? _errores;
+  bool _enDetalle = true;
+
+  static AudioPlayer abrir(Predica predica) {
+    final sesion = actual;
+    if (sesion == null || sesion.predica.id != predica.id) return AudioPlayer();
+    sesion._enDetalle = true;
+    scheduleMicrotask(() {
+      if (mini.value == sesion && sesion._enDetalle) mini.value = null;
+    });
+    return sesion.audio;
+  }
+
+  static void activar(AudioPlayer audio, Predica predica) {
+    final previa = actual;
+    if (previa?.audio != audio) {
+      previa?.cerrar();
+      final sesion = SesionPredica._(audio, predica);
+      actual = sesion;
+      sesion._estado = audio.playerStateStream.listen((estado) {
+        if (!sesion._enDetalle && sesion.terminada) sesion.cerrar();
+      });
+      sesion._errores = audio.errorStream.listen((_) {
+        if (!sesion._enDetalle) sesion.cerrar();
+      });
+    }
+    AudioPredicas.instancia?.conectar(audio, predica);
+  }
+
+  bool get terminada =>
+      audio.processingState == ProcessingState.completed ||
+      audio.processingState == ProcessingState.idle;
+
+  static void salir(AudioPlayer audio) {
+    final sesion = actual;
+    if (sesion == null || sesion.audio != audio) {
+      unawaited(audio.dispose());
+      return;
+    }
+    sesion._enDetalle = false;
+    scheduleMicrotask(() {
+      if (actual != sesion || sesion._enDetalle) return;
+      if (sesion.terminada) {
+        sesion.cerrar();
+      } else {
+        mini.value = sesion;
+      }
+    });
+  }
+
+  void cerrar() {
+    if (actual != this) return;
+    actual = null;
+    mini.value = null;
+    _estado?.cancel();
+    _errores?.cancel();
+    AudioPredicas.instancia?.desconectar(audio);
+    unawaited(audio.dispose());
+  }
+}
+
 class AudioPredicas extends BaseAudioHandler with SeekHandler {
   static AudioPredicas? instancia;
 

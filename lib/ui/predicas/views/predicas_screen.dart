@@ -118,7 +118,7 @@ class TarjetaPredica extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 9, 20, 9),
       onTap: predica.permalink.isEmpty
           ? null
-          : () => Navigator.of(context).push(
+          : () => Navigator.of(context, rootNavigator: true).push(
               MaterialPageRoute<void>(
                 builder: (_) => PredicaDetalleScreen(predica: predica),
               ),

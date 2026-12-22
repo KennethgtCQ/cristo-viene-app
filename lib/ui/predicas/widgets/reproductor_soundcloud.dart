@@ -34,6 +34,8 @@ class _ReproductorSoundCloudState extends State<ReproductorSoundCloud> {
   @override
   void initState() {
     super.initState();
+    final indice = velocidades.indexOf(audio.speed);
+    if (indice >= 0) velocidad = indice;
     errores = audio.errorStream.listen((_) => _error());
   }
 
@@ -82,7 +84,7 @@ class _ReproductorSoundCloudState extends State<ReproductorSoundCloud> {
         if (!mounted || fallo) return;
         await audio.setSpeed(velocidades[velocidad]);
         if (!mounted) return;
-        AudioPredicas.instancia?.conectar(audio, widget.predica);
+        SesionPredica.activar(audio, widget.predica);
       } else if (audio.processingState == ProcessingState.completed) {
         await audio.seek(Duration.zero);
       }
