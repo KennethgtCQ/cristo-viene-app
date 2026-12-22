@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -339,9 +340,8 @@ class _DialogoMiembroState extends State<_DialogoMiembro> {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 10),
-          DropdownButtonFormField<String>(
+          AppDropdownFormField<String>(
             initialValue: _tipo,
-            dropdownColor: t.tarjetaFondo,
             decoration: InputDecoration(labelText: l10n.tipoMiembro),
             items: [
               DropdownMenuItem(value: 'adulto', child: Text(l10n.adulto)),

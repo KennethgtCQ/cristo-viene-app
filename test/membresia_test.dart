@@ -1,3 +1,5 @@
+import 'package:cv_app/core/widgets/app_dropdown.dart';
+
 import 'dart:convert';
 
 import 'package:cv_app/core/theme/app_theme.dart';
@@ -119,12 +121,16 @@ void main() {
         _Eventos(),
       ),
     );
-    DropdownButtonFormField<String> campo(int i) =>
-        tester.widget<DropdownButtonFormField<String>>(
-          find.byType(DropdownButtonFormField<String>).at(i),
+    AppDropdownFormField<String> campo(int i) =>
+        tester.widget<AppDropdownFormField<String>>(
+          find.byType(AppDropdownFormField<String>).at(i),
         );
     Future<void> cambiar(int i, String v) async {
-      campo(i).onChanged!(v);
+      await tester.tap(find.byType(AppDropdownFormField<String>).at(i));
+      await tester.pumpAndSettle();
+      final opcion = find.widgetWithText(MenuItemButton, v);
+      await tester.ensureVisible(opcion);
+      await tester.tap(opcion);
       await tester.pumpAndSettle();
     }
 

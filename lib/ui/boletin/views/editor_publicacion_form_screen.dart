@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_dropdown.dart';
 import '../../../core/widgets/app_carga.dart';
 import 'dart:typed_data';
 
@@ -122,12 +123,11 @@ class _EditorPublicacionFormScreenState
                     onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
+                  AppDropdownFormField<String>(
                     initialValue: categoriaActual,
                     decoration: InputDecoration(
                       labelText: l10n.categoriaBoletin,
                     ),
-                    dropdownColor: t.tarjetaFondo,
                     items: [
                       for (final categoria in categorias)
                         DropdownMenuItem(
