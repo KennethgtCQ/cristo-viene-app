@@ -23,6 +23,7 @@ import '../../auth/view_models/auth_view_model.dart';
 import '../view_models/admin_view_model.dart';
 import '../widgets/admin_dialog.dart';
 import 'autorizaciones_parentales_panel.dart';
+import 'miembros_panel.dart';
 
 typedef _EditarRegistroAdmin = Future<void> Function(AdminRegistro registro);
 
@@ -286,6 +287,8 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     switch (_seccion) {
       case AdminSeccion.resumen:
         return _summary(context, vm, ancho);
+      case AdminSeccion.miembros:
+        return const MiembrosPanel();
       case AdminSeccion.usuarios:
         return ListaPaginada<AdminRegistro>(
           key: ValueKey(vm.revisionUsuarios),
@@ -1649,6 +1652,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
   static Map<AdminSeccion, String> _labels(AppLocalizations l10n) => {
     AdminSeccion.resumen: l10n.adminResumen,
     AdminSeccion.usuarios: l10n.adminUsuarios,
+    AdminSeccion.miembros: l10n.miembros,
     AdminSeccion.autorizaciones: l10n.registroAutorizaciones,
     AdminSeccion.ministerios: l10n.adminMinisterios,
     AdminSeccion.publicaciones: l10n.adminBoletin,

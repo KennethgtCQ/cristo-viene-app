@@ -2468,6 +2468,78 @@ abstract class AppLocalizations {
   /// **'Usuarios'**
   String get adminUsuarios;
 
+  /// No description provided for @memRespuestas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver respuestas'**
+  String get memRespuestas;
+
+  /// No description provided for @memRegistro.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de registro'**
+  String get memRegistro;
+
+  /// No description provided for @memActualizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Última actualización'**
+  String get memActualizacion;
+
+  /// No description provided for @memEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento de inscripción'**
+  String get memEvento;
+
+  /// No description provided for @memHistorial.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de formularios'**
+  String get memHistorial;
+
+  /// No description provided for @memBuscar.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre, correo o teléfono'**
+  String get memBuscar;
+
+  /// No description provided for @memVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get memVacio;
+
+  /// No description provided for @memFiltrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar por fecha'**
+  String get memFiltrar;
+
+  /// No description provided for @memLimpiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar filtros'**
+  String get memLimpiar;
+
+  /// No description provided for @memRecuperado.
+  ///
+  /// In es, this message translates to:
+  /// **'Ficha recuperada · Fecha de última actualización disponible'**
+  String get memRecuperado;
+
+  /// No description provided for @memActualizar.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get memActualizar;
+
+  /// No description provided for @memFormulario.
+  ///
+  /// In es, this message translates to:
+  /// **'Formulario enviado'**
+  String get memFormulario;
+
   /// No description provided for @adminMinisterios.
   ///
   /// In es, this message translates to:

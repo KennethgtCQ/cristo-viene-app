@@ -54,6 +54,18 @@ test("Membresía valida los datos, confirma una vez y sincroniza el contacto",as
   await perfil.update({telefono:"88889999"});
   await fn.sincronizarContactoMiembro.run({params:{uid},data:{before,after}});
   assert.equal((await miembro.get()).get("telefono"),"88889999");
+  const historial=miembro.collection("formulariosMiembro");
+  const primero=await miembro.get();
+  const otra=db.doc("eventos/segunda");
+  await otra.set({activo:true,membresia:true,titulo:"Segunda"});
+  await otra.collection("asistentes").doc(uid).delete();
+  await enviar({...data,idEvento:"segunda",telefono:"88889999"});
+  const actual=await miembro.get();
+  assert(actual.get("fechaCreacion").isEqual(primero.get("fechaCreacion")));
+  assert(actual.get("prefijos").includes("88889"));
+  assert.equal((await historial.get()).size,2);
+  assert.equal((await historial.where("idEvento","==","ingreso").get()).docs[0].get("telefono"),"88881111");
+  assert.equal(fotos.size,2);
 });
 
 test("Reglas: solo la función confirma membresía y otros usuarios no leen solicitudes",async()=>{
@@ -71,6 +83,13 @@ test("Reglas: solo la función confirma membresía y otros usuarios no leen soli
   const url="http://"+process.env.FIRESTORE_EMULATOR_HOST+"/v1/"+raiz;
   const headers={Authorization:"Bearer "+idToken,"Content-Type":"application/json"};
   assert.equal((await fetch(url+"/miembros/otro",{headers})).status,403);
+  const rutaHistorial="/miembros/otro/formulariosMiembro/uno";
+  await db.doc(rutaHistorial.slice(1)).set({idEvento:"ingreso"});
+  assert.equal((await fetch(url+rutaHistorial,{headers})).status,403);
+  await db.doc("usuarios/"+uid).update({idRol:"admin"});
+  assert.equal((await fetch(url+rutaHistorial,{headers})).status,200);
+  assert.equal((await fetch(url+rutaHistorial,{headers,method:"DELETE"})).status,403);
+  await db.doc("usuarios/"+uid).update({idRol:"usuario"});
   const storageHost=process.env.FIREBASE_STORAGE_EMULATOR_HOST;
   if (storageHost) {
     const bucket=getStorage().bucket();

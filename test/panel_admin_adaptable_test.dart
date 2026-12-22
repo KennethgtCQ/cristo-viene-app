@@ -13,6 +13,34 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 class _Datos extends Fake implements AdminRepository {
+  String busqueda = '';
+  static const miembro = AdminRegistro(
+    id: 'uid',
+    datos: {
+      'nombre': 'Ana',
+      'primerApellido': 'Gómez',
+      'telefono': '88889999',
+      'tituloEvento': 'Ingreso',
+      'estadoCivil': 'Soltero',
+      'direccion': {'provincia': 'San José', 'canton': 'Central'},
+    },
+  );
+
+  @override
+  Future<Pagina<AdminRegistro>> miembros({
+    required String buscar,
+    String? evento,
+    DateTime? desde,
+    DateTime? hasta,
+  }) async {
+    busqueda = buscar;
+    return const Pagina([miembro]);
+  }
+
+  @override
+  Future<Pagina<AdminRegistro>> formularios(String uid) async => const Pagina([
+    AdminRegistro(id: 'uno', datos: {'tituloEvento': 'Primer retiro'}),
+  ]);
   String categoria = '';
   String? correccion;
 
@@ -123,7 +151,10 @@ void main() {
         await tester.tap(confirmar);
         await tester.pumpAndSettle();
         expect(datos.correccion, isNull);
-        await tester.enterText(find.byType(TextFormField), '  Agrega la hora  ');
+        await tester.enterText(
+          find.byType(TextFormField),
+          '  Agrega la hora  ',
+        );
         await tester.tap(confirmar);
         await tester.pumpAndSettle();
         expect(datos.correccion, 'Agrega la hora');
@@ -152,6 +183,26 @@ void main() {
         expect(find.text('Música'), findsOneWidget);
         expect(find.text('Sin categoría'), findsNothing);
       }
+      if (ancho < 800) {
+        await tester.tap(find.byIcon(Icons.menu));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.widgetWithText(ListTile, 'Miembros'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ana Gómez'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Ana');
+      expect(datos.busqueda, isEmpty);
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(datos.busqueda, 'Ana');
+      await tester.ensureVisible(find.text('Ver respuestas'));
+      await tester.tap(find.text('Ver respuestas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Soltero'), findsOneWidget);
+      await tester.tap(find.text('Historial de formularios'));
+      await tester.pumpAndSettle();
+      expect(find.text('Primer retiro'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   }
 }

@@ -1,5 +1,8 @@
 {
   "indexes": [
+    {"collectionGroup":"miembros","queryScope":"COLLECTION","fields":[{"fieldPath":"prefijos","arrayConfig":"CONTAINS"},{"fieldPath":"fechaCreacion","order":"DESCENDING"}]},
+    {"collectionGroup":"formulariosMiembro","queryScope":"COLLECTION_GROUP","fields":[{"fieldPath":"idEvento","order":"ASCENDING"},{"fieldPath":"fechaCreacion","order":"DESCENDING"}]},
+    {"collectionGroup":"formulariosMiembro","queryScope":"COLLECTION_GROUP","fields":[{"fieldPath":"idEvento","order":"ASCENDING"},{"fieldPath":"prefijos","arrayConfig":"CONTAINS"},{"fieldPath":"fechaCreacion","order":"DESCENDING"}]},
     {"collectionGroup": "peticionesOracion", "queryScope": "COLLECTION", "fields": [{"fieldPath": "visibilidad", "order": "ASCENDING"}, {"fieldPath": "idAutor", "order": "ASCENDING"}, {"fieldPath": "fechaCreacion", "order": "DESCENDING"}]},
     {"collectionGroup": "peticionesOracion", "queryScope": "COLLECTION", "fields": [{"fieldPath": "visibilidad", "order": "ASCENDING"}, {"fieldPath": "esAnonima", "order": "ASCENDING"}, {"fieldPath": "fechaCreacion", "order": "DESCENDING"}]},
     {"collectionGroup": "peticionesOracion", "queryScope": "COLLECTION", "fields": [{"fieldPath": "visibilidad", "order": "ASCENDING"}, {"fieldPath": "fechaCreacion", "order": "DESCENDING"}]},
@@ -158,6 +161,8 @@
     }
   ],
   "fieldOverrides": [
+    {"collectionGroup":"miembros","fieldPath":"prefijos","indexes":[]},
+    {"collectionGroup":"formulariosMiembro","fieldPath":"prefijos","indexes":[]},
     {"collectionGroup":"autorizacionesParentales","fieldPath":"expiraEn","ttl":true,"indexes":[]},
     {"collectionGroup":"limitesAutorizacionParental","fieldPath":"expiraEn","ttl":true,"indexes":[]},
     {"collectionGroup":"altasPendientes","fieldPath":"expiraEn","ttl":true,"indexes":[]},

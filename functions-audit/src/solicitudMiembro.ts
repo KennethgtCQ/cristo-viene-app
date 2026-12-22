@@ -4,6 +4,7 @@ import {getStorage} from "firebase-admin/storage";
 import {onCall, HttpsError} from "firebase-functions/v2/https";
 import {onDocumentUpdated} from "firebase-functions/v2/firestore";
 import catalogo from "./membresia.json";
+import {conservarAnterior, prefijos} from "./indiceMiembros";
 
 function exigir(ok: unknown): asserts ok {
   if (!ok) throw new HttpsError("invalid-argument", "Revisa las respuestas.");
@@ -67,7 +68,8 @@ export const solicitarMembresia = onCall(async ({auth, data}) => {
     if (previo.exists) return {confirmado:true, telefono:previo.get("telefono")};
   }
   const carpeta = "miembros/" + uid + "/";
-  const archivo = getStorage().bucket().file(carpeta + randomUUID() + ".png");
+  const formulario = miembro.collection("formulariosMiembro").doc(randomUUID());
+  const archivo = getStorage().bucket().file(carpeta + formulario.id + ".png");
   await archivo.save(bytes, {resumable: false, contentType: "image/png"});
   const ahora = FieldValue.serverTimestamp();
   let anterior: unknown;
@@ -76,24 +78,30 @@ export const solicitarMembresia = onCall(async ({auth, data}) => {
       const [ev, usuario, registro, previo] = await tx.getAll(evento, perfil, asistencia, miembro);
       comprobar(ev, usuario);
       if (registro.get("estado") === "confirmado" && previo.exists) return archivo.name;
-      tx.set(miembro, {
+      conservarAnterior(tx, previo, previo.get("tituloEvento") ?? previo.get("idEvento") ?? "");
+      const ficha = {
         ...campos, idUsuario: uid, idEvento, fotoRuta: archivo.name,
+        tituloEvento: ev.get("titulo") ?? idEvento,
         nombre: usuario.get("nombre") ?? "", primerApellido: usuario.get("primerApellido") ?? "",
         segundoApellido: usuario.get("segundoApellido") ?? "",
         correoElectronico: usuario.get("correoElectronico") ?? "",
-        fechaCreacion: previo.get("fechaCreacion") ?? ahora, fechaActualizacion: ahora,
+        fechaCreacion: ahora, fechaActualizacion: ahora,
+      };
+      const solicitud = {...ficha, prefijos:prefijos(ficha)};
+      tx.create(formulario, solicitud);
+      tx.set(miembro, {
+        ...solicitud, conHistorial:true, fechaCreacion: previo.get("fechaCreacion") ?? ahora,
       }, {merge: true});
       tx.update(perfil, {telefono: campos.telefono, direccion: campos.direccion, fechaActualizacion: ahora});
       if (registro.get("estado") !== "confirmado") {
         tx.set(asistencia, {estado: "confirmado", fechaCreacion: registro.get("fechaCreacion") ?? ahora}, {merge:true});
         tx.update(evento, {contadorAsistentes: FieldValue.increment(1)});
       }
-      return previo.get("fotoRuta");
+      return null;
     });
   } catch (error) {
     // Una respuesta perdida no implica que la transacción haya fallado.
-    const actual = await miembro.get();
-    if (actual.get("fotoRuta") !== archivo.name) await archivo.delete({ignoreNotFound:true}).catch(() => {});
+    if (!(await formulario.get()).exists) await archivo.delete({ignoreNotFound:true}).catch(() => {});
     throw error;
   }
   if (typeof anterior === "string" && anterior.startsWith(carpeta)) {
@@ -122,7 +130,9 @@ export const guardarDireccionPersonal = onCall(async ({auth, data}) => {
       }
     }
     tx.update(perfil, cambios);
-    if (m.exists) tx.update(miembro, cambios);
+    if (m.exists && Object.entries(direccion).some(([k,v]) => m.get("direccion")?.[k] !== v)) {
+      tx.update(miembro, cambios);
+    }
   });
   return {ok:true};
 });
@@ -131,15 +141,17 @@ export const guardarDireccionPersonal = onCall(async ({auth, data}) => {
 export const sincronizarContactoMiembro = onDocumentUpdated(
   {document:"usuarios/{uid}", retry:true}, async event => {
     const antes = event.data?.before, despues = event.data?.after;
-    if (!antes || !despues || antes.get("telefono") === despues.get("telefono")) return;
+    const claves = ["telefono","nombre","primerApellido","segundoApellido","correoElectronico"];
+    if (!antes || !despues || claves.every(k=>antes.get(k) === despues.get(k))) return;
     const db = getFirestore();
     const miembro = db.collection("miembros").doc(event.params.uid);
     await db.runTransaction(async tx => {
       const m = await tx.get(miembro);
       if (!m.exists) return;
       const p = await tx.get(despues.ref);
-      if (p.exists && m.get("telefono") !== p.get("telefono")) {
-        tx.update(miembro, {telefono:p.get("telefono") ?? "", fechaActualizacion:FieldValue.serverTimestamp()});
+      if (p.exists && claves.some(k=>(m.get(k)??"") !== (p.get(k)??""))) {
+        const contacto=Object.fromEntries(claves.map(k=>[k,p.get(k)??""]));
+        tx.update(miembro, {...contacto,prefijos:prefijos(contacto), fechaActualizacion:FieldValue.serverTimestamp()});
       }
     });
   });

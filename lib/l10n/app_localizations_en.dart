@@ -1253,6 +1253,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminUsuarios => 'Users';
 
   @override
+  String get memRespuestas => 'View responses';
+
+  @override
+  String get memRegistro => 'Registration date';
+
+  @override
+  String get memActualizacion => 'Last updated';
+
+  @override
+  String get memEvento => 'Registration event';
+
+  @override
+  String get memHistorial => 'Form history';
+
+  @override
+  String get memBuscar => 'Search by name, email or phone';
+
+  @override
+  String get memVacio => 'No results';
+
+  @override
+  String get memFiltrar => 'Filter by date';
+
+  @override
+  String get memLimpiar => 'Clear filters';
+
+  @override
+  String get memRecuperado => 'Recovered record · Last known update';
+
+  @override
+  String get memActualizar => 'Refresh';
+
+  @override
+  String get memFormulario => 'Submitted form';
+
+  @override
   String get adminMinisterios => 'Ministries';
 
   @override

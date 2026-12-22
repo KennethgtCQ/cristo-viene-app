@@ -96,6 +96,62 @@ class AdminRepositoryFirebase implements AdminRepository {
       _pagina(_db.collection('usuarios').orderBy('nombre'));
 
   @override
+  Future<Pagina<AdminRegistro>> miembros({
+    required String buscar,
+    String? evento,
+    DateTime? desde,
+    DateTime? hasta,
+  }) {
+    Query<Map<String, dynamic>> q = evento == null
+        ? _db.collection('miembros')
+        : _db
+              .collectionGroup('formulariosMiembro')
+              .where('idEvento', isEqualTo: evento);
+    final texto = buscar
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp('[áä]'), 'a')
+        .replaceAll('é', 'e')
+        .replaceAll('í', 'i')
+        .replaceAll('ó', 'o')
+        .replaceAll(RegExp('[úü]'), 'u')
+        .replaceAll('ñ', 'n');
+    if (texto.isNotEmpty) {
+      final clave = RegExp(r'^[+0-9 ()-]+$').hasMatch(texto)
+          ? texto.replaceAll(RegExp(r'\D'), '')
+          : texto;
+      q = q.where('prefijos', arrayContains: clave);
+    }
+    if (desde != null) {
+      q = q.where('fechaCreacion', isGreaterThanOrEqualTo: desde);
+    }
+    if (hasta != null) {
+      q = q.where(
+        'fechaCreacion',
+        isLessThan: DateTime(hasta.year, hasta.month, hasta.day + 1),
+      );
+    }
+    return _pagina(q.orderBy('fechaCreacion', descending: true));
+  }
+
+  @override
+  Future<Pagina<AdminRegistro>> formularios(String uid) => _pagina(
+    _db
+        .collection('miembros')
+        .doc(uid)
+        .collection('formulariosMiembro')
+        .orderBy('fechaCreacion', descending: true),
+  );
+
+  @override
+  Future<Pagina<AdminRegistro>> eventosMembresia() =>
+      _pagina(_db.collection('eventos').where('membresia', isEqualTo: true));
+
+  @override
+  Future<Uint8List?> fotoMiembro(String ruta) =>
+      FirebaseStorage.instance.ref(ruta).getData(512000);
+
+  @override
   Future<List<AdminRegistro>> autorizacionesParentales() async {
     final respuesta = await FirebaseFunctions.instanceFor(region: 'us-central1')
         .httpsCallable('listarAutorizacionesParentales')
@@ -107,7 +163,11 @@ class AdminRepositoryFirebase implements AdminRepository {
   }
 
   @override
-  Future<void> revisarAutorizacionParental(AdminRegistro solicitud, {required bool aprobar, String? metodo}) async {
+  Future<void> revisarAutorizacionParental(
+    AdminRegistro solicitud, {
+    required bool aprobar,
+    String? metodo,
+  }) async {
     await FirebaseFunctions.instanceFor(region: 'us-central1')
         .httpsCallable('revisarAutorizacionParental')
         .call({
@@ -117,6 +177,7 @@ class AdminRepositoryFirebase implements AdminRepository {
           'metodo': metodo,
         });
   }
+
   @override
   Future<Pagina<AdminRegistro>> paginaOfrendas() =>
       _pagina(_db.collection('ofrendas').orderBy('fecha', descending: true));
@@ -261,7 +322,10 @@ class AdminRepositoryFirebase implements AdminRepository {
       final archivo = FirebaseStorage.instance.ref(
         'eventos/${ref.id}/portada-$version.png',
       );
-      await archivo.putData(portada, SettableMetadata(contentType: 'image/png'));
+      await archivo.putData(
+        portada,
+        SettableMetadata(contentType: 'image/png'),
+      );
       portadaUrl = await archivo.getDownloadURL();
     }
     final value = <String, dynamic>{
