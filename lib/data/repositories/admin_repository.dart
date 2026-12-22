@@ -14,8 +14,21 @@ abstract interface class AdminRepository {
   Future<List<AdminRegistro>> bancos();
   Future<Pagina<AdminRegistro>> paginaOfrendas();
   Future<Pagina<AdminRegistro>> paginaUsuarios();
+  Future<Pagina<AdminRegistro>> miembros({
+    required String buscar,
+    String? evento,
+    DateTime? desde,
+    DateTime? hasta,
+  });
+  Future<Pagina<AdminRegistro>> formularios(String uid);
+  Future<Pagina<AdminRegistro>> eventosMembresia();
+  Future<Uint8List?> fotoMiembro(String ruta);
   Future<List<AdminRegistro>> autorizacionesParentales();
-  Future<void> revisarAutorizacionParental(AdminRegistro solicitud, {required bool aprobar, String? metodo});
+  Future<void> revisarAutorizacionParental(
+    AdminRegistro solicitud, {
+    required bool aprobar,
+    String? metodo,
+  });
   Future<int> totalUsuarios();
   Future<void> confirmarOfrenda(String id);
   Future<List<AdminRegistro>> categorias();
@@ -37,7 +50,11 @@ abstract interface class AdminRepository {
     String motivo = '',
   });
   Future<void> archivarPublicacion(String id);
-  Future<void> guardarEvento({String? id, required Map<String, dynamic> datos, Uint8List? portada});
+  Future<void> guardarEvento({
+    String? id,
+    required Map<String, dynamic> datos,
+    Uint8List? portada,
+  });
   Future<void> cancelarEvento(String id);
   Future<void> guardarIniciativa({
     String? id,

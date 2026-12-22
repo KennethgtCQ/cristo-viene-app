@@ -328,6 +328,9 @@ service cloud.firestore {
       }
     }
 
+    match /{ruta=**}/formulariosMiembro/{id} {
+      allow read: if administrador();
+    }
     match /miembros/{uid} {
       allow get: if propietario(uid) || administrador();
       allow list: if administrador();
