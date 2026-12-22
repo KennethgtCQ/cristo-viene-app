@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +8,7 @@ import '../../../core/constants/placeholders.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_imagen.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../perfil/view_models/preferencias_view_model.dart';
@@ -37,13 +37,10 @@ class BienvenidaScreen extends StatelessWidget {
               body: Stack(
                 fit: StackFit.expand,
                 children: [
-                  CachedNetworkImage(
-                    imageUrl: AppPlaceholders.bienvenida,
-                    placeholder: (_, _) =>
-                        const ColoredBox(color: AppColors.fondoOscuro),
-                    fit: BoxFit.cover,
-                    errorWidget: (_, _, _) =>
-                        const ColoredBox(color: AppColors.fondoOscuro),
+                  const AppImagen(
+                    url: AppPlaceholders.bienvenida,
+                    mientrasCarga: ColoredBox(color: AppColors.fondoOscuro),
+                    alternativa: ColoredBox(color: AppColors.fondoOscuro),
                   ),
                   const DecoratedBox(
                     decoration: BoxDecoration(

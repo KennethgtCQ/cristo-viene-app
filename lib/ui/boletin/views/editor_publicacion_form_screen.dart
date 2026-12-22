@@ -1,5 +1,6 @@
 import '../../../core/widgets/app_dropdown.dart';
 import '../../../core/widgets/app_carga.dart';
+import '../../../core/widgets/app_imagen.dart';
 import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -169,13 +170,10 @@ class _EditorPublicacionFormScreenState
                     const SizedBox(height: 10),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(AppSizes.radio),
-                      child: Image.network(
-                        _imagenActual,
-                        frameBuilder: AppCarga.imagen,
+                      child: SizedBox(
                         height: 180,
                         width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        child: AppImagen(url: _imagenActual),
                       ),
                     ),
                   ],
