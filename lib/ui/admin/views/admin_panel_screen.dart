@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_dropdown.dart';
 import '../../../core/widgets/app_carga.dart';
 import 'dart:typed_data';
 
@@ -814,15 +815,16 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
     );
     final roleControl = self
         ? Text(_roleLabel(l10n, role))
-        : PopupMenuButton<String>(
-            enabled: enabled,
-            tooltip: l10n.editarPerfil,
-            onSelected: (value) => vm.actualizarUsuario(user.id, value, active),
-            itemBuilder: (_) => [
+        : AppDropdown<String>(
+            value: role,
+            onChanged: enabled ? (value) {
+              if (value != null) vm.actualizarUsuario(user.id, value, active);
+            } : null,
+            items: [
               for (final r in ['usuario', 'lider', 'editor', 'admin'])
-                PopupMenuItem(value: r, child: Text(_roleLabel(l10n, r))),
+                DropdownMenuItem(value: r, child: Text(_roleLabel(l10n, r))),
             ],
-            child: Container(
+            trigger: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 border: Border.all(color: Colors.white24),
@@ -1097,8 +1099,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
                 mostrarEtiqueta: true,
               ),
               const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                isExpanded: true,
+              AppDropdownFormField<String>(
                 initialValue: categoriaId,
                 decoration: InputDecoration(labelText: l10n.categoriaBoletin),
                 items: [
@@ -1173,8 +1174,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
               Text(l10n.formatosImagenSubida),
               if (ocupado) const AppCarga(),
               if (mensaje case final error?) Text(error, style: TextStyle(color: Theme.of(dialogContext).colorScheme.error)),
-              DropdownButtonFormField<String?>(
-                isExpanded: true,
+              AppDropdownFormField<String?>(
                 initialValue: leaderId,
                 decoration: InputDecoration(labelText: l10n.asignarLider),
                 items: [
@@ -1271,8 +1271,7 @@ class _AdminPanelContenidoState extends State<_AdminPanelContenido> {
                 mostrarEtiqueta: true,
               ),
               const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                isExpanded: true,
+              AppDropdownFormField<String>(
                 initialValue: type,
                 decoration: InputDecoration(labelText: l10n.tipoCategoria),
                 items: [

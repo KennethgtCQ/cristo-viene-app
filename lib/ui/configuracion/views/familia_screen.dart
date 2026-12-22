@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_dropdown.dart';
 import '../../../core/widgets/app_carga.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -129,7 +130,7 @@ class _FamiliaState extends State<FamiliaScreen> {
                                 child: const Text('Crear mi familia'),
                               ),
                             if (familias.length > 1)
-                              DropdownButton<String>(
+                              AppDropdown<String>(
                                 value: id,
                                 items: [
                                   for (final f in familias)

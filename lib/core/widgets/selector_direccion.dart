@@ -1,3 +1,5 @@
+import 'app_dropdown.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../data/models/catalogo_membresia.dart';
@@ -28,11 +30,9 @@ class SelectorDireccion extends StatelessWidget {
       ValueChanged<String> cambiar,
     ) => Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: DropdownButtonFormField<String>(
+      child: AppDropdownFormField<String>(
         key: ValueKey('$titulo:$actual'),
         initialValue: actual.isEmpty ? null : actual,
-        isExpanded: true,
-        menuMaxHeight: 360,
         decoration: InputDecoration(
           labelText: titulo,
           floatingLabelBehavior: FloatingLabelBehavior.always,
