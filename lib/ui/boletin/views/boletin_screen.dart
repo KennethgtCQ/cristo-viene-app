@@ -240,6 +240,7 @@ class _Destacada extends StatelessWidget {
             left: 20,
             right: 20,
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Text(
@@ -253,7 +254,7 @@ class _Destacada extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Flexible(
+                Expanded(
                   child: Text(fecha, style: meta, textAlign: TextAlign.end),
                 ),
               ],
