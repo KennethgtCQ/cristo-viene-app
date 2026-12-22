@@ -8,6 +8,7 @@ import 'package:cv_app/ui/boletin/views/boletin_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 class _Boletin extends ContenidoRepositoryMock {
@@ -72,6 +73,17 @@ void main() {
           .first;
       expect(tester.getSize(portada).height, 310);
       if (ancho == 393) expect(tester.getSize(portada).width, closeTo(313, 1));
+      final fecha = find.descendant(
+        of: pagina,
+        matching: find.text(
+          DateFormat.yMMMd('es').format(DateTime(2026, 10, 4)),
+        ),
+      );
+      expect(tester.widget<Text>(fecha).textAlign, TextAlign.end);
+      expect(
+        tester.getTopRight(fecha).dx,
+        closeTo(tester.getTopRight(portada).dx - 20, 1),
+      );
       expect(find.text('Lo más reciente'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tap(
