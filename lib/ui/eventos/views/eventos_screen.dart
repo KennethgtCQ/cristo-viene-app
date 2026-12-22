@@ -117,6 +117,7 @@ class _EventosScreenState extends State<EventosScreen> {
                         ? pie
                         : TarjetaEvento(
                             evento: lista[i],
+                            pesoTitulo: FontWeight.w400,
                             onTap: () =>
                                 context.push('/eventos/${lista[i].id}'),
                           ),
